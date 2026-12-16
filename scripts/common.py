@@ -75,7 +75,7 @@ CATEGORIES = {
 
 _CAT_RULES = {
     "supply-chain": r"supply[- ]chain|\bnpm\b|pypi|rubygems|crates\.io|nuget|maven|typosquat|malicious (package|version|extension)|hijack|github actions? (workflow|compromise)|compromised ci/cd|ci/cd compromise|pipeline poisoning|vs ?code extension|compromised (package|maintainer)|dependency confusion|dependenc(y|ies)\b|transitive|open[- ]source (library|package|component|dependency)|third[- ]party (library|component|package)|\blibrary\b|\bgradle\b|maven central|go module|packagist|composer package|\bgem\b|\bpip\b|node\.js package|log4j|log4shell|xz utils|lodash|jackson-databind|spring framework|apache struts|commons-text|snakeyaml|protobuf|next\.js|react server components",
-    "os": r"windows|linux kernel|\bkernel\b|macos|\bios\b|android|win32k|ntlm|\bclfs\b|smb|\blsass\b|\bsystemd\b|freebsd|openssh|glibc|sudo\b|polkit",
+    "os": r"windows|linux kernel|\bkernel\b|macos|\bios\b(?! ?x[er]\b)|android|win32k|ntlm|\bclfs\b|smb|\blsass\b|\bsystemd\b|freebsd|openssh|glibc|sudo\b|polkit",
     "rce": r"remote code execution|\brce\b|code injection|command injection|arbitrary code|deserializ|cwe-(94|77|78|502)\b",
     "web": r"\bweb\b|wordpress|plugin|sql injection|\bsqli\b|\bxss\b|cross-site|\bssrf\b|php\b|apache|nginx|\biis\b|tomcat|sharepoint|exchange|confluence|jira|gitlab|cms\b|cwe-(79|89|918|22)\b|path traversal",
     "edge": r"fortinet|fortigate|fortios|ivanti|citrix|netscaler|palo alto|pan-os|globalprotect|sonicwall|juniper|cisco (asa|ios|ftd)|\bvpn\b|firewall|router|gateway|f5 big-ip|big-ip|zyxel|\bnas\b|load balancer|edge device",
@@ -83,7 +83,7 @@ _CAT_RULES = {
     "identity": r"authentication bypass|auth bypass|improper authentication|missing authentication|\\bsso\\b|\\bsaml\\b|oauth|credential (theft|stealing|harvest|leak|dump)|password|\\bmfa\\b|active directory|kerberos|entra id|okta|identity provider|session (fixation|hijack)|cwe-(287|288|290|294|306|384|798)\\b",
     "privesc": r"privilege escalation|elevation of privilege|escalat|\beop\b|\blpe\b|local privilege|root access|cwe-269\b",
     "ai": r"\bai\b|\bllm\b|machine learning|\bml\b|model context protocol|\bmcp\b|prompt injection|agentic|copilot|langchain|ollama|hugging ?face|pytorch|tensorflow",
-    "mobile": r"android|\bios\b|iphone|ipad|mobile|\bapk\b",
+    "mobile": r"android|\bios\b(?! ?x[er]\b)|iphone|ipad|mobile|\bapk\b",
     "browser": r"chrome|chromium|firefox|safari|webkit|\bv8\b|\bedge browser|browser",
     "ics": r"\bics\b|\bscada\b|\bplc\b|\bot\b|operational technology|siemens|schneider|rockwell|industrial|hmi\b|modbus",
     "ransomware": r"ransomware",
