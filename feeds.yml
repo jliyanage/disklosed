@@ -27,3 +27,9 @@ feeds:
     url: https://blog.qualys.com/feed
   - name: Wiz
     url: https://www.wiz.io/feed/rss.xml
+  - name: Aikido Security
+    url: https://www.aikido.dev/blog/rss.xml
+  - name: Socket
+    url: https://socket.dev/api/blog/feed.atom
+  - name: StepSecurity
+    url: https://www.stepsecurity.io/blog/rss.xml

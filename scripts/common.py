@@ -130,10 +130,10 @@ SUMMARY_SCHEMA = {
 
 SUMMARY_SYSTEM = """You write super minimal summaries of security vendor blog posts for busy defenders.
 Rules:
-- relevant: true only if the post is mainly about one or more specific software vulnerabilities (CVEs, advisories, exploitation of a flaw). Marketing, product news, generic threat-actor or malware reports with no specific flaw: false.
+- relevant: true only if the post is mainly about (a) one or more specific software vulnerabilities (CVEs, advisories, exploitation of a flaw) or (b) a specific software supply-chain compromise (malicious or hijacked package versions, compromised CI/CD, malicious extensions) that defenders must act on. Marketing, product news, "top N tools" lists, and generic threat-actor reports with no specific flaw or compromised component: false.
 - headline: at most 70 characters, plain, names the product and the flaw type. No vendor marketing words.
 - cves: every CVE ID the post names, exact, most important first. Empty if none.
-- product: the affected product(s), short.
+- product: the affected product(s) or package(s), with bad versions for compromises, short.
 - severity: from the post's CVSS or rating; "unknown" if the post gives none.
 - exploited: "yes" only if the post says it is exploited in the wild.
 - tldr: one sentence, at most 30 words.

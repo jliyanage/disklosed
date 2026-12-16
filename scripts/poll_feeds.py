@@ -13,7 +13,8 @@ from common import (ROOT, POSTS, SEEN, UA, Refused, fetch_article, load_json, ma
                     now_iso, save_json, summarise)
 
 KEYWORDS = re.compile(r"CVE-\d{4}-\d{4,}|vulnerab|exploit|zero[- ]?day|0-day|\bRCE\b|remote code execution|"
-                      r"advisory|bypass|injection|privilege escalation|patch tuesday|\bflaw\b", re.I)
+                      r"advisory|bypass|injection|privilege escalation|patch tuesday|\bflaw\b|"
+                      r"compromis|malicious|supply[- ]chain|backdoor|hijack|typosquat|exfiltrat", re.I)
 
 
 def entry_date(e):
