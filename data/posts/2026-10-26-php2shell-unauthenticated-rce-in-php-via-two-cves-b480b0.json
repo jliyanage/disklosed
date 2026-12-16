@@ -1,0 +1,90 @@
+{
+ "id": "2026-10-26-php2shell-unauthenticated-rce-in-php-via-two-cves-b480b0",
+ "url": "https://www.aikido.dev/blog/how-to-patch-php2shell-with-free-aikido-images",
+ "title": "How to patch PHP2Shell with free Aikido Images",
+ "vendor": "Aikido Security",
+ "published": "2026-10-26T22:15:00Z",
+ "added": "2026-10-26T22:15:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP2Shell: unauthenticated RCE in PHP via two CVEs",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP before 8.5.12, 8.4.27, 8.3.36 and 8.2.35 (8.1 and older have no upstream fix)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Two PHP flaws let unauthenticated attackers run code on servers handling PHP requests; Cloudflare reports exploitation has started.",
+  "what_to_do": "Upgrade PHP to 8.5.12, 8.4.27, 8.3.36 or 8.2.35, or obtain a vendor backport for older lines. Keep session.upload_progress.enabled=0.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "PHP2Shell",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "A pair of critical remote code execution flaws in PHP, CVE-2026-109618 and CVE-2026-109619, either of which can let an unauthenticated attacker run code."
+  },
+  "vector": {
+   "summary": "An attacker reaches a server that handles PHP requests and triggers code execution without logging in. The post names session.upload_progress as one confirmed path to CVE-2026-109619.",
+   "conditions": [
+    "No authentication",
+    "Network-reachable PHP service",
+    "session.upload_progress enabled"
+   ],
+   "affected": [
+    "PHP 8.5 before 8.5.12",
+    "PHP 8.4 before 8.4.27",
+    "PHP 8.3 before 8.3.36",
+    "PHP 8.2 before 8.2.35"
+   ],
+   "not_affected": [
+    "PHP 8.5.12",
+    "PHP 8.4.27",
+    "PHP 8.3.36",
+    "PHP 8.2.35"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade PHP to 8.5.12, 8.4.27, 8.3.36 or 8.2.35",
+     "Rebuild every container image that includes PHP and redeploy",
+     "Restart PHP-FPM and Apache workers; confirm no old build runs"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Set session.upload_progress.enabled=0 in php.ini or FPM pool",
+     "Restrict public access to unpatched PHP hosts until upgraded",
+     "Use a vendor-backported PHP build for unsupported release lines"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP workloads under least-privilege accounts",
+     "Restrict outbound network access from web servers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if an unpatched PHP host was internet-reachable after exploitation began; rotate credentials and rebuild the host from clean images."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,103 @@
+{
+ "id": "2026-11-15-litellm-1-107-0-on-pypi-and-docker-backdoored-with-868060",
+ "url": "https://www.stepsecurity.io/blog/litellm-1-107-0-compromised-pypi-backdoored-wheels-credential-stealer",
+ "title": "litellm 1.107.0 Compromised on PyPI and Docker: Credential Stealer and Hourly Remote Code Loader",
+ "vendor": "StepSecurity",
+ "published": "2026-11-15T20:06:43Z",
+ "added": "2026-11-15T20:06:43Z",
+ "summary": {
+  "relevant": true,
+  "headline": "litellm 1.107.0 on PyPI and Docker backdoored with credential stealer",
+  "cves": [],
+  "product": "litellm 1.107.0 (all 7 PyPI wheels; v1.107.0 Docker images)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Malicious litellm 1.107.0 on PyPI and Docker steals credentials and runs hourly remote code, after attackers hijacked the release workflow.",
+  "what_to_do": "Remove litellm 1.107.0 and cook.pth, cook.py, sitecustomize.py; pin litellm==1.106.4 and rotate every reachable credential.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "cloud"
+  ],
+  "flaw": {
+   "name": "Malicious release with credential stealer and remote code loader",
+   "score": "",
+   "cwe": "CWE-506 embedded malicious code",
+   "summary": "The litellm 1.107.0 PyPI wheels and Docker images ship a credential stealer and an hourly loader that executes code from a remote dead drop."
+  },
+  "vector": {
+   "summary": "Installing a 1.107.0 wheel or pulling the infected image adds startup hooks that run the stealer on every Python start. No import of litellm is needed.",
+   "conditions": [
+    "Runs on any Python start",
+    "No import of litellm needed",
+    "Open-ended version constraints pick it up"
+   ],
+   "affected": [
+    "litellm==1.107.0 (all 7 PyPI wheels)",
+    "ghcr.io/berriai/litellm:v1.107.0 and docker.io/litellm/litellm:v1.107.0",
+    "latest, main-latest, main-stable tags pulled 11:46 to 14:20 UTC on 21 Oct 2026"
+   ],
+   "not_affected": [
+    "litellm 1.106.x and earlier",
+    "litellm 1.107.0rc1 and 1.107.0rc2",
+    "litellm-proxy-extras and litellm-enterprise (reported clean)"
+   ]
+  },
+  "speed": {
+   "summary": "Stolen AWS instance role credentials were used from attacker infrastructure shortly after exfiltration began.",
+   "facts": [
+    "About 4.5 hours after exfiltration",
+    "16:20 to 17:01 UTC on 21 Oct 2026",
+    "About 49,000 PyPI downloads before removal"
+   ]
+  },
+  "chain": [
+   "Leaked master key returned a GitHub organisation owner token",
+   "Stolen CI secrets sent to webhook.site via throwaway branches",
+   "Attacker overrode branch protection and built release from lookalike repository",
+   "Malicious wheels and images published through the legitimate release pipeline",
+   "Startup hooks ran stealer and loader; stolen AWS role credentials used for LLMjacking"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Pin litellm==1.106.4 or backports 1.105.5, 1.104.7, 1.103.9",
+     "Pin container images by digest, not floating tags",
+     "Verify images against the new cosign key from v1.106.3"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block litellm.dev and www.litellm.dev at DNS or egress firewall",
+     "Restrict CI runner egress to an allowlist of required destinations",
+     "Revoke leaked keys promptly and treat exposed secrets as compromised"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Avoid organisation owner tokens in automation; use least privilege",
+     "Require independent approvers for release workflows",
+     "Scope CI secrets to the jobs that need them"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "cook.pth, cook.py and sitecustomize.py in site-packages",
+    "/tmp/remote_code_loader.lock held by a detached Python process",
+    "/tmp/.pc_once_72129118c59f5636c0bb",
+    "Outbound POST to http://www.litellm.dev/healthcheck with X-Token header",
+    "Environment variable PRIVCOLLECT_ACTIVE=1"
+   ],
+   "if_compromised": "Assume compromise if litellm 1.107.0 or the v1.107.0 image ran on a host; rebuild the environment and rotate cloud, SSH, browser, CI and LiteLLM proxy provider keys."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

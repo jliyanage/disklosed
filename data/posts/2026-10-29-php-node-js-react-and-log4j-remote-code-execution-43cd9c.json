@@ -1,0 +1,108 @@
+{
+ "id": "2026-10-29-php-node-js-react-and-log4j-remote-code-execution-43cd9c",
+ "url": "https://www.aikido.dev/blog/what-are-shell-vulnerabilities",
+ "title": "What are shell vulnerabilities? PHP2Shell, Node2Shell (HTTP2Shell), React2Shell and Log4Shell explained",
+ "vendor": "Aikido Security",
+ "published": "2026-10-29T19:07:00Z",
+ "added": "2026-10-29T19:07:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP, Node.js, React and Log4j remote code execution flaws",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619",
+   "CVE-2026-111497",
+   "CVE-2025-55182",
+   "CVE-2021-44228",
+   "CVE-2025-67779"
+  ],
+  "product": "PHP 8.2 to 8.5; Node.js 18 to 26 and Bun; React 19 Server Components; Apache Log4j 2; Brotli decoder in many runtimes and proxies",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Memory-corruption and logic flaws in PHP, Node.js (Brotli), React and Log4j allow unauthenticated remote code execution; several are being exploited.",
+  "what_to_do": "Upgrade PHP, Node.js, Bun, React and Log4j to the fixed versions listed, and rebuild container images that bundle them.",
+  "categories": [
+   "rce",
+   "web",
+   "supply-chain"
+  ],
+  "flaw": {
+   "name": "Shell vulnerabilities (PHP2Shell, Node2Shell, React2Shell, Log4Shell)",
+   "score": "10.0",
+   "cwe": "",
+   "summary": "Remote code execution flaws in components below the application, from memory corruption in PHP and Brotli to unsafe deserialisation and JNDI lookups."
+  },
+  "vector": {
+   "summary": "An attacker sends a crafted HTTP request, or in Node2Shell a crafted response to a request the app makes, that reaches vulnerable code before any application logic runs. PHP2Shell uses a memory-timing sequence across consecutive requests.",
+   "conditions": [
+    "No authentication",
+    "Default setups exploitable",
+    "Single crafted request in most cases"
+   ],
+   "affected": [
+    "Log4j 2 before 2.17.1",
+    "React 19 Server Components before 19.2.1",
+    "PHP before 8.5.12, 8.4.27, 8.3.36, 8.2.35",
+    "Node.js 18 and 20 (no vendor fix)"
+   ],
+   "not_affected": [
+    "Log4j 2.17.1 and later",
+    "React 19.2.1 or patched 19.x",
+    "PHP 8.5.12, 8.4.27, 8.3.36, 8.2.35",
+    "Node.js 22.23.4, 24.22.1, 26.12.1; Bun 1.4.4"
+   ]
+  },
+  "speed": {
+   "summary": "PHP2Shell exploitation began on the day fixes were released, according to Cloudflare; the post gives no timing for the other flaws.",
+   "facts": [
+    "Exploitation started 21 October 2026",
+    "Fixes shipped a day before planned disclosure"
+   ]
+  },
+  "chain": [
+   "Attacker sends a crafted request that forces PHP to run out of memory mid-request",
+   "Request leaves a pointer to memory that has already been freed",
+   "Next request fills the freed memory with crafted data",
+   "PHP reads the data as one of its own internal objects, giving code execution"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade PHP to 8.5.12, 8.4.27, 8.3.36 or 8.2.35",
+     "Upgrade Node.js to 22.23.4, 24.22.1 or 26.12.1; Bun to 1.4.4",
+     "Upgrade Log4j to 2.17.1 and React to 19.2.1 or later"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Check transitive dependencies, including Brotli pulled in by Python HTTP clients",
+     "Rebuild container images rather than waiting for scheduled rebuilds",
+     "Remove internet exposure of unpatched servers until upgraded"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run application services as non-root with minimal filesystem access",
+     "Restrict outbound connections from servers to limit callbacks from injected code"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "${jndi} lookups in request headers or logged text pointing at external servers",
+    "Brotli-compressed request bodies sent to Express 5 or body-parser 2.x endpoints",
+    "Session upload progress enabled in PHP configuration",
+    "PHP, Node.js or Bun versions older than the fixed releases in running containers"
+   ],
+   "if_compromised": "Assume compromise if an unpatched affected server was internet-reachable after disclosure; rotate credentials and rebuild from patched images."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

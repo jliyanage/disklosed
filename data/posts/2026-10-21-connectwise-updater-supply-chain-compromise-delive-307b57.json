@@ -1,0 +1,80 @@
+{
+ "id": "2026-10-21-connectwise-updater-supply-chain-compromise-delive-307b57",
+ "url": "https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/",
+ "title": "AI-driven, large-scale nation-state campaign using ARTEX enables supply chain compromise",
+ "vendor": "Microsoft Security",
+ "published": "2026-10-21T18:23:55Z",
+ "added": "2026-10-21T18:23:55Z",
+ "summary": {
+  "relevant": true,
+  "headline": "ConnectWise updater supply-chain compromise delivering Stealer",
+  "cves": [],
+  "product": "ConnectWise diagnostic software updater (affected versions not stated in the post)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Microsoft reports a nation-state campaign using the ARTEX agentic AI framework compromised a ConnectWise diagnostic updater to deliver the Stealer credential stealer, affecting hundreds.",
+  "what_to_do": "Check the ConnectWise advisory for affected updater versions, remove or verify them, and rotate credentials on hosts that ran it.",
+  "categories": [
+   "supply-chain",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Supply-chain compromise of diagnostic software updater",
+   "score": "",
+   "cwe": "",
+   "summary": "A trusted diagnostic software updater was compromised and used to deliver Stealer, a credential stealer."
+  },
+  "vector": {
+   "summary": "Attackers reach victims through a trusted diagnostic software updater, which delivers the Stealer credential stealer. The post links the operation to the ARTEX agentic offensive framework.",
+   "conditions": [
+    "Delivered via trusted updater",
+    "Signs of AI-agent operation"
+   ],
+   "affected": [
+    "ConnectWise diagnostic software updater (versions not stated)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker compromises a trusted diagnostic software updater",
+   "Updater delivers Stealer credential stealer to victim hosts",
+   "ARTEX agentic offensive framework used in the wider supply-chain operation"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply the vendor's fixed updater version once ConnectWise publishes it",
+     "Verify updater installs against the vendor's published hashes"
+    ],
+    "general": true
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Limit which tools can auto-update and from which sources",
+     "Monitor updater processes for unexpected child processes"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate credentials stored on hosts that ran the updater",
+     "Restrict admin credentials from being cached on diagnostic hosts"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if a host ran the ConnectWise diagnostic updater during the campaign, and rotate all credentials stored or used on it."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

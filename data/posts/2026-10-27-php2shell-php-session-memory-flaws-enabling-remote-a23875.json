@@ -1,0 +1,96 @@
+{
+ "id": "2026-10-27-php2shell-php-session-memory-flaws-enabling-remote-a23875",
+ "url": "https://www.wiz.io/blog/php2shell-exploitation-so-far",
+ "title": "PHP2Shell: Exploitation Attempts and Remediation Trends",
+ "vendor": "Wiz",
+ "published": "2026-10-27T13:21:45Z",
+ "added": "2026-10-27T13:21:45Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP2Shell: PHP session memory flaws enabling remote code execution",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP (PHP-based software and Apache mod_php or PHP-CGI deployments); PHP 7.3 or earlier without official backports",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Two PHP flaws (CVE-2026-109618, CVE-2026-109619) enable session-based memory exhaustion and heap leaks; exploitation attempts are seen, but no reliable end-to-end exploit is confirmed.",
+  "what_to_do": "Apply official PHP security updates or backports for CVE-2026-109618 and CVE-2026-109619; restrict internet exposure of unpatched PHP hosts meanwhile.",
+  "categories": [
+   "web",
+   "rce"
+  ],
+  "flaw": {
+   "name": "PHP2Shell session memory exhaustion and heap leak",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Memory exhaustion during PHP session handling can leave the session ID pointing to freed memory, which a follow-up request can leak to aid code execution."
+  },
+  "vector": {
+   "summary": "An attacker sends crafted multipart POST requests to a PHP host, exhausting memory and then leaking heap addresses through a PHPSESSID cookie. Consecutive requests must reach the same Apache worker.",
+   "conditions": [
+    "Consecutive requests must hit the same worker",
+    "Heap layout varies by deployment",
+    "Internet-reachable PHP host"
+   ],
+   "affected": [
+    "PHP 7.3 or earlier without official backports",
+    "Internet-exposed PHP hosts with vulnerable builds"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "Exploitation attempts appeared on the day of public disclosure, and exposed vulnerable hosts fell sharply within days.",
+   "facts": [
+    "Disclosed 21 October 2026",
+    "First attempts seen 21 October 2026",
+    "About 67% fewer vulnerable exposed machines within days"
+   ]
+  },
+  "chain": [
+   "Stalled connections occupy other Apache workers to keep requests on one child",
+   "Stage A1 exhausts PHP memory during session handling, leaving a dangling session ID",
+   "Stage B1 leaks reclaimed heap data into a PHPSESSID cookie",
+   "Final code-execution stage would follow; not observed in captured attempts"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply official PHP security updates for CVE-2026-109618 and CVE-2026-109619",
+     "Upgrade PHP 7.3 or earlier to a release with official backports"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict internet access to unpatched PHP hosts",
+     "Retire unneeded internet-facing PHP machines"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP services under least-privilege accounts",
+     "Set sensible post_max_size and memory_limit values"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Log: POST Content-Length of 12655437 bytes exceeds the limit of 8388608 bytes",
+    "PHP error: Allowed memory size of 67108864 bytes exhausted in Unknown on line 0",
+    "Requests containing PHP_SESSION_UPLOAD_PROGRESS with a null-byte PHPSESSID",
+    "Requests to /lfi_sink.php?c=",
+    "Source IPs 3.37.227.134, 103.151.172.95, 85.11.187.35"
+   ],
+   "if_compromised": "Assume compromise if memory-exhaustion errors coincide with session-upload requests from listed IPs; rotate credentials and rebuild the affected PHP host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

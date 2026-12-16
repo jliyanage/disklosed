@@ -1,0 +1,90 @@
+{
+ "id": "2026-11-13-apache-http-server-http-2-race-condition-allows-re-7c01bb",
+ "url": "https://www.aikido.dev/blog/cve-2026-119618-apache-http-server-rce",
+ "title": "Critical Apache HTTP Server vulnerability can allow remote code execution (CVE-2026-119618)",
+ "vendor": "Aikido Security",
+ "published": "2026-11-13T08:49:00Z",
+ "added": "2026-11-13T08:49:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Apache HTTP Server HTTP/2 race condition allows remote code execution",
+  "cves": [
+   "CVE-2026-119618"
+  ],
+  "product": "Apache HTTP Server 2.4.55 to 2.4.70 with HTTP/2 enabled; standalone mod_h2 2.0.8 to 2.0.42",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "A critical unauthenticated race condition in Apache's HTTP/2 module corrupts heap memory and can lead to remote code execution.",
+  "what_to_do": "Upgrade Apache HTTP Server to 2.4.71 or later; if you cannot patch, disable HTTP/2 by removing h2 and h2c and setting Protocols http/1.1.",
+  "categories": [
+   "web",
+   "rce"
+  ],
+  "flaw": {
+   "name": "HTTP/2 race condition in mod_http2 (heap corruption)",
+   "score": "",
+   "cwe": "",
+   "summary": "Improper synchronisation between concurrent threads in assign_headers() lets an attacker corrupt heap memory, which can be turned into remote code execution."
+  },
+  "vector": {
+   "summary": "A remote, unauthenticated attacker targets a server with HTTP/2 enabled and triggers the race in assign_headers(), corrupting the heap. The corruption can be turned into arbitrary command execution with the web server's privileges.",
+   "conditions": [
+    "No authentication",
+    "HTTP/2 enabled"
+   ],
+   "affected": [
+    "Apache HTTP Server 2.4.55 through 2.4.70",
+    "mod_h2 2.0.8 through 2.0.42"
+   ],
+   "not_affected": [
+    "Apache HTTP Server 2.4.71 and newer",
+    "mod_h2 newer than 2.0.42",
+    "Servers behind a standard HTTP load balancer in the usual setup"
+   ]
+  },
+  "speed": {
+   "summary": "The post reports no exploitation in the wild as of publication, so no exploitation timeline is given.",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Apache HTTP Server to 2.4.71 or later",
+     "Upgrade standalone mod_h2 builds to a version newer than 2.0.42",
+     "Apply OS vendor package updates when they ship"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable HTTP/2 if patching is not yet possible",
+     "Remove h2 and h2c references from httpd.conf",
+     "Set Protocols http/1.1 until a fixed package is installed"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run the web server process with least privilege",
+     "Restrict container access to adjacent services and cloud metadata endpoints"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Apache HTTP Server version between 2.4.55 and 2.4.70",
+    "Standalone mod_h2 version between 2.0.8 and 2.0.42",
+    "h2 or h2c references in httpd.conf",
+    "Protocols directive not set to http/1.1 on internet-facing servers"
+   ],
+   "if_compromised": "Assume compromise if an internet-facing Apache instance with HTTP/2 enabled ran an affected version unpatched; rebuild the host and rotate credentials reachable from the web server."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

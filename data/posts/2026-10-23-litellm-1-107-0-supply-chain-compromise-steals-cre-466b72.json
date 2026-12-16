@@ -1,0 +1,78 @@
+{
+ "id": "2026-10-23-litellm-1-107-0-supply-chain-compromise-steals-cre-466b72",
+ "url": "https://www.microsoft.com/en-us/security/blog/2026/10/23/inside-the-litellm-1-107-0-supply-chain-compromise-credential-theft-through-python-startup-hooks/",
+ "title": "Inside the LiteLLM 1.107.0 supply chain compromise: Credential theft through Python startup hooks",
+ "vendor": "Microsoft Security",
+ "published": "2026-10-23T18:12:19Z",
+ "added": "2026-10-23T18:12:19Z",
+ "summary": {
+  "relevant": true,
+  "headline": "LiteLLM 1.107.0 supply-chain compromise steals credentials",
+  "cves": [],
+  "product": "LiteLLM Python package, version 1.107.0",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "A compromised LiteLLM 1.107.0 package uses Python startup hooks to run a credential stealer, in a supply-chain attack the post says affected hundreds.",
+  "what_to_do": "Identify every LiteLLM 1.107.0 install, remove it, and rebuild or rotate credentials for any environment that ran it.",
+  "categories": [
+   "supply-chain",
+   "ai",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Malicious LiteLLM release with Python startup-hook credential theft",
+   "score": "",
+   "cwe": "",
+   "summary": "LiteLLM version 1.107.0 was compromised so that Python startup hooks run a credential stealer."
+  },
+  "vector": {
+   "summary": "Environments that install LiteLLM 1.107.0 run the stealer through Python startup hooks, which then harvest credentials. The post excerpt does not detail the initial trigger.",
+   "conditions": [],
+   "affected": [
+    "LiteLLM 1.107.0"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove LiteLLM 1.107.0 from all Python environments and build pipelines",
+     "Reinstall from a known-good version after confirming the package source"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Pin dependency versions and verify hashes in lockfiles",
+     "Restrict outbound network access from hosts running AI gateway tooling"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate API keys, cloud credentials and tokens present on affected hosts",
+     "Use short-lived, least-privilege credentials for AI tooling"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "LiteLLM version 1.107.0 in pip or site-packages listings",
+    "Unexpected Python startup hook files in site-packages",
+    "Python processes starting at interpreter launch and reaching out to unfamiliar hosts"
+   ],
+   "if_compromised": "Assume compromise if LiteLLM 1.107.0 was installed on a host; rebuild it and rotate every credential reachable from that environment."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

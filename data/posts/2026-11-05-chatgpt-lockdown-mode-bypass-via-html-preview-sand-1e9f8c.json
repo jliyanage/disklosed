@@ -1,0 +1,88 @@
+{
+ "id": "2026-11-05-chatgpt-lockdown-mode-bypass-via-html-preview-sand-1e9f8c",
+ "url": "https://research.checkpoint.com/2026/chatgpt-lockdown-mode-bypass-phishing-malware-delivery-and-silent-data-exfiltration/",
+ "title": "ChatGPT Lockdown Mode Bypass: Phishing, Malware Delivery, and Silent Data Exfiltration",
+ "vendor": "Check Point Research",
+ "published": "2026-11-05T14:00:11Z",
+ "added": "2026-11-05T14:00:11Z",
+ "summary": {
+  "relevant": true,
+  "headline": "ChatGPT Lockdown Mode bypass via HTML preview sandbox escape",
+  "cves": [],
+  "product": "ChatGPT Classic (Electron app) and web HTML preview; fixed by OpenAI",
+  "severity": "unknown",
+  "exploited": "no",
+  "tldr": "Check Point found a flaw letting a malicious prompt, GPT or shared chat bypass ChatGPT Lockdown Mode, enabling silent chat exfiltration, phishing and malware delivery. OpenAI has fixed it.",
+  "what_to_do": "Confirm OpenAI's fix is live, then avoid clicking links or popups from shared chats and HTML previews until you are satisfied it is in place.",
+  "categories": [
+   "ai",
+   "web",
+   "identity"
+  ],
+  "flaw": {
+   "name": "HTML preview sandbox popup escape",
+   "score": "",
+   "cwe": "",
+   "summary": "The HTML preview sandbox allowed popups and popup escape, so a nested iframe's window.open could open an unsandboxed window that bypassed Lockdown Mode."
+  },
+  "vector": {
+   "summary": "An attacker supplies HTML through a malicious prompt, malicious GPT or shared chat. A nested iframe calls window.open, which the sandbox does not block, and the popup then runs attacker HTML outside the sandbox.",
+   "conditions": [
+    "Zero click in ChatGPT Classic",
+    "Lockdown Mode enabled",
+    "Malicious prompt, GPT or shared chat"
+   ],
+   "affected": [
+    "ChatGPT Classic desktop app",
+    "ChatGPT in a browser (clicks required)"
+   ],
+   "not_affected": [
+    "Builds after OpenAI's fix removing allow-popups tokens from the outer sandbox iframe",
+    "Retested by Check Point after the fix"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Confirm OpenAI's fix removing the allow-popups tokens is in effect",
+     "Retested by Check Point; the technique no longer works after the fix"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Do not click links or popups from shared chats or unknown GPTs",
+     "Treat HTML previews in shared chats as untrusted content"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Avoid entering sensitive data into chats with unknown GPTs",
+     "Re-authenticate only through the official ChatGPT site, never a popup"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Popup windows opened from HTML previews in shared chats",
+    "Popup with ChatGPT icon but attacker-controlled title",
+    "Links labelled 'Download ChatGPT update' in shared chats",
+    "Unexpected forced sign-out of a ChatGPT account",
+    "Prompts to re-authenticate on a page outside chatgpt.com"
+   ],
+   "if_compromised": "Assume compromise if a shared chat or GPT opened a popup asking for sign-in or an update; rotate the ChatGPT password, revoke sessions and rebuild the affected machine."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

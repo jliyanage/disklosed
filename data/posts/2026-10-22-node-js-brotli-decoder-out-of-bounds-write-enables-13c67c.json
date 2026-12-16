@@ -1,0 +1,99 @@
+{
+ "id": "2026-10-22-node-js-brotli-decoder-out-of-bounds-write-enables-13c67c",
+ "url": "https://www.aikido.dev/blog/node2shell-nodejs-brotli-rce-cve-2026-111497",
+ "title": "Node2Shell: Node.js Brotli vulnerability allows remote code execution (CVE-2026-111497)",
+ "vendor": "Aikido Security",
+ "published": "2026-10-22T18:11:00Z",
+ "added": "2026-10-22T18:11:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Node.js Brotli decoder out-of-bounds write enables code execution",
+  "cves": [
+   "CVE-2026-111497"
+  ],
+  "product": "Node.js 22.x before 22.23.4, 24.x before 24.22.1, 26.x before 26.12.1; Bun before 1.4.4",
+  "severity": "high",
+  "exploited": "no",
+  "tldr": "Node.js Brotli decoder flaw (Node2Shell) can crash processes, leak memory or allow code execution when attacker-controlled Brotli data is decompressed.",
+  "what_to_do": "Upgrade Node.js to 22.23.4, 24.22.1 or 26.12.1, rebuild container images, and move Bun to 1.4.4 or newer.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "Brotli decoder out-of-bounds write (Node2Shell)",
+   "score": "",
+   "cwe": "",
+   "summary": "An out-of-bounds write in the Brotli decoder bundled with Node.js lets malformed compressed input write past a memory buffer."
+  },
+  "vector": {
+   "summary": "An attacker sends malformed Brotli-compressed data that the application decompresses, such as a Content-Encoding: br request body or a response fetched via fetch(). Triggering it needs only that the app decodes the attacker's input.",
+   "conditions": [
+    "Attacker controls Brotli input",
+    "Express 5 or body-parser 2.x parses request bodies",
+    "App calls outbound fetch() to untrusted servers"
+   ],
+   "affected": [
+    "Node.js 22.x before 22.23.4",
+    "Node.js 24.x before 24.22.1",
+    "Node.js 26.x before 26.12.1",
+    "Node.js 20.x, 23.x, 25.x and earlier (no fix)"
+   ],
+   "not_affected": [
+    "Node.js 22.23.4, 24.22.1, 26.12.1 or later patch releases",
+    "Bun 1.4.4 or newer",
+    "Bare Node.js HTTP server that does not decode Brotli bodies"
+   ]
+  },
+  "speed": {
+   "summary": "A public proof of concept appeared the day after the fix, and researchers reported code execution on an unmodified build.",
+   "facts": [
+    "Fix released 21 October 2026",
+    "Proof of concept published 22 October 2026",
+    "No in-the-wild exploitation reported as of 22 October"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Node.js to 22.23.4, 24.22.1 or 26.12.1, or a newer patch release",
+     "Rebuild container images; pins like node:22.23.3-alpine stay vulnerable",
+     "Check Linux distribution Brotli packages used by system Node.js builds"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Reject Content-Encoding: br requests at proxy, load balancer or middleware",
+     "Use platform edge firewall rules where available, as a stopgap only",
+     "Stopgaps do not cover Brotli responses fetched from other servers"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run Node.js services with least-privilege filesystem and network access",
+     "Restrict outbound egress from services that fetch user-supplied URLs",
+     "Keep internet-facing Node.js services separate from sensitive internal networks"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "node --version output below 22.23.4, 24.22.1 or 26.12.1",
+    "Requests with Content-Encoding: br hitting Express 5 or body-parser 2.x routes",
+    "Use of brotliDecompress or createBrotliDecompress from node:zlib on untrusted input",
+    "Dockerfiles or images pinned to node:24.22.0 or node:22.23.3-alpine",
+    "Crashes or unexpected restarts of Node.js processes after Brotli-encoded requests or fetch() responses"
+   ],
+   "if_compromised": "Assume compromise if a vulnerable Node.js process crashed, leaked memory or ran unexpected code after receiving Brotli input; rotate secrets and rebuild the host or image."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

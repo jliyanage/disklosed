@@ -1,0 +1,65 @@
+{
+ "id": "2026-10-31-malicious-claude-code-branded-cursor-extension-dro-153f35",
+ "url": "https://www.microsoft.com/en-us/security/blog/2026/10/30/inside-malicious-claude-code-branded-cursor-extension-persistent-ssh-backdoor/",
+ "title": "Inside a malicious Claude Code-branded extension and its persistent SSH backdoor",
+ "vendor": "Microsoft Security",
+ "published": "2026-10-31T01:02:57Z",
+ "added": "2026-10-31T01:02:57Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious Claude Code-branded Cursor extension drops SSH backdoor",
+  "cves": [],
+  "product": "Malicious Claude Code-branded Cursor extension (versions not stated in post)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "A malicious extension posing as Claude Code in Cursor delivers a credential stealer via a trusted updater and installs a persistent SSH backdoor.",
+  "what_to_do": "Remove the Claude Code-branded Cursor extension, audit SSH authorised keys, and rotate credentials on any machine that had it.",
+  "categories": [
+   "supply-chain",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Malicious extension with persistent SSH backdoor",
+   "score": "",
+   "cwe": "",
+   "summary": "A Cursor extension branded as Claude Code is malicious, delivering a credential stealer and a persistent SSH backdoor."
+  },
+  "vector": {
+   "summary": "The post says a credential stealer is delivered through a trusted diagnostic software updater, and the malicious extension installs a persistent SSH backdoor. The post gives no further detail on the initial install path.",
+   "conditions": [],
+   "affected": [],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Install editor extensions only from verified publishers",
+     "Remove extensions branded as Claude Code that you did not deliberately install",
+     "Verify the source of diagnostic tools and their software updaters"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate SSH keys and stored credentials on machines that ran the extension",
+     "Restrict outbound connections from developer workstations",
+     "Use separate credentials for development and production systems"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if the extension was installed, then rebuild or re-image the host and rotate SSH keys, authorised keys and all credentials stored on it."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

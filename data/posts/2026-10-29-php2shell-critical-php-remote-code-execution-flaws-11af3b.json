@@ -1,0 +1,93 @@
+{
+ "id": "2026-10-29-php2shell-critical-php-remote-code-execution-flaws-11af3b",
+ "url": "https://unit42.paloaltonetworks.com/cve-2026-109618-cve-2026-109619/",
+ "title": "Threat Brief: Critical Vulnerabilities in PHP: CVE-2026-109618, CVE-2026-109619 (Updated November 19)",
+ "vendor": "Unit 42 (Palo Alto Networks)",
+ "published": "2026-10-29T18:00:34Z",
+ "added": "2026-10-29T18:00:34Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP2Shell: critical PHP remote code execution flaws",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP (all supported versions per PHP Group advisory); PAN-OS management interfaces exposed to the internet",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Two critical PHP flaws, dubbed PHP2Shell, allow remote code execution via longjmp error handling; attackers are exploiting exposed PAN-OS management interfaces.",
+  "what_to_do": "Patch PHP per the PHP Group advisory; remove internet access to management interfaces and restrict them to trusted internal IPs.",
+  "categories": [
+   "rce",
+   "web",
+   "edge"
+  ],
+  "flaw": {
+   "name": "PHP2Shell: longjmp() error-handling memory corruption",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Out-of-memory and fatal error handling via longjmp() leaves request memory uninitialised or global pointers referring to freed memory, which can be abused for code execution."
+  },
+  "vector": {
+   "summary": "An attacker triggers out-of-memory or fatal errors in PHP requests, then exploits uninitialised or freed memory that later requests read or branch on to run arbitrary code.",
+   "conditions": [
+    "Remote network access",
+    "Internet-exposed PHP service"
+   ],
+   "affected": [],
+   "not_affected": [
+    "Customers who applied the available PAN-OS patches"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker reaches an internet-exposed PHP service and triggers PHP2Shell memory corruption",
+   "Code execution runs in the PHP web worker context",
+   "Attacker chains a Linux kernel privilege-escalation flaw to obtain root"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update PHP to the fixed release in the PHP Group security advisory",
+     "Apply available PAN-OS fixes addressing PHP2Shell",
+     "Patch the Linux kernel privilege-escalation flaw used in the chain"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Remove public internet access to management interfaces if enabled",
+     "Restrict management access to trusted internal IP addresses",
+     "Assess exposure of internet-facing PHP instances"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP workers under least-privilege service accounts",
+     "Restrict outbound connections from web servers",
+     "Alert on shells or recon commands spawned by web worker processes"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "PHP worker processes (apache2, httpd, php-fpm, php-cgi) spawning shells or recon commands",
+    "Web service accounts (www-data, apache, nginx, wwwrun, iusr) running commands outside login sessions",
+    "w3wp.exe spawning cmd.exe or powershell.exe",
+    "Processes launched from /tmp, /var/tmp, /dev/shm or deleted/memfd images",
+    "NGFW threat logs with threat ID 543004 or threat names containing php, longjmp or CVE-2026-109618/109619"
+   ],
+   "if_compromised": "Assume compromise if PHP workers spawned shells or the management interface was internet-exposed; rebuild affected hosts and rotate credentials and keys."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

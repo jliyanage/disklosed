@@ -1,0 +1,89 @@
+{
+ "id": "2026-10-29-php2shell-out-of-memory-flaws-in-php-runtime-activ-b17168",
+ "url": "https://www.aikido.dev/blog/ghost-php2shell-coordinated-disclosure-faster",
+ "title": "Ghost in the PHP2Shell: Why coordinated disclosure and patching will start moving faster",
+ "vendor": "Aikido Security",
+ "published": "2026-10-29T09:36:00Z",
+ "added": "2026-10-29T09:36:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP2Shell: out-of-memory flaws in PHP runtime, actively exploited",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP runtime; PHP 8.4.26 named as vulnerable (Debian unstable)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Two PHP runtime flaws, CVE-2026-109618 and CVE-2026-109619, are being exploited; PHP released fixes on 21 October 2026.",
+  "what_to_do": "Upgrade PHP to the fixed release from 21 October 2026, or pull a patched image; on shared hosting, ask your provider now.",
+  "categories": [
+   "web",
+   "rce"
+  ],
+  "flaw": {
+   "name": "PHP2Shell out-of-memory flaws",
+   "score": "",
+   "cwe": "",
+   "summary": "Two PHP runtime vulnerabilities, the first an out-of-memory issue that sat unfixed for about twenty years until exploitation was shown in 2026."
+  },
+  "vector": {
+   "summary": "The post does not describe the request path or trigger in detail. It says exploitation was shown with proof and that attackers now run exploitation attempts against PHP services.",
+   "conditions": [],
+   "affected": [
+    "PHP 8.4.26 (unpatched)",
+    "PHP builds released before the 21 October 2026 fix"
+   ],
+   "not_affected": [
+    "PHP releases containing the 21 October 2026 fixes"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation attempts began before PHP's pre-announcement, and a public test server was broken into within hours of going live.",
+   "facts": [
+    "First attempts on Saturday 17 October 2026, per Amazon",
+    "Public test server broken in about three hours",
+    "Trail of Bits built a working exploit in a day"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade PHP to the patched release from 21 October 2026 on every branch",
+     "Pull a fixed PHP image into container, CI and base images",
+     "Pin versions with lock files; upgrade only as CVEs appear"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Inventory every PHP runtime, including containers, hosting panels and vendor software",
+     "Enable WAF or CDN rules that block PHP2Shell until patches are applied",
+     "Keep unpatched PHP services off the public internet where possible"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP with least privilege and restricted filesystem access",
+     "Restrict outbound network access from PHP hosts"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "PHP 8.4.26 still in use on any host or image",
+    "Out-of-memory or memory-exhaustion events in PHP processes",
+    "Container images built on unpatched PHP base images"
+   ],
+   "if_compromised": "Assume compromise if an unpatched PHP service was reachable from 17 October 2026 and showed memory exhaustion; rebuild from clean images and rotate its secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

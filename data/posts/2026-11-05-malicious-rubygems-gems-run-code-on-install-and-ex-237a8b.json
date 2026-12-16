@@ -1,0 +1,95 @@
+{
+ "id": "2026-11-05-malicious-rubygems-gems-run-code-on-install-and-ex-237a8b",
+ "url": "https://www.aikido.dev/blog/gem-list-runs-someone-elses-code",
+ "title": "Even gem list can run someone else's code",
+ "vendor": "Aikido Security",
+ "published": "2026-11-05T20:30:00Z",
+ "added": "2026-11-05T20:30:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious RubyGems gems run code on install and exfiltrate data",
+  "cves": [],
+  "product": "RubyGems and Bundler; malicious gems xmastree (0.0.1, 0.0.2), ancient-city-ruby (2013.1), hacky (0.0.2), et_phone_home (0.1.0)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Four 2013 to 2015 RubyGems gems run code on install and send usernames, screenshots or beacons to remote servers, and RubyGems runs such code by default.",
+  "what_to_do": "Search lockfiles and installed gems for the four names, remove them, and use RubyGems 4.1.0.beta3 with the opt-out flags where possible.",
+  "categories": [
+   "supply-chain",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Install-time code execution via malicious gems",
+   "score": "",
+   "cwe": "",
+   "summary": "Four published gems carry a Rakefile in their native extensions that runs on install and sends the installer's username, a macOS screenshot or a beacon to a remote server."
+  },
+  "vector": {
+   "summary": "A developer runs gem install or bundle install, and RubyGems runs the Rakefile declared under extensions in the gem's gemspec. RubyGems plugins (lib/rubygems_plugin.rb) also run at the end of gem install and on later gem commands, including gem list.",
+   "conditions": [
+    "Default install exploitable",
+    "No install script needed",
+    "Runs on laptops and CI"
+   ],
+   "affected": [
+    "xmastree 0.0.2",
+    "ancient-city-ruby 2013.1",
+    "hacky 0.0.2",
+    "et_phone_home 0.1.0"
+   ],
+   "not_affected": [
+    "xmastree 0.0.1 (extensions empty; runs only if rake is run in the gem directory)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Developer runs gem install or bundle install",
+   "RubyGems runs the Rakefile declared under extensions",
+   "Payload POSTs whoami output to a herokuapp.com endpoint",
+   "Payload deletes itself after sending"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Run gem update --system 4.1.0.beta3; it updates Bundler too",
+     "Stable 4.0.x has no off switch for extensions or plugins",
+     "Opt-out flags only apply to 4.1.0.beta3"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Remove the four listed gems from lockfiles and installed gems",
+     "Review and uninstall unneeded RubyGems plugins",
+     "Inspect new gems with gem fetch and gem unpack before installing"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": false,
+    "items": [
+     "Pass --no-build-extension --no-install-plugin to gem install",
+     "Disable extension builds only in CI jobs that don't load the app",
+     "Opt-outs stop install-time code only, not code run when loaded"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Gemfile.lock entries for xmastree, ancient-city-ruby, hacky or et_phone_home",
+    "POST to http://cryptic-ocean-8847.herokuapp.com/usernames",
+    "POST to http://stark-samurai-8122.herokuapp.com/logs or http://appfolio.herokuapp.com/upload",
+    "GET to http://176.31.142.25/ruby_no_way_you_got_here_randomly"
+   ],
+   "if_compromised": "Assume compromise if any of the four gems was installed, and rotate the installing user's credentials and rebuild the affected machine or CI runner."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

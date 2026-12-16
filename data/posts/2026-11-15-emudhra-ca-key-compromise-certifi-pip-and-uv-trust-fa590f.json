@@ -1,0 +1,93 @@
+{
+ "id": "2026-11-15-emudhra-ca-key-compromise-certifi-pip-and-uv-trust-fa590f",
+ "url": "https://www.stepsecurity.io/blog/emudhra-emsign-ca-compromise-python-pip-ci-cd-update",
+ "title": "eMudhra / emSign CA Compromise: What Python, pip, and CI/CD Users Need to Update",
+ "vendor": "StepSecurity",
+ "published": "2026-11-15T20:06:43Z",
+ "added": "2026-11-15T20:06:43Z",
+ "summary": {
+  "relevant": true,
+  "headline": "eMudhra CA key compromise: certifi, pip and uv trust stores",
+  "cves": [],
+  "product": "certifi (before 2026.10.19), pip (before 26.2.2, bundled certifi), uv (before 0.13.4, default bundled roots), sigstore Python client (before 4.5.1), conda and Pixi (CA packages)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Compromised eMudhra intermediate CA keys let attackers impersonate HTTPS endpoints; pip, certifi and uv must be updated to reject affected chains.",
+  "what_to_do": "Upgrade certifi to 2026.10.19, pip to 26.2.2 and uv to 0.13.4 in every virtual environment, runner and container image; keep TLS verification enabled.",
+  "categories": [
+   "supply-chain",
+   "identity"
+  ],
+  "flaw": {
+   "name": "eMudhra intermediate CA keys generated with insufficient randomness",
+   "score": "",
+   "cwe": "",
+   "summary": "Google confirmed eight eMudhra / emSign intermediate CA certificates had private keys generated with insufficient randomness, so anyone who recovers a key can issue impersonating certificates."
+  },
+  "vector": {
+   "summary": "An attacker who recovers an affected intermediate CA key can issue certificates for hosts they do not operate, then must intercept or redirect the victim's HTTPS connection to use them.",
+   "conditions": [
+    "Attacker must intercept or redirect connection",
+    "Client still accepts affected chain",
+    "Non-browser clients using older CA bundles"
+   ],
+   "affected": [
+    "certifi before 2026.10.19",
+    "pip before 26.2.2 (bundled certifi)",
+    "uv before 0.13.4 with default bundled roots",
+    "sigstore Python client before 4.5.1"
+   ],
+   "not_affected": [
+    "certifi 2026.10.19 or later",
+    "pip 26.2.2 or later",
+    "uv 0.13.4 or later with system store verified",
+    "sigstore Python client 4.5.1 or later"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade certifi to 2026.10.19 or later in each application environment",
+     "Upgrade pip to 26.2.2 or later in each environment and interpreter",
+     "Update uv to 0.13.4 or later and rebuild CI and container images"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Keep TLS verification enabled; never bypass certificate checks",
+     "Install dependencies with --require-hashes using independently trusted SHA-256 hashes",
+     "Inspect PIP_CERT, REQUESTS_CA_BUNDLE, SSL_CERT_FILE and SSL_CERT_DIR overrides"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Restrict CI runner outbound connections to known package indexes",
+     "Rotate CI secrets if an intercepted download is suspected"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "certifi version below 2026.10.19 from python -m pip show certifi",
+    "ensurepip.version() reporting a pip version below 26.2.2",
+    "Certificate chains issued under CN=emSign Root TLS CA - G3 accepted by pip or uv",
+    "Dependency artifacts that do not match trusted SHA-256 hashes in requirements files",
+    "Unexpected outbound connections or process execution during dependency installation"
+   ],
+   "if_compromised": "Assume compromise if an intercepted download, mismatched artifact or unexpected process execution is found, then rebuild the environment and rotate credentials used in that job."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

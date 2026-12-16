@@ -1,0 +1,96 @@
+{
+ "id": "2026-10-13-litellm-gateway-flaws-allow-config-takeover-rce-an-7514b7",
+ "url": "https://research.checkpoint.com/2026/when-llm-gateways-go-wrong-findings-from-litellm/",
+ "title": "When LLM Gateways Go Wrong: Findings from LiteLLM",
+ "vendor": "Check Point Research",
+ "published": "2026-10-13T14:30:26Z",
+ "added": "2026-10-13T14:30:26Z",
+ "summary": {
+  "relevant": true,
+  "headline": "LiteLLM gateway flaws allow config takeover, RCE and key theft",
+  "cves": [
+   "CVE-2026-35029",
+   "CVE-2026-59823"
+  ],
+  "product": "LiteLLM LLM gateway (tested 1.77.7; fixed in 1.83.9)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "A missing role check in LiteLLM's /config/update lets any logged-in user change proxy settings, reach RCE, and steal provider API keys.",
+  "what_to_do": "Upgrade LiteLLM to 1.83.9 or later; until then, restrict /config/update and UI sessions to administrators only.",
+  "categories": [
+   "ai",
+   "rce",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Missing authorisation on /config/update, with SSRF via user_config",
+   "score": "",
+   "cwe": "",
+   "summary": "The /config/update endpoint lacks a role check, so any authenticated user can change runtime configuration, and the user_config parameter lets callers redirect LLM API calls to attacker servers."
+  },
+  "vector": {
+   "summary": "An attacker with any valid UI session token, including a low-privileged Internal User, calls POST /config/update. The route passes a startswith('/config') check meant for read-only access. Injected settings then enable file read, admin takeover, or code execution.",
+   "conditions": [
+    "Any valid UI session token",
+    "Low-privileged account",
+    "No admin role needed"
+   ],
+   "affected": [
+    "LiteLLM 1.77.7 (version reviewed)"
+   ],
+   "not_affected": [
+    "LiteLLM 1.83.9 and later (resolved)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Low-privileged user logs into LiteLLM UI and receives a litellm-dashboard token",
+   "Token passes the permissive /config prefix check and reaches POST /config/update",
+   "Attacker registers a pass-through endpoint with an s3:// or gcs:// target",
+   "LiteLLM downloads the remote Python module and runs it via exec_module",
+   "Attacker gets remote code execution and a foothold in the gateway's network"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade LiteLLM to version 1.83.9 or later",
+     "Confirm CVE-2026-35029 and CVE-2026-59823 are fixed in every deployed build"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block non-admin access to /config/update at the proxy or network layer",
+     "Do not expose the gateway's UI or admin endpoints to untrusted users"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate provider API keys and UI admin credentials after any suspected exposure",
+     "Restrict gateway egress to known model provider endpoints",
+     "Run the gateway with least-privilege filesystem and environment access"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "POST /config/update requests from non-admin user sessions",
+    "environment_variables containing UI_LOGO_PATH, UI_USERNAME or UI_PASSWORD",
+    "general_settings.pass_through_endpoints with an s3:// or gcs:// target",
+    "Creation of /tmp/litellm-pwned directory",
+    "GET /get_image requests returning files that are not logos"
+   ],
+   "if_compromised": "Assume compromise if a non-admin account called /config/update; rotate provider API keys and UI credentials, then rebuild the gateway."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

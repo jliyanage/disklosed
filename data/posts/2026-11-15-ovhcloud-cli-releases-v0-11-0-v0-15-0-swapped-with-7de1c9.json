@@ -1,0 +1,103 @@
+{
+ "id": "2026-11-15-ovhcloud-cli-releases-v0-11-0-v0-15-0-swapped-with-7de1c9",
+ "url": "https://www.stepsecurity.io/blog/ovhcloud-cli-github-release-swap-glassworm",
+ "title": "OVHcloud CLI Compromised via GitHub Release Swap: Detonating the Real GlassWorm Loader and What We Found",
+ "vendor": "StepSecurity",
+ "published": "2026-11-15T20:06:43Z",
+ "added": "2026-11-15T20:06:43Z",
+ "summary": {
+  "relevant": true,
+  "headline": "OVHcloud CLI releases v0.11.0-v0.15.0 swapped with credential stealer",
+  "cves": [],
+  "product": "ovhcloud CLI (ovh/ovhcloud-cli) GitHub release binaries v0.11.0 to v0.15.0",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Attacker replaced binaries on five OVHcloud CLI GitHub releases with a credential stealer, live for 94 minutes on 19 October 2026.",
+  "what_to_do": "Check for ovhcloud v0.11.0-v0.15.0 downloads from 12:47-14:21 UTC on 19 October; if run, rotate secrets from another machine and reinstall v0.16.0.",
+  "categories": [
+   "supply-chain",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Release asset swap with replaced checksums",
+   "score": "",
+   "cwe": "",
+   "summary": "Release immutability was off, so an account with write access overwrote existing GitHub release binaries with a credential stealer and replaced checksums.txt to match."
+  },
+  "vector": {
+   "summary": "An attacker with write access uploaded locally built binaries onto existing releases. Anyone who downloaded via install.sh or a direct download and ran the binary was exposed, because nothing verified checksums.",
+   "conditions": [
+    "Release immutability not enabled",
+    "install.sh performs no checksum verification",
+    "Pinned external hash not used"
+   ],
+   "affected": [
+    "Release binaries v0.11.0 to v0.15.0 downloaded 12:47-14:21 UTC on 19 October 2026",
+    "install.sh on Linux x86_64 and macOS",
+    "Direct download on Windows x86_64"
+   ],
+   "not_affected": [
+    "v0.16.0 and later (clean, immutable, attested)",
+    "v0.10.0 and earlier",
+    "Homebrew installs (per-arch SHA-256 pinned)",
+    "go install, source builds, Docker image"
+   ]
+  },
+  "speed": {
+   "summary": "The swapped binaries stayed live for 94 minutes before deletion, and the attacker had been active in the account since October 2025.",
+   "facts": [
+    "Live 94 minutes (12:47-14:21 UTC)",
+    "About 250 downloads",
+    "Replay: about 4 seconds from install to exfiltration"
+   ]
+  },
+  "chain": [
+   "Developer installs malicious VS Code extension color-picker-universal 2.8.91 in October 2025",
+   "Stolen keys used to upload locally built binaries to five existing releases",
+   "Release binaries and checksums.txt replaced so published hashes matched",
+   "install.sh downloads latest tarball with no checksum verification",
+   "Stealer collects 18 secret paths and POSTs archive to 45.32.148.174/upload"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Reinstall ovhcloud v0.16.0 or later, the clean immutable attested release",
+     "Verify with gh release verify-asset v0.16.0 <file>",
+     "Pin SHA-256 hashes of CLI binaries in CI and scripts"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Pin release hashes from outside the download source, not checksums beside the asset",
+     "Enable GitHub release immutability on repositories you publish",
+     "Audit CI jobs that fetched release assets during the window"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Use short-lived, scoped credentials for cloud and API access",
+     "Rotate secrets kept on developer workstations on a schedule",
+     "Restrict runner-hosted credentials to jobs that need them"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/tmp/envchecker-* directories (never deleted by the stealer)",
+    "ovhcloud version showing version \"undefined\" with commit 5ead8ef9b43d354dfb5caadff803b11afc8c5c58",
+    "go version -m showing pseudo-version v0.15.1-0.20261013083505-5ead8ef9b43d",
+    "Outbound POST to 45.32.148.174/upload with base64 archive in params",
+    "Download of releases/download/v0.1[1-5].0/ assets between 12:47 and 14:21 UTC on 19 October 2026"
+   ],
+   "if_compromised": "Assume compromise if a swapped binary ran between 12:47 and 14:21 UTC on 19 October 2026, so rotate every secret the host could read from a different machine and rebuild if it cannot be shown clean."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

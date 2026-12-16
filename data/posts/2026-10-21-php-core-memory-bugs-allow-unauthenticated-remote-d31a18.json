@@ -1,0 +1,95 @@
+{
+ "id": "2026-10-21-php-core-memory-bugs-allow-unauthenticated-remote-d31a18",
+ "url": "https://www.wiz.io/blog/php2shell-php-rce",
+ "title": "PHP2Shell: AI uncovers critical RCE vulnerabilities affecting 70% of the Internet",
+ "vendor": "Wiz",
+ "published": "2026-10-21T13:59:59Z",
+ "added": "2026-10-21T13:59:59Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP core memory bugs allow unauthenticated remote code execution",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP core engine, nearly every release since 5.4",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Memory-safety bugs in PHP core let unauthenticated attackers run code or read process memory on nearly every PHP version back to 5.4. Patched October 2026.",
+  "what_to_do": "Apply the PHP security release published 21 October 2026 on every server and container. If patching is delayed, use vendor WAF or CDN mitigations.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "PHP fatal-error use-after-free and OPcache type confusion",
+   "score": "9.2",
+   "cwe": "CWE-416 use after free",
+   "summary": "Fatal out-of-memory errors leave stale PHP worker state that later requests reuse, causing memory disclosure, memory corruption and code execution."
+  },
+  "vector": {
+   "summary": "A remote attacker sends crafted multipart requests that trigger out-of-memory fatal errors, then reads or corrupts memory reused by a later request on the same worker. The flaws sit in PHP itself, not the application.",
+   "conditions": [
+    "No authentication",
+    "Application-agnostic",
+    "Remote network access"
+   ],
+   "affected": [
+    "PHP core, releases from 5.4 onward",
+    "Any PHP application on a vulnerable version"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Send multipart request that triggers an out-of-memory fatal error during request startup",
+   "Worker keeps stale session or backtrace pointer after request heap is destroyed",
+   "Later request on the same worker reads attacker-reclaimed heap memory",
+   "Memory disclosure leaks passwords, tokens or API keys from other requests",
+   "Corrupted shared state is chained into unauthenticated code execution"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply the PHP security release published 21 October 2026, the only complete fix",
+     "Check PHP versions on servers, containers and images, including CLI",
+     "Restart PHP workers after patching so stale state is cleared"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Use vendor WAF or CDN mitigations for PHP2Shell until patched",
+     "Restrict public access to PHP endpoints that accept multipart uploads",
+     "Monitor for repeated HTTP 500 responses from PHP applications"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP pools under least-privilege accounts, one per application",
+     "Keep long-lived secrets out of web-facing PHP processes where possible",
+     "Rotate credentials exposed on unpatched servers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Unusual multipart requests followed by memory-limit errors",
+    "Repeated HTTP 500 responses from PHP applications",
+    "Unexpectedly large or malformed PHPSESSID response cookies",
+    "Unexplained PHP worker churn"
+   ],
+   "if_compromised": "Assume compromise if unpatched PHP workers show memory-limit errors and oversized PHPSESSID cookies; rotate passwords, tokens, API keys and certificates, and rebuild affected servers."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

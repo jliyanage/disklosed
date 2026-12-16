@@ -1,0 +1,99 @@
+{
+ "id": "2026-10-06-atlassian-data-center-pre-auth-arbitrary-file-read-e758b2",
+ "url": "https://labs.watchtowr.com/you-wont-hear-about-these-even-in-myths-atlassian-jira-confluence-and-more-pre-auth-arbitrary-file-read-cve-2026-21589/",
+ "title": "You Won’t Hear About These, Even In Myths (Atlassian Jira, Confluence (and more) Pre-Auth Arbitrary File Read CVE-2026-21589)",
+ "vendor": "watchTowr Labs",
+ "published": "2026-10-06T17:01:36Z",
+ "added": "2026-10-06T17:01:36Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Atlassian Data Center pre-auth arbitrary file read (CVE-2026-21589)",
+  "cves": [
+   "CVE-2026-21589"
+  ],
+  "product": "Atlassian Jira, Confluence, Bitbucket, Bamboo, Crowd, Crucible and Fisheye Data Center (versions before the October fixes)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Unauthenticated path traversal in Atlassian Data Center products lets attackers read server files, including Crowd credentials, enabling admin takeover.",
+  "what_to_do": "Upgrade Jira, Confluence, Bitbucket, Bamboo, Crowd, Crucible and Fisheye Data Center to the fixed versions in Atlassian's advisory.",
+  "categories": [
+   "web",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Path traversal via double-colon separators",
+   "score": "",
+   "cwe": "",
+   "summary": "Atlassian's resource-serving code converts '::' into '/', letting unauthenticated requests read arbitrary files under the application webroot, including WEB-INF."
+  },
+  "vector": {
+   "summary": "An unauthenticated HTTP GET to a plugin resource download route uses '..::' sequences that are converted to '/' and traverse out of the intended directory. The researchers used a fixed-location download resource as the sink.",
+   "conditions": [
+    "No authentication",
+    "Low complexity",
+    "Crowd config present for escalation"
+   ],
+   "affected": [
+    "Jira Software DC before 9.12.40, 10.3.26, 11.3.12",
+    "Confluence DC before 9.2.26, 10.2.19",
+    "Bitbucket DC before 9.4.26, 10.2.8, 10.5.1",
+    "Crowd DC before 6.3.7, 7.0.3, 7.1.7, 7.2.4"
+   ],
+   "not_affected": [
+    "Jira Software DC 9.12.40, 10.3.26, 11.3.12 (fixed)",
+    "Confluence DC 9.2.26, 10.2.19 (fixed)",
+    "Bitbucket DC 9.4.26, 10.2.8, 10.5.1 (fixed)",
+    "Crowd DC 6.3.7, 7.0.3, 7.1.7, 7.2.4 (fixed)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Unauthenticated GET uses '..::' sequences to traverse out of the resource path.",
+   "Attacker reads WEB-INF/web.xml, then WEB-INF/classes/crowd.properties.",
+   "crowd.properties yields the Crowd application name and plaintext password.",
+   "Attacker uses the leaked credentials against the Crowd REST API.",
+   "Attacker creates a user and adds it to jira-administrators."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to the fixed versions listed in Atlassian's October advisory",
+     "Use Atlassian's suggested WAF rules as a stopgap until patched"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Do not expose Data Center instances directly to the internet",
+     "Restrict Crowd access using its IP whitelist"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate the Crowd application password after patching",
+     "Review jira-administrators membership for unexpected users"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Requests to /download/resources/ or /s/1/_/download/resources/ containing '..::'",
+    "Requests containing 'WEB-INF::web.xml' or 'WEB-INF::urlrewrite.xml'",
+    "POST to /crowd/rest/usermanagement/1/user from unexpected sources",
+    "POST to /crowd/rest/usermanagement/1/group/user/direct?groupname=jira-administrators",
+    "Reads of WEB-INF/classes/crowd.properties"
+   ],
+   "if_compromised": "Assume compromise if traversal requests or new jira-administrators members appear in logs, and rotate the Crowd application password and rebuild affected instances."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,99 @@
+{
+ "id": "2026-11-15-apt-toctou-flaw-lets-attacker-swap-verified-packag-f9799b",
+ "url": "https://www.stepsecurity.io/blog/cve-2026-109518-apt-package-swap-root",
+ "title": "CVE-2026-109518: apt Flaw Lets Attackers Swap Packages After Verification and Run Code as Root",
+ "vendor": "StepSecurity",
+ "published": "2026-11-15T20:06:43Z",
+ "added": "2026-11-15T20:06:43Z",
+ "summary": {
+  "relevant": true,
+  "headline": "apt TOCTOU flaw lets attacker swap verified packages for root code",
+  "cves": [
+   "CVE-2026-109518",
+   "CVE-2019-3462"
+  ],
+  "product": "apt package manager on Debian and Ubuntu (and derivatives)",
+  "severity": "high",
+  "exploited": "no",
+  "tldr": "apt's HTTP retry code lets an on-path attacker swap a package after its hash check, so attacker code runs as root. Fixed in Debian and Ubuntu updates released 4 November 2026.",
+  "what_to_do": "Upgrade apt to Debian 12 2.6.2, Debian 13 3.0.4, Ubuntu 22.04 2.4.15ubuntu0.1 or Ubuntu 24.04 2.8.4ubuntu0.1, with Acquire::Retries set to 0.",
+  "categories": [
+   "os",
+   "rce"
+  ],
+  "flaw": {
+   "name": "apt time-of-check to time-of-use package swap",
+   "score": "7.7",
+   "cwe": "",
+   "summary": "apt's resumed-download handling uses hard links that let a retried transfer overwrite a package file after its hash has been verified."
+  },
+  "vector": {
+   "summary": "An on-path attacker controlling HTTP traffic to the package source answers two package requests with redirects to the same URL, forces retries with server errors, and overwrites the verified file.",
+   "conditions": [
+    "On-path HTTP control",
+    "apt retries enabled",
+    "Package install triggered"
+   ],
+   "affected": [
+    "Debian 12 before apt 2.6.2",
+    "Debian 13 before apt 3.0.4",
+    "Ubuntu 22.04 before apt 2.4.15ubuntu0.1",
+    "Ubuntu 24.04 before apt 2.8.4ubuntu0.1"
+   ],
+   "not_affected": [
+    "Snap packages",
+    "FTP package sources"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker sits on-path and answers two package requests with redirects to the same URL",
+   "Attacker returns temporary HTTP server errors, forcing apt to retry and resume the download",
+   "apt verifies the hash, then the resumed transfer overwrites the hard-linked file",
+   "apt installs the swapped package; dpkg runs its postinst script as root"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade apt to the fixed versions listed in the Debian and Ubuntu advisories",
+     "Patch apt on every runner, build container and client, not only the proxy",
+     "Rebuild runner and container images with docker build --pull --no-cache"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Use HTTPS for apt sources where the mirror supports it",
+     "Review mirrors, proxies and shared networks that runners use for package traffic",
+     "Set Acquire::Retries to 0 until images are patched"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Limit secrets and tokens exposed to CI jobs to those they need",
+     "Restrict CI job outbound traffic to approved package mirror endpoints"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Outbound HTTP on port 80 from apt processes to Debian or Ubuntu mirror hosts such as azure.archive.ubuntu.com:80",
+    "dpkg running preinst or postinst scripts that launch curl, wget, bash or base64",
+    "New outbound destinations appearing during an apt-get install step",
+    "apt-config dump output showing Acquire::Retries above zero",
+    "Installed apt version below the fixed versions (apt list --installed '?source-package(^apt$)')"
+   ],
+   "if_compromised": "Assume compromise if an unpatched apt installed packages over HTTP with retries enabled on an untrusted network, and rotate GITHUB_TOKEN, cloud credentials, signing keys and job secrets, then rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

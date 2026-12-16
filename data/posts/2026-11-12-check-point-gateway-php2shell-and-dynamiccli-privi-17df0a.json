@@ -1,0 +1,101 @@
+{
+ "id": "2026-11-12-check-point-gateway-php2shell-and-dynamiccli-privi-17df0a",
+ "url": "https://research.checkpoint.com/2026/php2shell-exploitation-on-check-point-gateway/",
+ "title": "PHP2Shell Exploitation on Check Point Gateway",
+ "vendor": "Check Point Research",
+ "published": "2026-11-12T13:56:37Z",
+ "added": "2026-11-12T13:56:37Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Check Point Gateway PHP2Shell and DynamicCLI privilege escalation",
+  "cves": [
+   "CVE-2026-123039",
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "Check Point Security Gateways with Mobile Access portal (unpatched)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Attackers exploited unpatched Check Point Mobile Access gateways via PHP2Shell, escalated to root with CVE-2026-123039, then deployed webshells, a backdoor and a wiper.",
+  "what_to_do": "Apply Check Point's fixes for CVE-2026-109618, CVE-2026-109619 and CVE-2026-123039; the post names no fixed version.",
+  "categories": [
+   "edge",
+   "rce",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "PHP2Shell and DynamicCLI local privilege escalation",
+   "score": "",
+   "cwe": "",
+   "summary": "PHP2Shell gives remote initial access to the Mobile Access portal, and CVE-2026-123039 lets the portal service account escalate to root via the DynamicCLI IPC interface."
+  },
+  "vector": {
+   "summary": "An attacker reaches the Mobile Access portal over the network and triggers PHP2Shell to run commands as the portal service account. They then abuse the local DynamicCLI IPC interface to gain root.",
+   "conditions": [
+    "Mobile Access portal exposed",
+    "Unpatched gateway",
+    "Default install exploitable"
+   ],
+   "affected": [
+    "Check Point Security Gateways with Mobile Access portal, before fixes for CVE-2026-109618, CVE-2026-109619 and CVE-2026-123039"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "Exploitation began about one week after a security fix became available, with a second wave two days after the first.",
+   "facts": [
+    "About one week after fix",
+    "First wave: 30 October 2026",
+    "Second wave: 2 November 2026"
+   ]
+  },
+  "chain": [
+   "Scan and exploit unpatched Mobile Access portal with PHP2Shell",
+   "Escalate from portal service account to root via CVE-2026-123039",
+   "Drop zz*.tpl PHP webshells into the portal templates directory",
+   "Launch TSGA backdoor /tmp/CPconfigdaemon with embedded TSProxy library",
+   "Pivot over SSH to ESXi host as vpxuser and run destroy_v6 wiper"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply Check Point fixes for CVE-2026-109618 and CVE-2026-109619 (PHP2Shell)",
+     "Apply the fix for CVE-2026-123039 (DynamicCLI privilege escalation)",
+     "Check gateways for compromise after patching, not only for patch level"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Limit Mobile Access portal reachability to trusted networks",
+     "Block unexpected outbound connections from gateways",
+     "Disable the Mobile Access portal if it cannot be patched promptly"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Restrict SSH from gateways to ESXi hosts",
+     "Keep ESXi management off gateway network segments",
+     "Use separate credentials for ESXi service accounts"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Session files containing upload_progress_pwn under /opt/CPcvpn-R81.20/tmp/",
+    "zz*.tpl files in the Mobile Access portal templates directory, and /tmp/.up.tpl",
+    "/tmp/CPconfigdaemon, /tmp/.bd.log and slot_CPconfigdaemon in the boot persistence directory",
+    "/lib/libcpfwcommon.so on the gateway",
+    "DREAM_ANNEXATION.txt files and /tmp/des wiper on ESXi hosts"
+   ],
+   "if_compromised": "Assume compromise if any of these artefacts appear on a gateway or ESXi host; rebuild the gateway and rotate vpxuser and gateway service account credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

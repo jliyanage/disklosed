@@ -1,0 +1,75 @@
+{
+ "id": "2026-10-22-emudhra-intermediate-ca-keys-compromised-by-weak-r-01e4cb",
+ "url": "https://unit42.paloaltonetworks.com/emudhra-certificate-compromise/",
+ "title": "EMudhra Intermediate CA Certificates Compromised",
+ "vendor": "Unit 42 (Palo Alto Networks)",
+ "published": "2026-10-22T17:15:32Z",
+ "added": "2026-10-22T17:15:32Z",
+ "summary": {
+  "relevant": true,
+  "headline": "eMudhra intermediate CA keys compromised by weak randomness",
+  "cves": [],
+  "product": "eMudhra Limited intermediate CA certificates (eight affected)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Eight eMudhra intermediate CA private keys were generated with weak randomness, so attackers can derive them from public certificates and enable TLS impersonation and MitM.",
+  "what_to_do": "Remove the eight eMudhra intermediate CAs from trust stores, and revoke and reissue any certificates chaining to them from a trusted CA.",
+  "categories": [
+   "identity"
+  ],
+  "flaw": {
+   "name": "Insufficient randomness in CA private key generation",
+   "score": "",
+   "cwe": "",
+   "summary": "Eight eMudhra intermediate CA private keys were generated with insufficient randomness, allowing attackers to derive them from the public certificates."
+  },
+  "vector": {
+   "summary": "Attackers derive the private keys from the public intermediate certificates, then sign unauthorised TLS certificates for targeted domains to intercept or hijack sessions.",
+   "conditions": [
+    "Public certificates are sufficient",
+    "Keys derivable without access to the CA"
+   ],
+   "affected": [
+    "Eight eMudhra Limited intermediate CA certificates"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove the eight eMudhra intermediates from trust stores via MDM updates",
+     "Revoke and reissue certificates chaining to them from a trusted CA",
+     "Enforce CRL and OCSP checking at proxies and gateways"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Monitor Certificate Transparency logs for unauthorised certificates on your domains",
+     "Enforce CAA records restricting which CAs may issue for your domains",
+     "Audit repos, build pipelines and custom trust stores for bundled eMudhra certs"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Unexplained spikes in SSL/TLS handshake failures or untrusted issuer warnings",
+    "Connections to unknown external IPs presenting eMudhra-signed certificates",
+    "Unauthorised certificates for your domains in CT logs",
+    "eMudhra roots or intermediates in /etc/ssl/certs, Java keystores, Python certifi bundles or Docker base images",
+    "Authentication logs for SSO, VPN or cloud portals around the compromise period"
+   ],
+   "if_compromised": "Assume compromise if traffic to your services was intercepted under eMudhra-signed certificates; rotate SSO, VPN and session credentials and rebuild affected trust stores."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

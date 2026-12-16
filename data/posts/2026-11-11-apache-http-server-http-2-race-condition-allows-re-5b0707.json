@@ -1,0 +1,87 @@
+{
+ "id": "2026-11-11-apache-http-server-http-2-race-condition-allows-re-5b0707",
+ "url": "https://www.wiz.io/blog/cve-2026-119618-rce-apache-http-server-vulnerability",
+ "title": "Critical RCE Vulnerability in Apache HTTP Server: Everything You Need To Know",
+ "vendor": "Wiz",
+ "published": "2026-11-11T19:49:10Z",
+ "added": "2026-11-11T19:49:10Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Apache HTTP Server HTTP/2 race condition allows remote code execution",
+  "cves": [
+   "CVE-2026-119618"
+  ],
+  "product": "Apache HTTP Server 2.4.55 to 2.4.70 (HTTP/2 enabled); standalone mod_h2 2.0.8 to 2.0.42",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "A race condition in Apache HTTP Server's HTTP/2 module can corrupt heap memory, allowing unauthenticated remote code execution on affected versions.",
+  "what_to_do": "Upgrade Apache HTTP Server to 2.4.71 or later, or standalone mod_h2 to newer than 2.0.42. If patching is delayed, restrict Protocols to http/1.1.",
+  "categories": [
+   "web",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Race condition leading to heap corruption in mod_http2",
+   "score": "",
+   "cwe": "",
+   "summary": "Improper synchronisation of concurrent threads sharing resources in assign_headers() in mod_http2 lets an attacker corrupt heap memory."
+  },
+  "vector": {
+   "summary": "A remote attacker sends HTTP/2 requests that trigger concurrent threads in assign_headers() to corrupt heap memory. The corruption can be leveraged to run arbitrary commands as the web server process.",
+   "conditions": [
+    "No authentication",
+    "HTTP/2 enabled"
+   ],
+   "affected": [
+    "Apache HTTP Server 2.4.55 to 2.4.70",
+    "mod_h2 2.0.8 to 2.0.42"
+   ],
+   "not_affected": [
+    "Apache HTTP Server 2.4.71 and newer",
+    "mod_h2 newer than 2.0.42",
+    "HTTP/2 disabled (Protocols http/1.1 only)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Apache HTTP Server to 2.4.71 or later",
+     "Upgrade standalone mod_h2 builds to newer than 2.0.42"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "If patching is delayed, set Protocols to http/1.1 to disable HTTP/2",
+     "Remove h2 and h2c from Protocols in httpd.conf"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run the web server with least privilege",
+     "Isolate web servers from adjacent microservices and cloud metadata endpoints"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Apache HTTP Server versions 2.4.55 to 2.4.70",
+    "Protocols directive in httpd.conf containing h2 or h2c",
+    "Standalone mod_h2 builds 2.0.8 to 2.0.42"
+   ],
+   "if_compromised": "Assume compromise if an exposed vulnerable instance was reachable before patching; rebuild the host and rotate secrets and credentials the web server could access."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

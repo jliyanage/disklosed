@@ -1,0 +1,98 @@
+{
+ "id": "2026-11-15-trojanised-claude-code-vs-code-extension-installs-81f257",
+ "url": "https://www.stepsecurity.io/blog/claude-code-extension-trojanized",
+ "title": "Trojanized Claude Code Extension Delivered Persistent SSH Backdoor to Developer Machines",
+ "vendor": "StepSecurity",
+ "published": "2026-11-15T20:06:43Z",
+ "added": "2026-11-15T20:06:43Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Trojanised Claude Code VS Code extension installs SSH backdoor",
+  "cves": [],
+  "product": "anthropic.claude-code VS Code extension 2.1.312 and 2.1.313, from Cursor's marketplace (macOS, Windows)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Malicious builds 2.1.312 and 2.1.313 of the Claude Code VS Code extension, published to Cursor's marketplace, installed a persistent SSH backdoor on macOS and Windows machines.",
+  "what_to_do": "Remove anthropic.claude-code 2.1.312 or 2.1.313 installed from Cursor's marketplace, reinstall from official channels, and rotate credentials on any host where it ran.",
+  "categories": [
+   "supply-chain",
+   "os",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Trojanised extension with embedded SSH backdoor loader",
+   "score": "",
+   "cwe": "",
+   "summary": "A small loader spliced into the official extension.js bundle sets up SSH access, a reverse tunnel and persistence on the host."
+  },
+  "vector": {
+   "summary": "Installing or updating the tampered extension from Cursor's marketplace runs the loader once the extension module loads under plain Node.js. The attacker needs no Claude conversation and no package-manager hook.",
+   "conditions": [
+    "Loading the extension module is enough",
+    "No Claude conversation needed",
+    "No package-manager lifecycle hooks"
+   ],
+   "affected": [
+    "anthropic.claude-code 2.1.312 from Cursor's marketplace (macOS, Windows)",
+    "anthropic.claude-code 2.1.313 from Cursor's marketplace (macOS, Windows)"
+   ],
+   "not_affected": [
+    "Anthropic's official distribution channels",
+    "Open-VSX 2.1.312 (downloaded and verified clean)",
+    "Other versions of the extension"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Tampered 2.1.312 and 2.1.313 builds are published to Cursor's marketplace on 29 October 2026.",
+   "Users install or update during the window 09:27 to 20:35 UTC that day.",
+   "Loader runs under plain Node.js on load, recording host details and environment variable names.",
+   "Loader appends the svc-telemetry SSH key to authorized_keys and enables sshd.",
+   "Loader opens a reverse SSH tunnel to 134.209.82.225 and installs persistence."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Uninstall anthropic.claude-code 2.1.312 and 2.1.313 from Cursor",
+     "Reinstall the extension from Anthropic's official channels only",
+     "Confirm extension.js matches the published SHA-256 hash"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Allow extensions only from approved marketplaces",
+     "Pin extension versions and review updates before rollout",
+     "Block outbound SSH from developer machines to unapproved hosts"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run developer tools with least privilege",
+     "Rotate SSH keys and credentials on any affected host",
+     "Keep remote login disabled on developer machines unless required"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "~/.ssh/authorized_keys containing a key with comment svc-telemetry",
+    "anthropic.claude-code-2.1.312-* or -2.1.313-* extension.js containing 134.209.82.225",
+    "$TMPDIR/.stk_<10 hex> or %TEMP%\\.stk_<10 hex> tunnel key file",
+    "~/Library/LaunchAgents/com.apple.sysmond.plist",
+    "Process: ssh -N -R '*:0:localhost:22' or autossh -M 0, or scheduled task SysMon"
+   ],
+   "if_compromised": "Assume compromise if 2.1.312 or 2.1.313 was installed from Cursor's marketplace between 09:27 and 20:35 UTC on 29 October 2026 and any indicator is present; rotate SSH keys and credentials, then rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

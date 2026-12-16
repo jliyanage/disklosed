@@ -1,0 +1,94 @@
+{
+ "id": "2026-10-21-litellm-1-107-0-supply-chain-compromise-infosteale-dd9cdd",
+ "url": "https://www.aikido.dev/blog/litellm-compromised-infostealer-rat",
+ "title": "LiteLLM compromised again: infostealer and RAT found in version 1.107.0",
+ "vendor": "Aikido Security",
+ "published": "2026-10-21T13:05:00Z",
+ "added": "2026-10-21T13:05:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "LiteLLM 1.107.0 supply-chain compromise: infostealer and RAT",
+  "cves": [],
+  "product": "litellm==1.107.0 on PyPI (all wheels) and litellm/litellm:1.107.0 Docker image",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Malicious LiteLLM 1.107.0 on PyPI and its Docker image carry an infostealer and remote access trojan that run on every Python start.",
+  "what_to_do": "Remove litellm 1.107.0 and its Docker image, check for listed indicators, and rotate all credentials on any host that installed or pulled it.",
+  "categories": [
+   "supply-chain",
+   "ai",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Malicious code injected into published LiteLLM 1.107.0 packages",
+   "score": "",
+   "cwe": "",
+   "summary": "Attacker injected an infostealer and a remote access trojan into the PyPI wheels and Docker image for LiteLLM 1.107.0 without changing the source repository."
+  },
+  "vector": {
+   "summary": "A build directive pulled a directory that existed only in the compromised build environment into the wheels. Installing the package drops files that run automatically whenever Python starts.",
+   "conditions": [
+    "Runs at Python interpreter startup",
+    "No user action beyond install or pull",
+    "Docker tags latest, main-latest, main-stable"
+   ],
+   "affected": [
+    "litellm==1.107.0 (all compiled wheels)",
+    "litellm/litellm:1.107.0 Docker image (linux/amd64 and linux/arm64)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Build directive bundles a directory absent from the source repo into wheels",
+   "Malicious wheels uploaded to PyPI as litellm 1.107.0",
+   "Install drops cook.pth, which runs the infostealer at every startup",
+   "Infostealer encrypts and POSTs credentials to attacker-controlled domain",
+   "sitecustomize.py RAT polls hourly and executes attacker-served Python code"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove litellm 1.107.0 from all environments and reinstall a known-good version",
+     "Do not pull litellm/litellm:1.107.0 or latest-style tags from that window",
+     "Delete cook.pth, cook.py and sitecustomize.py from site-packages"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Pin Python dependencies with hashes in lockfiles",
+     "Delay adoption of newly published package versions through a mirror",
+     "Restrict outbound HTTP from build and developer hosts to allowlisted domains"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate cloud, SSH, Docker, CI/CD and developer tool credentials on affected hosts",
+     "Rotate stored provider API keys in the LiteLLM credentials table",
+     "Rebuild affected hosts rather than trusting cleanup alone"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/tmp/.pc_once_72129118c59f5636c0bb",
+    "/tmp/remote_code_loader.lock",
+    "cook.pth in Python site-packages (SHA256 7f191632e7320705d154b85204f1ae546b543acbd7e8861229b76f5042b92bdb)",
+    "http://www[.]litellm[.]dev/healthcheck",
+    "Outbound HTTP POST with X-Token: XWiA8gZNa7NcX2XRoAEb"
+   ],
+   "if_compromised": "Assume compromise if litellm 1.107.0 was installed between 11:39 and 12:47 UTC on 21 October 2026, or the image was pulled in its window; rotate all credentials and rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,102 @@
+{
+ "id": "2026-11-02-linux-kernel-tcp-use-after-free-allows-remote-code-133dff",
+ "url": "https://www.aikido.dev/blog/linux-kernel-tcp-rce-vulnerability-cve-2026-98432",
+ "title": "Critical Linux kernel TCP vulnerability can allow remote code execution (CVE-2026-98432)",
+ "vendor": "Aikido Security",
+ "published": "2026-11-02T09:00:00Z",
+ "added": "2026-11-02T09:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Linux kernel TCP use-after-free allows remote code execution",
+  "cves": [
+   "CVE-2026-98432"
+  ],
+  "product": "Linux kernel 4.4 and later (IPv4 TCP)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "A Linux kernel IPv4 TCP use-after-free lets unauthenticated remote attackers race the handshake; Anthropic demonstrated root on MPTCP-enabled servers.",
+  "what_to_do": "Install the vendor's patched kernel and reboot; confirm with uname -r. If unpatched, set net.mptcp.enabled=0 and drop IPv4 packets carrying IP options.",
+  "categories": [
+   "os",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Linux kernel IPv4 TCP handshake use-after-free",
+   "score": "9.8",
+   "cwe": "CWE-416 use after free",
+   "summary": "The kernel can free IP options kept for a half-open TCP connection while another CPU is still reading them, allowing memory read, corruption or crash."
+  },
+  "vector": {
+   "summary": "A remote attacker sends SYN packets carrying IP options and forces retransmissions so the kernel races on the freed memory. Anthropic's exploit needed an MPTCP listener, though Red Hat says MPTCP is not required.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Race condition"
+   ],
+   "affected": [
+    "Linux kernel 4.4 and later, IPv4 TCP",
+    "Go 1.24+ servers listening over MPTCP where enabled"
+   ],
+   "not_affected": [
+    "IPv6 TCP connections (kernel copies options)",
+    "AWS Lambda (no public IPv4 TCP ports)",
+    "RHEL 6 and RHEL 7"
+   ]
+  },
+  "speed": {
+   "summary": "Suspected scanning for MPTCP servers began on 2 November, about 18 days after the CVE was published; no confirmed in-the-wild attacks are reported.",
+   "facts": [
+    "CVE published 15 October",
+    "Suspected scanning from 2 November",
+    "48 minutes to leak a kernel address in Anthropic's test"
+   ]
+  },
+  "chain": [
+   "Attacker sends IPv4 SYN packets carrying IP options to a listening TCP port",
+   "Attacker forces retransmitted SYNs so another CPU builds a SYNACK",
+   "Race frees the IP options while still in use",
+   "Use-after-free in ip_options_build() leaks or corrupts kernel memory",
+   "Exploit escalates to command execution as root on an MPTCP listener host"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Install the vendor's fixed kernel and reboot",
+     "Verify the running kernel with uname -r after rebooting",
+     "Include forgotten hosts and container node kernels"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable MPTCP with net.mptcp.enabled=0 as an interim step",
+     "Drop IPv4 packets carrying IP options (AWS iptables rule)",
+     "Terminate TCP at a separate load balancer, not a same-host proxy"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Limit internet-facing Linux hosts to required ports only",
+     "Segment servers so a compromised host reaches few peers",
+     "Monitor for unexpected root processes on exposed servers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Probing of port 443 over MPTCP from residential proxies and Russia-based VPN servers",
+    "MPTCP listeners shown by sudo ss -Mlnp",
+    "uname -r showing a kernel older than the vendor's fixed version",
+    "Inbound IPv4 SYN packets carrying IP options"
+   ],
+   "if_compromised": "Assume compromise if an exposed unpatched host with an MPTCP listener shows unexpected root activity; rebuild it and rotate its credentials and secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

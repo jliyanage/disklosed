@@ -1,0 +1,102 @@
+{
+ "id": "2026-10-14-fortimanager-unauthenticated-command-execution-for-ed4de1",
+ "url": "https://unit42.paloaltonetworks.com/fortimanager-cve-2024-47575-peerstitch-malware/",
+ "title": "Unit 42 Uncovers PEERSTITCH, a Stealthy FortiGate Implant",
+ "vendor": "Unit 42 (Palo Alto Networks)",
+ "published": "2026-10-14T22:00:44Z",
+ "added": "2026-10-14T22:00:44Z",
+ "summary": {
+  "relevant": true,
+  "headline": "FortiManager unauthenticated command execution, FortiOS path traversal",
+  "cves": [
+   "CVE-2024-47575",
+   "CVE-2025-61624",
+   "CVE-2024-26009",
+   "CVE-2024-26008",
+   "CVE-2025-59718",
+   "CVE-2025-59719"
+  ],
+  "product": "FortiManager and FortiOS (FortiGate); versions not stated",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Unit 42 reports attackers chained FortiManager and FortiOS flaws to steal configurations for 500+ firewalls and deploy PEERSTITCH, a memory-resident implant.",
+  "what_to_do": "Patch FortiManager and FortiOS for CVE-2024-47575 and CVE-2025-61624, then rotate all credentials and FGFM trust material.",
+  "categories": [
+   "edge",
+   "rce",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "FortiJump (CVE-2024-47575) and auto-script path traversal (CVE-2025-61624)",
+   "score": "",
+   "cwe": "",
+   "summary": "CVE-2024-47575 lets an unauthenticated remote attacker run commands on FortiManager; CVE-2025-61624 lets an admin write arbitrary files as root via FortiOS auto-script names."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends crafted requests to the FortiManager FMG-Access channel on TCP 541 to run commands. An authenticated FortiOS administrator then abuses unsanitised auto-script object names to write files as root.",
+   "conditions": [
+    "No authentication (CVE-2024-47575)",
+    "Admin account needed (CVE-2025-61624)"
+   ],
+   "affected": [
+    "FortiManager (CVE-2024-47575)",
+    "FortiOS auto-script engine (CVE-2025-61624)"
+   ],
+   "not_affected": [
+    "Firewalls not enrolled in FortiGate Cloud/FortiCloud SSO (CVE-2025-59718, CVE-2025-59719)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Exploit CVE-2024-47575 on FortiManager TCP 541 and register a rogue FortiGate",
+   "Exfiltrate configuration archive holding credentials, keys and topology for 500+ firewalls",
+   "Brute-force reversible ciphertext to recover admin and SSL/VPN passwords",
+   "Log into perimeter firewalls over SSL/VPN using recovered credentials",
+   "Exploit CVE-2025-61624 to drop PEERSTITCH loader and inject into miglogd and iked"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply Fortinet fixes for CVE-2024-47575 and CVE-2025-61624",
+     "Check FortiGuard PSIRT advisories for fixed versions",
+     "Patching alone does not remove stolen trust material"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Keep FortiManager off the internet and shared networks",
+     "Restrict TCP 541 (FGFM) to known management sources",
+     "Restrict administrative access to trusted management hosts"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate admin, SSL/VPN and FGFM trust material and certificates",
+     "Treat FortiManager as compromised and rebuild from known-good state",
+     "Review auto-script objects and admin accounts for rogue entries"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Rogue device named localhost, serial FMG-VMTM23017412, registered on FortiManager",
+    "Auto-script objects named ../../../../setup or ../../tmp/apache2/conf/md-acme.conf",
+    "Files pM.js, index.wasm, ipssem.js and lldprx in /data2/template/",
+    "Anonymous 16,384-byte rwxp regions in /proc/<pid>/maps of /bin/miglogd and /bin/iked",
+    "Traffic to or from 23.240.77[.]233 and 47.18.167[.]159"
+   ],
+   "if_compromised": "Assume compromise if FortiManager shows a rogue device or a .tm archive was created, then rotate admin, VPN and FGFM trust material and rebuild."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,99 @@
+{
+ "id": "2026-10-21-php2shell-unauthenticated-rce-in-php-via-out-of-me-c77aca",
+ "url": "https://www.aikido.dev/blog/critical-vulnerabilities-in-php-php2shell",
+ "title": "PHP2Shell: Critical PHP vulnerabilities, affected versions and fixes | CVE-2026-109618 and CVE-2026-109619",
+ "vendor": "Aikido Security",
+ "published": "2026-10-21T01:54:00Z",
+ "added": "2026-10-21T01:54:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP2Shell: unauthenticated RCE in PHP via out-of-memory flaws",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP 8.2 to 8.5 before 8.2.35, 8.3.36, 8.4.27 and 8.5.12; 8.1 and older have no upstream fix",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Two critical PHP flaws let an unauthenticated attacker run code on servers handling PHP requests; exploitation reported. Patch to 8.5.12, 8.4.27, 8.3.36 or 8.2.35.",
+  "what_to_do": "Update PHP to 8.5.12, 8.4.27, 8.3.36 or 8.2.35, restart all workers, rebuild images, and keep session.upload_progress.enabled=0.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "PHP2Shell: out-of-memory corruption and stale global state",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Two memory-safety flaws in PHP's runtime let failed request setup or stale request state be abused for code execution without authentication."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends a crafted request that drives PHP into an out-of-memory failure during request setup, triggering the flaws. PHP reports a demonstrated exploit against Apache with mod_php that runs before any application code.",
+   "conditions": [
+    "No authentication",
+    "Upload progress on by default",
+    "Any PHP web request handler"
+   ],
+   "affected": [
+    "PHP 8.5 before 8.5.12",
+    "PHP 8.4 before 8.4.27",
+    "PHP 8.3 before 8.3.36",
+    "PHP 8.2 before 8.2.35"
+   ],
+   "not_affected": [
+    "PHP 8.5.12 and later",
+    "PHP 8.4.27 and later",
+    "PHP 8.3.36 and later",
+    "PHP 8.2.35 and later"
+   ]
+  },
+  "speed": {
+   "summary": "Cloudflare reported exploitation had started on the same day PHP released fixes, after details leaked a day earlier.",
+   "facts": [
+    "October 20, 2026: details leaked ahead of planned disclosure",
+    "October 21, 2026: fixes released and exploitation reported"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update to PHP 8.5.12, 8.4.27, 8.3.36 or 8.2.35",
+     "Restart every PHP worker and rebuild container images",
+     "Check distribution changelogs for the CVE IDs"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Keep session.upload_progress.enabled=0 after patching",
+     "Set post_max_size to 8M, or 32M if uploads are needed",
+     "Block multipart/form-data POST requests if uploads are unused"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Apply container or cgroup memory limits to PHP workers",
+     "Avoid RLIMIT_AS and RLIMIT_DATA, which can trigger the bug"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Unusual multipart requests followed by memory-limit errors or HTTP 500 responses",
+    "Oversized or malformed PHPSESSID cookies in responses",
+    "Web shells, unexpected files, new admin users or modified PHP files",
+    "Unexpected child processes spawned by PHP or the web server",
+    "Odd outbound connections from web servers"
+   ],
+   "if_compromised": "Assume compromise if affected servers show these signs; rotate database credentials and API keys on those systems and rebuild them."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

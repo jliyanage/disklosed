@@ -1,0 +1,92 @@
+{
+ "id": "2026-10-09-ghostaction-workflows-steal-actions-and-cloud-secr-c9df2d",
+ "url": "https://www.stepsecurity.io/blog/ghostaction-returns",
+ "title": "GhostAction Returns: Malicious “Security Audit” Workflows Now Mine Credentials from Entire Git Histories",
+ "vendor": "StepSecurity",
+ "published": "2026-10-09T14:53:44Z",
+ "added": "2026-10-09T14:53:44Z",
+ "summary": {
+  "relevant": true,
+  "headline": "GhostAction workflows steal Actions and cloud secrets and git history credentials",
+  "cves": [],
+  "product": "GitHub Actions workflows in repos including kitao/pyxel, uber/athenadriver and henrywoo/pyllama (security-audit.yml, github_actions_security.yml)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Compromised maintainer accounts pushed malicious GitHub Actions workflows that steal Actions secrets and cloud, AI and SaaS credentials from entire git histories.",
+  "what_to_do": "Search workflows for security-audit.yml and github_actions_security.yml, treat any hit as breach, rotate all secrets and credentials ever committed, and revoke the compromised token.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "cloud"
+  ],
+  "flaw": {
+   "name": "GhostAction malicious workflow credential theft",
+   "score": "",
+   "cwe": "",
+   "summary": "Malicious GitHub Actions workflows committed under hijacked maintainer accounts exfiltrate repository secrets and credentials found in the working tree and full git history to a raw IP over plain HTTP."
+  },
+  "vector": {
+   "summary": "An attacker obtains a maintainer's GitHub token, often from infostealer logs, and commits a workflow straight to the default branch. The next push runs it, and it POSTs secrets to 193.32.204.199 over plain HTTP.",
+   "conditions": [
+    "Stolen maintainer token",
+    "Direct push, no review",
+    "Runs on any push"
+   ],
+   "affected": [
+    "Repositories where the injected workflow ran with Actions secrets",
+    "Repositories with credentials in git history",
+    "Repositories with no workflow run approval gate"
+   ],
+   "not_affected": [
+    "typecho-fans/plugins runs stalled in action_required",
+    "Repos without the injected workflow file"
+   ]
+  },
+  "speed": {
+   "summary": "Injected workflows ran within seconds of the injection push, and the largest sweep finished in 16 minutes.",
+   "facts": [
+    "Run started 3 seconds after injection commit",
+    "318 repositories in a 16-minute window",
+    "Exfiltration acknowledged 4 seconds after run start"
+   ]
+  },
+  "chain": [
+   "Attacker obtains maintainer GitHub token, likely from infostealer logs",
+   "Workflow files scanned for secrets.NAME references to template payload",
+   "Malicious security-audit.yml committed directly to default branch under victim identity",
+   "Push triggers workflow; secrets and history credentials POST to 193.32.204.199 over HTTP"
+  ],
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Require approval for workflow runs where feasible",
+     "Protect .github/workflows/* with branch protection and PR review",
+     "Restrict runner egress with an allowed-endpoints allowlist"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate all Actions secrets and every credential in git history",
+     "Revoke the compromised GitHub token or session used for injection",
+     "Do not cut releases or publish until credentials are rotated"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Connections to 193.32.204.199 on ports 80 or 3000",
+    "Workflow files .github/workflows/security-audit.yml or github_actions_security.yml",
+    "Request paths /?c=monami, /?c=new or ?inj=<id>",
+    "POST bodies containing AKIA_CTX_START or REPO=",
+    "Unsigned commits 'Add security audit workflow' pushed directly to default branches"
+   ],
+   "if_compromised": "Assume compromise if a 'Security Audit' or 'Github Actions Security' workflow ran since August 31, 2026; rotate all Actions secrets and every credential in git history."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

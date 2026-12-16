@@ -1,0 +1,95 @@
+{
+ "id": "2026-10-22-emudhra-ca-intermediate-keys-guessable-enabling-ce-f46df1",
+ "url": "https://www.aikido.dev/blog/emudhra-ca-compromise",
+ "title": "eMudhra CA compromise: eight private keys, and one of them is 4 - CVE-2026-111943",
+ "vendor": "Aikido Security",
+ "published": "2026-10-22T11:53:00Z",
+ "added": "2026-10-22T11:53:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "eMudhra CA intermediate keys guessable, enabling certificate forgery",
+  "cves": [
+   "CVE-2026-111943"
+  ],
+  "product": "eMudhra intermediate CA certificates (eight, created April 2025) and the trust stores that still include them",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "eMudhra's eight CA intermediate keys can be guessed in at most 256 tries, letting attackers forge certificates for any site. Browsers blocked them; other clients may still trust them.",
+  "what_to_do": "Update the ca-certificates package to your distribution's patched version, then rebuild images with docker build --pull --no-cache.",
+  "categories": [
+   "identity",
+   "os"
+  ],
+  "flaw": {
+   "name": "Weak key generation in eMudhra intermediate CA keys",
+   "score": "",
+   "cwe": "",
+   "summary": "eMudhra generated the private keys for eight intermediate CA certificates from a range of at most 256 values, so anyone can recover them from the public certificates."
+  },
+  "vector": {
+   "summary": "An attacker recovers an intermediate's private key by brute force from its public certificate, then signs certificates for any domain. Using a forged certificate still needs a position on the network path, such as a hostile Wi-Fi network or compromised router.",
+   "conditions": [
+    "On-path network position needed",
+    "Clients without revocation checks",
+    "Certificate transparency not enforced"
+   ],
+   "affected": [
+    "Command-line tools on macOS (curl, git, python3, perl, ruby, openssl)",
+    "Containers and CI images with an old ca-certificates bundle",
+    "Bundled runtimes: Go, Java, Node.js, Python certifi, Rust webpki-roots",
+    "IoT devices with firmware-bundled CA certificates"
+   ],
+   "not_affected": [
+    "Firefox and Chrome (blocked since October 17)",
+    "Apple devices (blocked since October 19)",
+    "Microsoft platforms (blocked since October 20)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update OS and browsers to receive the revocation blocks",
+     "Update ca-certificates to your distribution's patched version",
+     "Rebuild Docker images with docker build --pull --no-cache"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Use the incident site's workaround commands for built-in macOS tools",
+     "Check the incident site's table for your distribution and runtime",
+     "Avoid sending sensitive traffic over untrusted networks"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Restart services, since running containers keep the old bundle",
+     "Rebuild and redeploy images on a regular schedule",
+     "Rotate credentials sent over paths that may have been intercepted"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/etc/ssl/cert.pem on macOS, which Apple had not updated",
+    "Old ca-certificates versions reported by dpkg -s ca-certificates, apk info or rpm -q",
+    "Successful TLS connection to dv-g3b-emudhra.we-have-a-problem.com (a certificate error is the expected result)",
+    "Successful TLS connection to dv-g3b-aaa-emudhra.we-have-a-problem.com",
+    "Container images built before the fix, such as grafana/grafana:latest and mysql:latest"
+   ],
+   "if_compromised": "Assume compromise if a client that skips revocation checks connected over an untrusted network to a site presenting an eMudhra-issued certificate; rotate credentials sent over that path."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

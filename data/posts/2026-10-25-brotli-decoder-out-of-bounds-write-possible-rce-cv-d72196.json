@@ -1,0 +1,94 @@
+{
+ "id": "2026-10-25-brotli-decoder-out-of-bounds-write-possible-rce-cv-d72196",
+ "url": "https://www.wiz.io/blog/cve-2026-111497-brotli-rce-node-js",
+ "title": "Broccoli2shell: Everything You Need To Know About The Critical Brotli Decoder Vulnerability",
+ "vendor": "Wiz",
+ "published": "2026-10-25T14:46:53Z",
+ "added": "2026-10-25T14:46:53Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Brotli decoder out-of-bounds write, possible RCE (CVE-2026-111497)",
+  "cves": [
+   "CVE-2026-111497"
+  ],
+  "product": "libbrotli (1.0.3–1.2.0), Node.js (unpatched 22.x, 24.x, 26.x), Bun (1.0.21–1.4.3), Envoy Proxy, Istio, Python Brotli, brotlicffi, andybalholm/brotli (Go before v1.2.7)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "A critical out-of-bounds write in the Brotli decoder can be triggered by crafted compressed input, risking crashes, memory disclosure or code execution in Node.js, Bun, Envoy and others.",
+  "what_to_do": "Patch Node.js to 22.23.4, 24.22.1 or 26.12.1, libbrotli to 1.2.1, Bun to 1.4.4, Envoy and Istio to patched releases.",
+  "categories": [
+   "supply-chain",
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "Brotli decoder out-of-bounds write (Broccoli2Shell)",
+   "score": "",
+   "cwe": "",
+   "summary": "An out-of-bounds write in the Brotli C decoder when it handles specially crafted compressed block data, writing beyond allocated memory."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker supplies malicious Brotli-compressed input to an application that decompresses it, such as an HTTP request or an external response. The decoder then writes out of bounds.",
+   "conditions": [
+    "No authentication",
+    "Brotli decompression enabled",
+    "Untrusted compressed input"
+   ],
+   "affected": [
+    "libbrotli 1.0.3–1.2.0 (excluding patched backports)",
+    "Node.js unpatched 22.x, 24.x, 26.x",
+    "Bun 1.0.21–1.4.3",
+    "Envoy Proxy 1.36.11, 1.37.7, 1.38.5, 1.39.2"
+   ],
+   "not_affected": [
+    "libbrotli 1.0.10, 1.1.1, 1.2.1",
+    "Node.js 22.23.4, 24.22.1, 26.12.1",
+    "Bun 1.4.4",
+    "Envoy Proxy 1.40.0 and patched releases"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Node.js to 22.23.4, 24.22.1 or 26.12.1",
+     "Upgrade libbrotli to 1.0.10, 1.1.1 or 1.2.1 per branch",
+     "Rebuild containers and restart processes to load patched libraries"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable Brotli decompression or reject Brotli-encoded requests until patched",
+     "Restrict untrusted compressed responses where feasible",
+     "Include indirect and transitive dependencies in the inventory"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run internet-facing services with least privilege",
+     "Isolate workloads that decompress untrusted data"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Suspicious Brotli-compressed traffic in WAF, application and network logs",
+    "Unexpected application crashes",
+    "Anomalous process behavior in workloads that decompress Brotli data"
+   ],
+   "if_compromised": "Assume compromise if a vulnerable process crashed or behaved anomalously after receiving Brotli-compressed input, and rebuild the workload and rotate any credentials it held."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

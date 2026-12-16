@@ -1,0 +1,100 @@
+{
+ "id": "2026-10-21-litellm-1-107-0-supply-chain-compromise-steals-cre-c7046f",
+ "url": "https://www.wiz.io/blog/litellm-compromised-steals-credentials",
+ "title": "LiteLLM Compromised, Steals Credentials",
+ "vendor": "Wiz",
+ "published": "2026-10-21T13:44:12Z",
+ "added": "2026-10-21T13:44:12Z",
+ "summary": {
+  "relevant": true,
+  "headline": "LiteLLM 1.107.0 supply-chain compromise steals credentials",
+  "cves": [],
+  "product": "litellm PyPI 1.107.0; Docker tags v1.107.0, latest, main-latest, main-stable",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Malicious LiteLLM 1.107.0 on PyPI and Docker harvested cloud, AI and browser credentials, and attackers then used stolen AWS credentials.",
+  "what_to_do": "Pin litellm to v1.106.2 or another verified safe version, rebuild affected environments, and rotate all credentials they could reach.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "cloud"
+  ],
+  "flaw": {
+   "name": "Compromised LiteLLM release with embedded credential stealer",
+   "score": "",
+   "cwe": "",
+   "summary": "Malicious version 1.107.0 was published to PyPI and Docker after attackers used stolen GitHub CLI OAuth tokens to push commits and approve the release workflow."
+  },
+  "vector": {
+   "summary": "Attackers pushed malicious commits to a lookalike Berri-AI repository and used stolen GitHub CLI OAuth tokens to trigger and approve the release pipeline. Installing the malicious package runs the stealer whenever a Python interpreter starts.",
+   "conditions": [
+    "Malicious package installed",
+    "Runs on interpreter start",
+    "Linux and macOS second stage"
+   ],
+   "affected": [
+    "litellm 1.107.0 on PyPI",
+    "Docker tags v1.107.0, latest, main-latest, main-stable"
+   ],
+   "not_affected": [
+    "v1.106.2 (most recent safe version)"
+   ]
+  },
+  "speed": {
+   "summary": "Abuse of stolen credentials began roughly 4.5 hours after exfiltration.",
+   "facts": [
+    "About 4.5 hours post-exfiltration",
+    "Malicious PyPI version quarantined at 13:20 UTC",
+    "About 49,000 downloads of 1.107.0"
+   ]
+  },
+  "chain": [
+   "Attacker obtains GitHub CLI OAuth tokens, believed to come from internal LiteLLM logs",
+   "Stolen tokens push commits to a lookalike Berri-AI repo and trigger the release",
+   "Malicious 1.107.0 published to PyPI, GHCR and Docker Hub",
+   "Installed hooks run credential stealer when any Python interpreter starts",
+   "Stolen AWS credentials validated with sts:GetCallerIdentity and Bedrock calls"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Pin or downgrade litellm to v1.106.2 or another verified safe version",
+     "Replace Docker images tagged v1.107.0, latest, main-latest or main-stable",
+     "Rebuild hosts that installed 1.107.0 from known-good sources"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Do not expose LiteLLM deployments to the public internet",
+     "Stop logging response bodies that may contain OAuth tokens",
+     "Audit LiteLLM deployments for unexpected user accounts"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Use short-lived cloud credentials for CI runners and Kubernetes nodes",
+     "Require a separate approver for release workflows",
+     "Scope GitHub tokens and require verified commit signatures"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/tmp/.pc_once_72129118c59f5636c0bb",
+    "cook.pth, cook.py and sitecustomize.py in the site-packages root",
+    "www.litellm[.]dev/healthcheck",
+    "168.100.8[.]57 and 165.227.201[.]8",
+    "PRIVCOLLECT_ACTIVE=1"
+   ],
+   "if_compromised": "Assume compromise if litellm 1.107.0 or a tagged image ran, and rotate AWS, GCP, Azure, LLM API, SSH, GitHub and database credentials, then rebuild the hosts."
+  }
+ },
+ "video": null,
+ "backfill": true
+}
