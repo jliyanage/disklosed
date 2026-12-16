@@ -2,12 +2,12 @@
 
 A static site (GitHub Pages) of super-minimal summaries of security vendors' vulnerability write-ups, plus narrated explainer videos on demand.
 
-- **Every 6 hours** `Poll vendor feeds` reads the RSS feeds in [`feeds.yml`](feeds.yml), asks Claude Haiku for a short summary of each new vulnerability post, commits it to `data/posts/`, and redeploys the site.
+- **Every 6 hours** `Poll vendor feeds` reads the RSS feeds in [`feeds.yml`](feeds.yml), asks Claude Haiku (via Claude Code on your subscription) for a short summary of each new vulnerability post, commits it to `data/posts/`, and redeploys the site.
 - **On demand** `Make explainer video` turns a blog URL into a ~3 minute 720p MP4 with burned-in captions, narrated by Kokoro TTS (voice `bf_emma`, UK English) on the Actions CPU. The video is attached to a GitHub Release and embedded on the post's page.
 
 ## One-time setup
 
-1. **Secret**: Settings → Secrets and variables → Actions → New repository secret: `ANTHROPIC_API_KEY`.
+1. **Secret**: run `claude setup-token` on your computer, then add the token as repository secret `CLAUDE_CODE_OAUTH_TOKEN` (Settings → Secrets and variables → Actions).
 2. **Pages**: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 3. **Label**: create an issue label named `video` (the issue form uses it).
 4. Run **Actions → Poll vendor feeds → Run workflow** once to fill the site.
@@ -33,4 +33,4 @@ To re-render a video after hand-editing its script, run `make_video.py URL --spe
 
 ## Costs
 
-Hosting, Actions minutes (public repo) and release storage are free. Claude Haiku 5.5 costs roughly $0.002 per summary and about $0.01 per video script.
+Hosting, Actions minutes (public repo) and release storage are free. Claude calls run on your Claude subscription through Claude Code (`CLAUDE_CODE_OAUTH_TOKEN`), so there is no per-token bill; they count towards your plan's usage limits.

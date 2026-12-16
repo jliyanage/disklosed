@@ -61,13 +61,13 @@ def write_spec(title, text, url, attempts=3):
     msg, err = base, None
     for i in range(attempts):
         try:
-            spec = ask_json(SPEC_MODEL, SPEC_SYSTEM, msg, effort="high", max_tokens=32000)
+            spec = ask_json(SPEC_MODEL, SPEC_SYSTEM, msg, effort="medium")
             spec["source"] = url
             cvevideo.check_spec(spec)
             return spec
         except SystemExit as ex:  # check_spec reports problems via SystemExit
             err = str(ex)
-        except (ValueError, KeyError, TypeError) as ex:
+        except (ValueError, KeyError, TypeError, RuntimeError) as ex:
             err = f"{type(ex).__name__}: {ex}"
         print(f"  spec attempt {i + 1} invalid: {err}")
         msg = base + f"\n\nYour previous spec was rejected: {err}\nFix that and output the full corrected JSON."

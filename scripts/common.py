@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
@@ -16,7 +17,7 @@ SPECS = ROOT / "data" / "specs"
 SEEN = ROOT / "data" / "seen.json"
 
 SUMMARY_MODEL = os.environ.get("SUMMARY_MODEL", "claude-haiku-5-5")
-SPEC_MODEL = os.environ.get("SPEC_MODEL", "claude-haiku-5-5")
+SPEC_MODEL = os.environ.get("SPEC_MODEL", "claude-sonnet-5-5")
 UA = "Mozilla/5.0 (compatible; cve-explainer-bot/1.0; +https://github.com)"
 MAX_ARTICLE_CHARS = 80_000
 
@@ -80,37 +81,33 @@ def fetch_article(url: str):
 
 
 # ------------------------------------------------------------------ Claude
-_client = None
-
-
-def client():
-    global _client
-    if _client is None:
-        import anthropic
-        _client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
-    return _client
-
-
+# Calls go through the Claude Code CLI (`claude -p`), signed in with your Claude subscription via the
+# CLAUDE_CODE_OAUTH_TOKEN secret (made with `claude setup-token`). No per-token API billing.
 class Refused(Exception):
     pass
 
 
-def ask_json(model, system, user, schema=None, effort="low", max_tokens=16000):
-    """One Messages call that returns parsed JSON. With a schema, output is constrained to it."""
-    kw = {"output_config": {"effort": effort}}
+def ask_json(model, system, user, schema=None, effort="low", timeout=900):
+    """One headless Claude Code call with no tools that returns parsed JSON (schema-validated when given)."""
+    cmd = ["claude", "-p", "--model", model, "--system-prompt", system, "--tools", "",
+           "--no-session-persistence", "--setting-sources", "", "--output-format", "json", "--effort", effort]
     if schema:
-        kw["output_config"]["format"] = {"type": "json_schema", "schema": schema}
-    with client().messages.stream(model=model, max_tokens=max_tokens, system=system,
-                                  messages=[{"role": "user", "content": user}], **kw) as s:
-        msg = s.get_final_message()
-    if msg.stop_reason == "refusal":
-        raise Refused(getattr(msg, "stop_details", None))
-    if msg.stop_reason == "max_tokens":
-        raise ValueError("response hit max_tokens")
-    text = "".join(b.text for b in msg.content if b.type == "text").strip()
+        cmd += ["--json-schema", json.dumps(schema)]
+    r = subprocess.run(cmd, input=user, capture_output=True, text=True, timeout=timeout)
+    try:
+        res = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        raise RuntimeError(f"claude CLI failed (exit {r.returncode}): {r.stderr.strip()[:500] or r.stdout[:500]}")
+    if res.get("is_error"):
+        msg = str(res.get("result", ""))
+        if res.get("stop_reason") == "refusal" or "refus" in msg.lower():
+            raise Refused(msg[:300])
+        raise RuntimeError(f"claude CLI error: {msg[:500]}")
+    print(f"    [{model}] {res.get('duration_ms', 0) / 1000:.0f}s", flush=True)
+    if res.get("structured_output") is not None:
+        return res["structured_output"]
+    text = str(res.get("result", "")).strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
-    u = msg.usage
-    print(f"    [{model}] in={u.input_tokens} out={u.output_tokens}", flush=True)
     return json.loads(text)
 
 

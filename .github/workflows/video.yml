@@ -50,6 +50,8 @@ jobs:
       - name: Install system packages
         run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-inter fonts-dejavu-core libcairo2
       - run: pip install -r requirements-video.txt
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
       - name: Cache Kokoro model
         id: kcache
         uses: actions/cache@v6
@@ -66,7 +68,7 @@ jobs:
       - name: Build the video
         id: make
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           URL: ${{ steps.url.outputs.url }}
         run: python scripts/make_video.py "$URL" --kokoro-dir .kokoro --out out
       - name: Upload to a release and commit
