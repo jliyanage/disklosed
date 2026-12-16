@@ -1,0 +1,96 @@
+{
+ "id": "2026-10-21-windows-defender-local-privilege-escalation-flaw-c-0bd17c",
+ "url": "https://blog.qualys.com/product-tech/2026/10/21/bluehammer-cve-2026-33825-windows-defender-privilege-escalation",
+ "title": "BlueHammer CVE-2026-33825: Defender LPE Explained | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-10-21T00:00:00Z",
+ "added": "2026-10-21T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Windows Defender local privilege escalation flaw CVE-2026-33825",
+  "cves": [
+   "CVE-2026-33825"
+  ],
+  "product": "Microsoft Defender Antimalware Platform earlier than 4.18.26030.3011",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "BlueHammer chains Windows Defender components to take a standard user to SYSTEM; in the lab it then recovered domain-admin credentials.",
+  "what_to_do": "Update Microsoft Defender Antimalware Platform to 4.18.26030.3011 or later, and verify the platform version on every endpoint.",
+  "categories": [
+   "os",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "BlueHammer CloudFilter and update-path privilege escalation",
+   "score": "",
+   "cwe": "",
+   "summary": "An eight-stage local privilege-escalation chain that abuses CloudFilter callbacks, batch oplocks, object-manager symlinks and Defender's update RPC, not memory corruption."
+  },
+  "vector": {
+   "summary": "An attacker first needs standard-user code execution, via phishing, malicious content or valid accounts. The chain then abuses Defender's privileged update and file-handling paths to reach SYSTEM.",
+   "conditions": [
+    "Standard-user code execution needed",
+    "Pending Defender signature update",
+    "Volume Shadow Copy available"
+   ],
+   "affected": [
+    "Antimalware Platform earlier than 4.18.26030.3011"
+   ],
+   "not_affected": [
+    "Antimalware Platform 4.18.26030.3011 or later"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker gains standard-user code execution on the endpoint",
+   "Exploit freezes MsMpEng via a CloudFilter callback during a scan",
+   "Symlink race under Defender's SYSTEM token exposes the SAM hive from a shadow copy",
+   "Offline SAM parse; admin hash reset via SAMR; temporary service yields SYSTEM",
+   "LSASS credentials recovered and used for pass-the-hash to a domain controller"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update Microsoft Defender Antimalware Platform to 4.18.26030.3011 or later.",
+     "Verify the platform version on every endpoint after updating.",
+     "Treat version checks as a starting point; the post notes affected is not always exploitable."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Enforce WDAC or AppLocker to block unsigned, unapproved executables.",
+     "Restrict privileged domain logons on workstations using administrative tiering.",
+     "Use Remote Credential Guard where supported."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Enable Credential Guard and LSA Protection on endpoints.",
+     "Deploy Windows LAPS to stop local admin password reuse.",
+     "Keep privileged credentials off lower-trust endpoints."
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "IHATEMICROSOFT (CloudFilter sync-root provider name)",
+    "$PWNed666!!!WDFAIL (hard-coded password used in SAMR reset)",
+    "RPC UUID c503f532-443a-4c69-8300-ccd1fbdb3839 (MpAmDefinitionUpdateAPI) contacted by a process outside Windows Update",
+    "Same process requests batch oplocks (FSCTL 0x90008) on unrelated files within 60 seconds",
+    "Orphan service in HKLM\\SYSTEM\\CurrentControlSet\\Services\\ with a GUID name and user-writable ImagePath"
+   ],
+   "if_compromised": "Assume compromise if a local admin's NT hash matches MD4 of $PWNed666!!!WDFAIL or a GUID-named service is orphaned; rotate the admin and any domain-admin credentials on that host and rebuild it."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

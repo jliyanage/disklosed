@@ -1,0 +1,98 @@
+{
+ "id": "2026-11-16-onlyoffice-docs-flaws-let-view-only-users-reach-co-77db02",
+ "url": "https://www.rapid7.com/blog/post/ve-from-view-only-access-to-container-root-five-vulnerabilities-in-onlyoffice-docs-fixed/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-11-16T00:00:00Z",
+ "added": "2026-11-16T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "ONLYOFFICE Docs flaws let view-only users reach container root",
+  "cves": [
+   "CVE-2026-110385",
+   "CVE-2026-113630",
+   "CVE-2026-113627",
+   "CVE-2026-97727",
+   "CVE-2026-113631"
+  ],
+  "product": "ONLYOFFICE Docs (Document Server) 9.4.0-129 tested; fixed in 10.0",
+  "severity": "high",
+  "exploited": "unknown",
+  "tldr": "A view-only document user can chain five ONLYOFFICE Docs flaws to run commands as root in the DocumentServer container. Fixed in 10.0.",
+  "what_to_do": "Upgrade ONLYOFFICE Document Server to version 10.0 or later, which the vendor confirms fixes all five findings.",
+  "categories": [
+   "web",
+   "rce",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "DocBuilder JWT authorisation failure chained to root code execution",
+   "score": "8.7",
+   "cwe": "",
+   "summary": "The /docbuilder endpoint accepts a view-only Editor JWT, allowing file reads, token forgery, file writes and command execution as ds and then root."
+  },
+  "vector": {
+   "summary": "An attacker with view-only access to any document posts a DocBuilder script to /docbuilder using that JWT. The script reads server files, forges session tokens, writes files and triggers code execution.",
+   "conditions": [
+    "View-only Editor JWT",
+    "No edit or download permission needed",
+    "WOPI off by default"
+   ],
+   "affected": [
+    "Document Server 9.4.0-129 (tested)",
+    "Broader affected range unknown"
+   ],
+   "not_affected": [
+    "Document Server 10.0.0-169 and later"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "View-only Editor JWT passes the Inbox-key check at /docbuilder",
+   "DocBuilder SaveFile parameter injection extracts payloads into the Data directory",
+   "Writing runtime.json makes DocService load the attacker's appender as ds",
+   "Appender calls the passwordless sudo helper with an unchecked --hash, running as root"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade ONLYOFFICE Document Server to version 10.0.0-169 or later",
+     "Follow the vendor's Community Edition Docker update instructions"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Keep WOPI disabled unless it is required",
+     "Restrict the WOPI IP filter to known storage hosts"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Remove sudo rights for the ds account on maintenance scripts",
+     "Restrict write access to the DocumentServer configuration tree"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "POST /docbuilder requests carrying a token in the query string from view-only sessions",
+    "Files named r7-appender-*.js or r7-command-*.sh under /var/www/onlyoffice/Data",
+    "Unexpected runtime.json in /var/www/onlyoffice/Data",
+    "sudo runs of documentserver-flush-cache.sh with --hash containing ; or /e",
+    "/downloadas/ignored requests with ../ sequences in the format field"
+   ],
+   "if_compromised": "Assume compromise if runtime.json, unknown appender files or unusual flush-cache sudo calls appear; rotate the Session JWT signing key in local.json and rebuild the container."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

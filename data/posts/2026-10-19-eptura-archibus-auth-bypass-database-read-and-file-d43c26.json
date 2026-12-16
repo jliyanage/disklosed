@@ -1,0 +1,97 @@
+{
+ "id": "2026-10-19-eptura-archibus-auth-bypass-database-read-and-file-d43c26",
+ "url": "https://www.rapid7.com/blog/post/ve-authentication-bypass-remote-code-execution-and-database-read-in-eptura-archibus-fixed/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-19T00:00:00Z",
+ "added": "2026-10-19T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Eptura Archibus auth bypass, database read and file upload RCE",
+  "cves": [
+   "CVE-2026-107188",
+   "CVE-2026-107186",
+   "CVE-2026-107187"
+  ],
+  "product": "Eptura Archibus (Web Central), versions before 2025.02",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Eptura Archibus flaws let unauthenticated HTTP attackers bypass login, read user passwords from the database, and upload code for remote execution.",
+  "what_to_do": "Update Archibus to version 2025.02 or higher from your Eptura account, then rotate stored Archibus user passwords.",
+  "categories": [
+   "web",
+   "rce",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Archibus DWR authentication bypass chained to database read and unrestricted file upload",
+   "score": "8.6",
+   "cwe": "",
+   "summary": "A legacy DWR API endpoint lets unauthenticated users run workflow rules under the core system session."
+  },
+  "vector": {
+   "summary": "An attacker with HTTP access to the server sends a batched DWR request that sets the privileged session and then calls workflow rules. The same path reads the afm_users table or writes a JSPX file that runs when browsed.",
+   "conditions": [
+    "No authentication",
+    "Network access over HTTP"
+   ],
+   "affected": [
+    "Archibus before 2025.02"
+   ],
+   "not_affected": [
+    "Archibus 2025.02 or higher"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Batch a SecurityService.isPasswordUppercase call to set the core user session",
+   "Call runWorkflowRule in the same DWR request without credentials",
+   "Query afm_users via AbCommonResources-getDataRecords to read usernames and passwords",
+   "Write a JSPX file with AbCommonResources-writeHTMLtoFile to a browsable path",
+   "Browse to the uploaded .jspx file to run system commands"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update Archibus to version 2025.02 or higher",
+     "Download the installer from your Eptura account",
+     "Confirm the vulnerable DWR method is gone after upgrade"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict HTTP access to Archibus DWR endpoints",
+     "Place Archibus behind a VPN or access proxy",
+     "Monitor the exportReports folder for new .jspx files"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run the Archibus service with least privilege",
+     "Rotate passwords for Archibus and database accounts",
+     "Restrict database accounts to the tables they need"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "POST to /archibus/dwr/call/plaincall/Multiple.2.dwr with callCount=2 and SecurityService.isPasswordUppercase",
+    "runWorkflowRule calls naming AbCommonResources-getDataRecords or AbCommonResources-writeHTMLtoFile",
+    "Files named DataViewReport*.jspx under /archibus/schema/per-site/exportReports/",
+    "Workflow requests querying the afm_users table from unauthenticated sessions"
+   ],
+   "if_compromised": "Assume compromise if a DataViewReport .jspx file exists or afm_users queries came from unauthenticated sessions; rotate all Archibus and database credentials and rebuild the server."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

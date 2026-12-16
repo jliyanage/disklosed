@@ -1,0 +1,99 @@
+{
+ "id": "2026-11-17-openjdk-base64-decoder-memory-corruption-java4shel-849afe",
+ "url": "https://www.tenable.com/blog/java4shell-cve-2026-114938-frequently-asked-questions-about-openjdk-rce-vulnerability",
+ "title": "Java4Shell (CVE-2026-114938): OpenJDK RCE Vulnerability FAQ",
+ "vendor": "Tenable",
+ "published": "2026-11-17T00:00:00Z",
+ "added": "2026-11-17T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "OpenJDK Base64 decoder memory corruption (Java4Shell) enables RCE",
+  "cves": [
+   "CVE-2026-114938"
+  ],
+  "product": "OpenJDK and Oracle Java SE 17.0.21.0.3, 21.0.13.0.3, 25.0.5.0.3, 27.0.1.0.3 and 8u511b33-perf, plus distributions built from OpenJDK",
+  "severity": "high",
+  "exploited": "unknown",
+  "tldr": "OpenJDK Base64 decoder memory corruption lets unauthenticated attackers run code in applications such as Jira and Jenkins on AVX-512 VBMI x86-64 systems.",
+  "what_to_do": "Upgrade to 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1, or your vendor's fixed build. If unpatched, add -XX:-UseBASE64Intrinsics at startup.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "Base64 decoder memory corruption (Java4Shell)",
+   "score": "8.1",
+   "cwe": "",
+   "summary": "A performance shortcut in OpenJDK's Base64 decoder writes beyond its allocated memory, allowing attackers to read memory or run code."
+  },
+  "vector": {
+   "summary": "An unauthenticated remote attacker sends a specially crafted Base64 string to an application that passes untrusted data to affected Java APIs, such as a web service.",
+   "conditions": [
+    "No authentication",
+    "Default configuration exploitable in some apps",
+    "Requires AVX-512 VBMI x86-64 CPU"
+   ],
+   "affected": [
+    "Oracle Java SE 17.0.21.0.3",
+    "Oracle Java SE 21.0.13.0.3",
+    "Oracle Java SE 25.0.5.0.3",
+    "Oracle Java SE 27.0.1.0.3"
+   ],
+   "not_affected": [
+    "ARM64 processors (per Calif)",
+    "x86-64 CPUs without AVX-512 VBMI",
+    "Standard Java 8 and Java 11 (per OpenJDK advisory)"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation attempts were reported within a day of the 17 November patch, though none has been confirmed successful.",
+   "facts": [
+    "Patch released 17 November 2026",
+    "Exploitation attempts reported by 18 November 2026",
+    "Working exploit offered to VulnCheck customers 17 November 2026"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Oracle Java to 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1",
+     "Install fixed builds from Temurin, Corretto, Zulu or Microsoft OpenJDK",
+     "Check Red Hat, Ubuntu and Debian advisories for distribution packages"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Add -XX:-UseBASE64Intrinsics at JVM startup as an interim mitigation",
+     "On x86-64 only, -XX:UseAVX=2 disables AVX-512; it stops ARM JVMs starting",
+     "Restrict internet access to Jira, Jenkins, Keycloak and similar apps"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run Java services under least-privilege accounts",
+     "Keep internet-facing Java applications apart from sensitive secrets",
+     "Rotate keys and tokens if exposure is suspected"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Repeated crashes of internet-facing Java applications, which Calif says failed exploit attempts can cause",
+    "Unusual Base64 payloads in login details or file upload requests",
+    "Java installs reporting avx512f, avx512bw, avx512vbmi and bmi2 CPU flags",
+    "Scanning activity from publicly released scanners checking Java versions",
+    "Java processes started without -XX:-UseBASE64Intrinsics on affected builds"
+   ],
+   "if_compromised": "Assume compromise if an exposed affected Java application crashed repeatedly or ran unexpected commands; rotate keys and tokens held in its memory and rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

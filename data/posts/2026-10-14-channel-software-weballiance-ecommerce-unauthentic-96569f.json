@@ -1,0 +1,90 @@
+{
+ "id": "2026-10-14-channel-software-weballiance-ecommerce-unauthentic-96569f",
+ "url": "https://www.rapid7.com/blog/post/ve-unauthenticated-sql-injection-in-channel-software-weballiance-ecommerce/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-14T00:00:00Z",
+ "added": "2026-10-14T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Channel Software WebAlliance eCommerce unauthenticated SQL injection",
+  "cves": [
+   "CVE-2026-108065"
+  ],
+  "product": "Channel Software WebAlliance eCommerce (versions not stated)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Unauthenticated SQL injection in Channel Software WebAlliance eCommerce's SOAP GetUser endpoint lets attackers read database data and, with high DB privileges, run commands.",
+  "what_to_do": "Block external access to /preapproval.asmx until the vendor issues a fix; the post names no patched version.",
+  "categories": [
+   "web",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Unauthenticated SQL injection in GetUser SOAP method",
+   "score": "9.8",
+   "cwe": "CWE-89 SQL injection",
+   "summary": "The sUserID parameter in the GetUser SOAP method is not escaped before being used in an SQL query, allowing injected SQL commands."
+  },
+  "vector": {
+   "summary": "An attacker sends a crafted SOAP GetUser request to /preapproval.asmx with a single quote and stacked SQL statements in sUserID. Microsoft SQL Server accepts the stacked queries.",
+   "conditions": [
+    "No authentication",
+    "SOAP endpoint reachable over HTTP",
+    "Microsoft SQL Server stacked queries"
+   ],
+   "affected": [],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Send a single quote in the sUserID parameter of a SOAP GetUser request to /preapproval.asmx",
+   "Read the SQL syntax error returned in the HTTP response to confirm injection",
+   "Use time-based payloads such as WAITFOR DELAY to test for the sysadmin role",
+   "If sysadmin, upload files using SQL Ole Automation",
+   "If the database shares the web server, upload an ASPX file and browse it to run system commands"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "The post names no fixed version; request a patch from Channel Software",
+     "Confirm the fix by re-testing sUserID input after any update"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block access to /preapproval.asmx, as the post recommends",
+     "Restrict access to the SOAP service to trusted networks only"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run the application database account without sysadmin rights",
+     "Disable SQL Server OLE Automation procedures where not needed",
+     "Keep the database server separate from the public web server"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "POST requests to /preapproval.asmx with SOAPAction http://tempuri.org/GetUser",
+    "sUserID values containing a single quote followed by '; or -- comments",
+    "Responses containing 'Incorrect syntax near' or 'Unclosed quotation mark' from /preapproval.asmx",
+    "Payloads containing IS_SRVROLEMEMBER('sysadmin') or WAITFOR DELAY",
+    "Unexpected new ASPX files in web directories or files written via SQL Ole Automation"
+   ],
+   "if_compromised": "Assume compromise if injected SQL appears in preapproval.asmx logs or unexpected ASPX files exist, and rotate database and user credentials and rebuild the web and database servers."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

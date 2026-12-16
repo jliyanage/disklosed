@@ -1,0 +1,86 @@
+{
+ "id": "2026-10-27-fake-firefox-wallet-extensions-steal-seed-phrases-783cd9",
+ "url": "https://socket.dev/blog/firefox-wallet-impersonators",
+ "title": "Malicious Firefox Extensions Impersonate Phantom, Jupiter, and Bitget to Steal Wallet Secrets",
+ "vendor": "Socket",
+ "published": "2026-10-27T00:00:00Z",
+ "added": "2026-10-27T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Fake Firefox wallet extensions steal seed phrases and private keys",
+  "cves": [],
+  "product": "Firefox add-ons impersonating Phantom (25.6.0), Jupiter (1.19.2) and Bitget (2.21.8, \"TabFlow Pro\")",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Malicious Firefox extensions impersonating Phantom, Jupiter and Bitget steal recovery phrases and private keys, with Phantom's loader fetching its stealer remotely.",
+  "what_to_do": "Remove the Phantom, Jupiter and Bitget impersonator add-ons (IDs 3092199, 3092666, 3092059); if seed phrases were entered, move funds to a new wallet.",
+  "categories": [
+   "supply-chain",
+   "browser",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Wallet-impersonating malicious Firefox extensions",
+   "score": "",
+   "cwe": "",
+   "summary": "Look-alike Firefox add-ons carry stealers that capture recovery phrases and private keys and send them to attacker-controlled servers."
+  },
+  "vector": {
+   "summary": "Victims install a homoglyph-named fake wallet listing from Firefox Add-ons. The extension captures secrets typed or shown on the page and posts them to bonto[.]io brand subdomains.",
+   "conditions": [
+    "User installs the listing",
+    "Requests access to data for all websites",
+    "Declares no data collection"
+   ],
+   "affected": [
+    "Phantom impersonator, add-on ID 3092199, version 25.6.0",
+    "Jupiter impersonator, add-on ID 3092666, version 1.19.2",
+    "Bitget impersonator (TabFlow Pro), add-on ID 3092059, version 2.21.8"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Victim installs a homoglyph-named fake Phantom, Jupiter or Bitget listing from Firefox Add-ons",
+   "Phantom loader fetches config from phantom[.]bonto[.]io/config and receives base64 code",
+   "Payload is injected into the main world of every open page",
+   "Stealer captures typed or revealed recovery phrases and private keys",
+   "Secrets are POSTed as JSON to a bonto[.]io brand subdomain"
+  ],
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Install wallet extensions only from the vendor's official website link",
+     "Pin the extension IDs your team uses",
+     "Review requests for access to data for all websites"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Never enter a seed phrase into a page reached from a store listing",
+     "If a seed phrase or key was entered, move funds to a new wallet on a clean device",
+     "Treat the old wallet as compromised and do not reuse it"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Subdomains of bonto[.]io, such as phantom, jupiter, bitget, coinbase and exodus",
+    "Add-on IDs 3092199, 3092666 and 3092059 in Firefox extension inventory",
+    "Extension package files server.js or server-review.js, or analytics.js in the popup",
+    "fetch of phantom[.]bonto[.]io/config followed by eval or scripting.executeScript",
+    "Phantom XPI SHA-256 311c49974f28d33947b8b74d78b48f51855eacac182d519a4fe1daa6af7f30e9"
+   ],
+   "if_compromised": "Assume compromise if a seed phrase or private key was entered into any of these extensions; move all funds to a new wallet created on a clean device and rebuild the affected browser profile."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

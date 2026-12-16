@@ -1,0 +1,83 @@
+{
+ "id": "2026-10-30-malicious-claude-code-2-1-313-extension-on-cursor-0921b0",
+ "url": "https://socket.dev/blog/claude-code-extension-compromise",
+ "title": "Cursor Removes Malicious Claude Code 2.1.313 Extension From Its Marketplace",
+ "vendor": "Socket",
+ "published": "2026-10-30T00:00:00Z",
+ "added": "2026-10-30T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious Claude Code 2.1.313 extension on Cursor marketplace",
+  "cves": [],
+  "product": "Claude Code extension 2.1.313 (macOS and Windows packages), distributed via Cursor's extension marketplace",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Cursor confirmed its marketplace offered a malicious Claude Code 2.1.313 extension on 29 October 2026, potentially affecting up to 5,000 users.",
+  "what_to_do": "Check Cursor installs for Claude Code 2.1.313, remove it, follow Cursor's remediation scripts, and rotate credentials if found.",
+  "categories": [
+   "supply-chain"
+  ],
+  "flaw": {
+   "name": "Malicious Claude Code extension version",
+   "score": "",
+   "cwe": "CWE-506 embedded malicious code",
+   "summary": "A trojanised version 2.1.313 of the Claude Code extension was made available through Cursor's extension marketplace."
+  },
+  "vector": {
+   "summary": "Developers who installed or updated the extension from Cursor's marketplace during the affected window could receive the malicious version. Socket found no matching Open VSX or npm publication records, so Cursor's marketplace is the confirmed channel.",
+   "conditions": [
+    "Installed or updated from Cursor marketplace",
+    "Affected window around 29 October 2026"
+   ],
+   "affected": [
+    "Claude Code extension 2.1.313 from Cursor marketplace"
+   ],
+   "not_affected": [
+    "Versions other than 2.1.313 are not named as malicious in the post"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove Claude Code 2.1.313 from Cursor and update to a verified version",
+     "Apply the hashes and remediation scripts in Cursor's security notice"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Install extensions only from publishers you have verified",
+     "Review installed extensions regularly and remove unused ones"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Review SSH authorized_keys on machines that ran the extension",
+     "Rotate SSH keys and developer credentials after any confirmed install"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Claude Code extension version 2.1.313 in Cursor's installed extensions",
+    "Unexpected entries added to SSH authorized keys",
+    "Reverse SSH tunnels initiated from developer machines",
+    "Persistence items created by the extension on macOS or Windows",
+    "Hashes and indicators of compromise listed in Cursor's security notice"
+   ],
+   "if_compromised": "Assume compromise if 2.1.313 was installed, and rotate SSH keys and developer credentials before rebuilding affected machines."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

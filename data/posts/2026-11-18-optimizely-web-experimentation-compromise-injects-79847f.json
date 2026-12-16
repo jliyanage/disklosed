@@ -1,0 +1,90 @@
+{
+ "id": "2026-11-18-optimizely-web-experimentation-compromise-injects-79847f",
+ "url": "https://socket.dev/blog/optimizely-supply-chain-attack",
+ "title": "Optimizely Supply Chain Attack Distributes Malware Across Global Brands",
+ "vendor": "Socket",
+ "published": "2026-11-18T00:00:00Z",
+ "added": "2026-11-18T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Optimizely Web Experimentation compromise injects malicious JavaScript",
+  "cves": [],
+  "product": "Optimizely Web Experimentation (customer snippets with Project JavaScript)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Attacker exploited a signup-flow flaw in Optimizely Web Experimentation and injected malicious JavaScript into customer snippets, affecting 178 organisations' sites.",
+  "what_to_do": "Audit Optimizely Project JavaScript and remove unrecognised code; block 1688360[.]cc and 5vobauua3ojpklx[.]icu; limit third-party scripts on payment pages.",
+  "categories": [
+   "supply-chain",
+   "web",
+   "cloud"
+  ],
+  "flaw": {
+   "name": "Optimizely signup flow flaw enabling script injection",
+   "score": "",
+   "cwe": "",
+   "summary": "An unnamed vulnerability in Optimizely's Experimentation account signup flow let an attacker insert malicious code into customer snippets' Project JavaScript field."
+  },
+  "vector": {
+   "summary": "The attacker exploited the Experimentation account signup flow and placed code in the Project JavaScript field, which Optimizely's CDN served to customer sites. Visitors' browsers then ran the injected code.",
+   "conditions": [
+    "No customer site compromise needed",
+    "Code runs on every page of the snippet"
+   ],
+   "affected": [
+    "Optimizely Web Experimentation customer snippets with Project JavaScript"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker exploits Optimizely Experimentation account signup flow",
+   "Malicious code inserted into customer Project JavaScript field",
+   "Optimizely CDN serves injected code in customer snippets",
+   "Snippet loads track.js from 1688360[.]cc",
+   "Clipper swaps wallet addresses; iOS loader fetches boot.js"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Ask Optimizely to confirm the signup flaw is patched and injected code removed",
+     "Confirm your account tokens were revoked and access reset"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Review Project JavaScript fields for unrecognised code",
+     "Restrict experimentation scripts on payment and account pages",
+     "Block 1688360[.]cc and 5vobauua3ojpklx[.]icu at egress"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Restrict script sources with a Content Security Policy allowlist",
+     "Limit what third-party scripts can read on sensitive forms"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Requests to 1688360[.]cc/track.js",
+    "Requests to 5vobauua3ojpklx[.]icu/boot.js",
+    "Page marker window._k7",
+    "Script element with data-channel-code=\"02111110\"",
+    "SHA-256 1ec4245b3b303304ea24a89b3b2351b0f0c085087050f517d23dcba9694c165a"
+   ],
+   "if_compromised": "Assume compromise if pages loaded track.js or boot.js, so rebuild affected pages and rotate any credentials or payment details entered on them."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

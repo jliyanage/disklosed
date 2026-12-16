@@ -1,0 +1,93 @@
+{
+ "id": "2026-11-18-nginx-http-2-integer-underflow-enables-unauthentic-7918b8",
+ "url": "https://www.rapid7.com/blog/post/ve-cve-2026-123007-critical-nginx-http-2-integer-underflow-leads-to-rce-fixed/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-11-18T00:00:00Z",
+ "added": "2026-11-18T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "nginx HTTP/2 integer underflow enables unauthenticated RCE",
+  "cves": [
+   "CVE-2026-123007"
+  ],
+  "product": "NGINX Open Source 1.9.5 to 1.31.8; NGINX Plus R34 to 37.1.0",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "A remote unauthenticated HTTP/2 client can corrupt nginx worker memory and execute code under specific conditions; Rapid7 has a proof-of-concept.",
+  "what_to_do": "Upgrade NGINX Open Source to 1.31.9 or 1.30.7, or NGINX Plus to a fixed release; disable HTTP/2 until patched if feasible.",
+  "categories": [
+   "web",
+   "rce"
+  ],
+  "flaw": {
+   "name": "HTTP/2 flow-control integer underflow",
+   "score": "9.2",
+   "cwe": "CWE-191 integer underflow",
+   "summary": "nginx miscalculates HTTP/2 connection send credit after cancelled responses, letting a client corrupt worker memory via an invalid copy length."
+  },
+  "vector": {
+   "summary": "A remote client cancels queued response data, raises flow-control credit with WINDOW_UPDATE and SETTINGS frames, then triggers an oversized memcpy in the worker. Exploitation needs roughly 128 GB of HTTP/2 traffic.",
+   "conditions": [
+    "No authentication",
+    "HTTP/2 and TLS enabled",
+    "Roughly 128 GB of traffic"
+   ],
+   "affected": [
+    "NGINX Open Source 1.31.0 to 1.31.8",
+    "NGINX Open Source 1.9.5 to 1.30.6",
+    "NGINX Plus R34 to R36",
+    "NGINX Plus 37.0.0 to 37.1.0"
+   ],
+   "not_affected": [
+    "NGINX Open Source 1.31.9",
+    "NGINX Open Source 1.30.7",
+    "NGINX Plus 37.2.0.1",
+    "NGINX Plus 37.0.8.1"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade NGINX Open Source to 1.31.9 or 1.30.7",
+     "Upgrade NGINX Plus to 37.2.0.1, 37.3.0.1 or 37.0.8.1 as applicable",
+     "Apply vendor advisory guidance for NGINX Plus R34 to R36"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable HTTP/2 on listeners that do not need it",
+     "Restrict public exposure of HTTP/2 endpoints where possible"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run nginx workers with least privilege",
+     "Isolate nginx hosts from sensitive internal networks"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "nginx -v reporting 1.31.8 or earlier in the affected ranges",
+    "Very large volumes of HTTP/2 data on a single connection, approaching the one-hour connection lifetime",
+    "Bursts of WINDOW_UPDATE frames with positive increments from one client",
+    "Worker crashes or memory faults in nginx error logs"
+   ],
+   "if_compromised": "Assume compromise if an unpatched nginx instance was reachable over HTTP/2 and showed crashes or unusual traffic, then rebuild the host and rotate any secrets the worker could read."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

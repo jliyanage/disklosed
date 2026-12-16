@@ -1,0 +1,93 @@
+{
+ "id": "2026-10-30-beyondtrust-remote-support-origin-spoofing-enables-3f8b89",
+ "url": "https://www.rapid7.com/blog/post/ra-rapid7-analysis-unauthenticated-file-upload-to-rce-in-beyondtrust-remote-support-cve-2026-102764/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-30T00:00:00Z",
+ "added": "2026-10-30T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "BeyondTrust Remote Support origin spoofing enables unauthenticated RCE",
+  "cves": [
+   "CVE-2026-102764"
+  ],
+  "product": "BeyondTrust Remote Support 24.1.2, build 1524046 (tested build; other versions not established)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Unauthenticated attackers can forge a local router ID in BeyondTrust Remote Support, write PHP files to the web root and run code as the site user.",
+  "what_to_do": "Apply the vendor's fixed Remote Support build. Until patched, disable public issue-menu session starts and thin chat if they are not required.",
+  "categories": [
+   "rce",
+   "edge",
+   "web"
+  ],
+  "flaw": {
+   "name": "Origin-validation flaw in internal message routing",
+   "score": "",
+   "cwe": "CWE-346 origin validation error",
+   "summary": "The appliance's worker trusts a caller-supplied reserved router ID in message headers as proof of local origin, letting network clients reach an internal file-transfer service."
+  },
+  "vector": {
+   "summary": "An attacker obtains anonymous customer keys from the public session-start endpoint, then forges a reserved local router ID in a message header to reach the native file service and write a PHP file into the web root. Requesting that file without the .php extension executes it.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Public session start enabled (default)"
+   ],
+   "affected": [
+    "Remote Support 24.1.2, build 1524046 (tested)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "POST /api/start_session to obtain anonymous customer keys",
+   "Connect via the thin customer protocol to start the appliance worker",
+   "Forge the message source router as 1 so the worker treats it as local",
+   "Send DownloadAnonymousFiles with ftsName=local to write a PHP file into the public directory",
+   "Request the file without the .php extension to execute it"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply the vendor fix; the post does not name a fixed build",
+     "Confirm the installed build against the vendor advisory"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable public issue-menu session starts if not required",
+     "Disable thin chat if not required"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Deny PHP execution in upload and public directories",
+     "Run the worker with least filesystem permissions",
+     "Alert on new PHP files under the public directory"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "POST /api/start_session followed by a request to a new, unfamiliar endpoint, then 404s for the same path",
+    "thin-scc.log: proc{LocalFileTransfer} with 'failed to create a mailbox for sending to: 0:0:0'",
+    "thin-scc.log: 'MRS_CL:ERROR>nodeID not found in node list even after renumerating: 0'",
+    "Unexpected PHP files under $BG_app_root/app/www/public",
+    "Receive files named *.php.n$t"
+   ],
+   "if_compromised": "Assume compromise if unexpected PHP files appear in the public directory, and rebuild the appliance and rotate any credentials the site user could reach."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

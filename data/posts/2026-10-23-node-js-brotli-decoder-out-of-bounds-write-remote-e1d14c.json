@@ -1,0 +1,103 @@
+{
+ "id": "2026-10-23-node-js-brotli-decoder-out-of-bounds-write-remote-e1d14c",
+ "url": "https://blog.qualys.com/product-tech/2026/10/23/node-js-patches-brotli-remote-code-execution-flaw-find-vulnerable-runtimes-before-attackers-do",
+ "title": "Node.js Patches Brotli Remote Code Execution Flaw: Find Vulnerable Runtimes Before Attackers Do | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-10-23T00:00:00Z",
+ "added": "2026-10-23T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Node.js Brotli decoder out-of-bounds write (remote code execution)",
+  "cves": [
+   "CVE-2026-111497",
+   "CVE-2026-105482",
+   "CVE-2026-105483",
+   "CVE-2026-106069",
+   "CVE-2026-105481",
+   "CVE-2026-106072",
+   "CVE-2026-106074",
+   "CVE-2026-106070",
+   "CVE-2026-106071",
+   "CVE-2026-106073"
+  ],
+  "product": "Node.js 22.x before 22.23.4, 24.x before 24.22.1, 26.x before 26.12.1 (also 25.x, 23.x, 21.x, 20.x and earlier, which get no fix)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Node.js 22.x, 24.x and 26.x have a critical Brotli decoder out-of-bounds write (CVE-2026-111497) that Node.js says permits remote code execution; patches released.",
+  "what_to_do": "Upgrade to 22.23.4, 24.22.1 or 26.12.1, rebuild container images and SEAs, and restart long-running services. Move unsupported lines to a supported release.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "Brotli decoder out-of-bounds write",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "A crafted Brotli stream makes the bundled zlib Brotli decoder in Node.js write outside its allocated memory, which Node.js classifies as remote code execution."
+  },
+  "vector": {
+   "summary": "An attacker sends a crafted Brotli-compressed stream to a service that decompresses it, such as an HTTP endpoint accepting Content-Encoding: br or an upload handler. The decoder then writes out of bounds.",
+   "conditions": [
+    "Service decompresses untrusted Brotli data",
+    "Crafted Brotli stream",
+    "Runtime not yet patched"
+   ],
+   "affected": [
+    "Node.js 22.x before 22.23.4",
+    "Node.js 24.x before 24.22.1",
+    "Node.js 26.x before 26.12.1",
+    "Node.js 25.x, 23.x, 21.x, 20.x and earlier (no fix)"
+   ],
+   "not_affected": [
+    "Node.js 22.23.4 and later in the 22.x line",
+    "Node.js 24.22.1 and later in the 24.x line",
+    "Node.js 26.12.1 and later in the 26.x line"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to 22.23.4, 24.22.1 or 26.12.1",
+     "Move 25.x, 23.x, 21.x and 20.x to a supported line",
+     "Rebuild container images and SEAs, then restart services"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Avoid Brotli decompression of untrusted input where possible",
+     "Limit compressed payload size and decompression ratio at the proxy or WAF",
+     "Resolve user hostnames with dns.lookup and reject NUL characters"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run Node.js services with least privilege in isolated containers",
+     "Do not rely on the Permission Model as a security boundary"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Node.js version 22.23.3 or earlier, 24.22.0 or earlier, or 26.12.0 or earlier in use",
+    "Node.js runtimes in nvm directories, application folders, bundled runtimes, SEAs or container images",
+    "Inbound requests carrying Content-Encoding: br to internet-facing Node.js services",
+    "Open Qualys detections QID 389117, 389119 or 389122 on hosts or images",
+    "Node.js 18.x, 16.x or 20.x runtimes detected (QIDs 106287, 106242, 106401)"
+   ],
+   "if_compromised": "Assume compromise if an internet-facing Node.js service that decompressed untrusted Brotli data was unpatched and crashed or behaved unexpectedly; rotate its secrets and rebuild the runtime."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

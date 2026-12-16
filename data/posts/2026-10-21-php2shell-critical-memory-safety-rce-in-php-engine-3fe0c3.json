@@ -1,0 +1,97 @@
+{
+ "id": "2026-10-21-php2shell-critical-memory-safety-rce-in-php-engine-3fe0c3",
+ "url": "https://socket.dev/blog/php-critical-rce-patches",
+ "title": "PHP Patches Critical RCE Vulnerabilities, Organizations Urged to Take Unpatched Sites Offline",
+ "vendor": "Socket",
+ "published": "2026-10-21T00:00:00Z",
+ "added": "2026-10-21T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP2Shell: critical memory-safety RCE in PHP engine, patch now",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP engine (fixed in 8.5.12, 8.4.27, 8.3.36, 8.2.35)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "PHP's engine has two critical memory-safety flaws letting unauthenticated remote attackers run code on web servers; patched in PHP 8.5.12, 8.4.27, 8.3.36 and 8.2.35.",
+  "what_to_do": "Upgrade PHP to 8.5.12, 8.4.27, 8.3.36 or 8.2.35, restart web servers and workers; take unpatched internet-facing sites offline or isolate them.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "PHP2Shell memory-safety flaws",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Two memory-safety flaws in the PHP engine let failed requests corrupt internal state, enabling code execution on web servers."
+  },
+  "vector": {
+   "summary": "An unauthenticated web request reaches the PHP runtime and triggers the flaw before application code runs. The highest risk is Apache mod_php.",
+   "conditions": [
+    "No authentication",
+    "Runs before application code",
+    "Internet-facing web server"
+   ],
+   "affected": [
+    "PHP installations serving web requests, back to PHP 5.4",
+    "Apache mod_php",
+    "PHP-FPM"
+   ],
+   "not_affected": [
+    "PHP 8.5.12 and later",
+    "PHP 8.4.27 and later",
+    "PHP 8.3.36 and later",
+    "PHP 8.2.35 and later"
+   ]
+  },
+  "speed": {
+   "summary": "Public warning and leak appeared the day before patches, and Cloudflare reported attack traffic around release.",
+   "facts": [
+    "Leak posted October 20, 2026",
+    "Patches released October 21, 2026",
+    "Attackers modifying payloads to evade WAF rules"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade the PHP runtime to 8.5.12, 8.4.27, 8.3.36 or 8.2.35",
+     "Restart web servers and long-running PHP workers after upgrading",
+     "Check distribution or host for backported fixes on older branches"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Take unpatched internet-facing PHP sites offline or isolate them",
+     "Apply the PHP advisory's temporary configuration changes",
+     "Treat WAF rules as a stopgap, not a fix"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP workers under least-privilege accounts",
+     "Restrict outbound network access from web servers",
+     "Keep secrets out of readable web application files"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Attack traffic with modified payloads evading WAF protections",
+    "Requests referencing CVE-2026-109618 or CVE-2026-109619 in WAF or web logs"
+   ],
+   "if_compromised": "Assume compromise if an unpatched PHP runtime was internet-facing after October 21, 2026; rotate passwords, authentication tokens and API keys the server could read, and rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

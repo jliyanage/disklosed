@@ -1,0 +1,83 @@
+{
+ "id": "2026-10-29-hidden-browser-extensions-hijack-default-search-vi-821778",
+ "url": "https://socket.dev/blog/searchjacked",
+ "title": "Searchjacked: Hidden Browser Extensions Hijack Searches for 13 Million Users",
+ "vendor": "Socket",
+ "published": "2026-10-29T00:00:00Z",
+ "added": "2026-10-29T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Hidden browser extensions hijack default search via proxy redirects",
+  "cves": [],
+  "product": "Chrome Web Store browser extensions (319 identified, e.g. Predator Search odkcfoohjiicbelloepgcomekdknchjh)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "319 hidden browser extensions, installed by about 13.4 million users, silently replace the default search engine and route every query through operator proxies that collect data and earn referral payments.",
+  "what_to_do": "Check installed extensions for unfamiliar default search providers; remove any you do not recognise and reset your default search engine.",
+  "categories": [
+   "supply-chain",
+   "browser"
+  ],
+  "flaw": {
+   "name": "Search-hijacking browser extensions",
+   "score": "",
+   "cwe": "",
+   "summary": "Extensions that only set the default search provider to an operator-run proxy, which records every query and decides per request where it ends up."
+  },
+  "vector": {
+   "summary": "A user clicks a pop-over or pop-under ad for a search or PDF tool and installs an unlisted extension. Its manifest overrides the default search provider to a proxy, so every query passes through the operator's server first.",
+   "conditions": [
+    "No permissions requested",
+    "User installs via ad click",
+    "Extension unlisted in Chrome Web Store"
+   ],
+   "affected": [
+    "Predator Search (odkcfoohjiicbelloepgcomekdknchjh)",
+    "Safe Game Search (manifest chrome_settings_overrides)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Pop-over or pop-under ad on a low-quality content site offers a search or PDF tool",
+   "User clicks through to a branded landing page with an install button",
+   "Unlisted extension installs and sets default search to an operator proxy",
+   "Query is sent to the proxy, which logs it with a unique identifier",
+   "Proxy redirects the search to Yahoo or Bing with partner tags, or to a phishing or malware page"
+  ],
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Allow only approved extensions through browser policy",
+     "Remove extensions that change search without a clear need",
+     "Do not install search or PDF tools offered in pop-up ads"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Set a known default search engine via managed browser policy",
+     "Rotate credentials entered in the browser after removing the extension"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Extension ID odkcfoohjiicbelloepgcomekdknchjh",
+    "Default search URL on search.safesearchgame.com",
+    "Search URLs carrying hspart= or hsimp= Yahoo partner parameters",
+    "Search URLs carrying PC= or PTAG= Bing partner parameters",
+    "Redirects to searchlio.net, searchtosearch.com or mcftink.com"
+   ],
+   "if_compromised": "Assume compromise if a search provider you did not set appears with partner parameters; remove the extension, reset the default search, and rotate credentials entered in the browser since installation."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

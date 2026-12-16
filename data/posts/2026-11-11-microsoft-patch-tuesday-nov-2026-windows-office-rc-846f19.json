@@ -1,0 +1,183 @@
+{
+ "id": "2026-11-11-microsoft-patch-tuesday-nov-2026-windows-office-rc-846f19",
+ "url": "https://blog.talosintelligence.com/microsoft-patch-tuesday-for-november-2026/",
+ "title": "Microsoft Patch Tuesday for November 2026 — Snort rules and prominent vulnerabilities",
+ "vendor": "Cisco Talos",
+ "published": "2026-11-11T00:00:00Z",
+ "added": "2026-11-11T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Microsoft Patch Tuesday Nov 2026: Windows, Office RCE and EoP flaws",
+  "cves": [
+   "CVE-2026-124194",
+   "CVE-2026-109469",
+   "CVE-2026-119990",
+   "CVE-2026-113862",
+   "CVE-2026-118146",
+   "CVE-2026-118148",
+   "CVE-2026-118207",
+   "CVE-2026-119952",
+   "CVE-2026-109459",
+   "CVE-2026-119967",
+   "CVE-2026-110043",
+   "CVE-2026-110068",
+   "CVE-2026-111309",
+   "CVE-2026-110047",
+   "CVE-2026-110067",
+   "CVE-2026-111285",
+   "CVE-2026-124185",
+   "CVE-2026-111289",
+   "CVE-2026-120003",
+   "CVE-2026-112967",
+   "CVE-2026-113752",
+   "CVE-2026-113753",
+   "CVE-2026-113856",
+   "CVE-2026-113860",
+   "CVE-2026-113861",
+   "CVE-2026-113865",
+   "CVE-2026-119947",
+   "CVE-2026-119960",
+   "CVE-2026-113864",
+   "CVE-2026-113825",
+   "CVE-2026-113859",
+   "CVE-2026-114160",
+   "CVE-2026-114169",
+   "CVE-2026-116710",
+   "CVE-2026-119963",
+   "CVE-2026-119964",
+   "CVE-2026-116928",
+   "CVE-2026-118145",
+   "CVE-2026-118292",
+   "CVE-2026-118296",
+   "CVE-2026-118297",
+   "CVE-2026-118701",
+   "CVE-2026-118702",
+   "CVE-2026-118711",
+   "CVE-2026-118713",
+   "CVE-2026-118730",
+   "CVE-2026-120786",
+   "CVE-2026-120788",
+   "CVE-2026-120789",
+   "CVE-2026-124170",
+   "CVE-2026-118737",
+   "CVE-2026-119382",
+   "CVE-2026-119951",
+   "CVE-2026-119957",
+   "CVE-2026-119958",
+   "CVE-2026-119961",
+   "CVE-2026-119962",
+   "CVE-2026-119966",
+   "CVE-2026-125137",
+   "CVE-2026-119969",
+   "CVE-2026-120005",
+   "CVE-2026-122194",
+   "CVE-2026-125136",
+   "CVE-2026-125134",
+   "CVE-2026-113749",
+   "CVE-2026-105501",
+   "CVE-2026-105524",
+   "CVE-2026-109473",
+   "CVE-2026-112745",
+   "CVE-2026-112759",
+   "CVE-2026-112791",
+   "CVE-2026-112798",
+   "CVE-2026-112811",
+   "CVE-2026-112970",
+   "CVE-2026-113819",
+   "CVE-2026-116714",
+   "CVE-2026-119389",
+   "CVE-2026-119398",
+   "CVE-2026-119818",
+   "CVE-2026-119886",
+   "CVE-2026-119892",
+   "CVE-2026-119903",
+   "CVE-2026-119992",
+   "CVE-2026-121662",
+   "CVE-2026-121663",
+   "CVE-2026-122175",
+   "CVE-2026-83563",
+   "CVE-2026-88230",
+   "CVE-2026-88238",
+   "CVE-2026-88242",
+   "CVE-2026-94514",
+   "CVE-2026-95874",
+   "CVE-2026-95935",
+   "CVE-2026-95963",
+   "CVE-2026-95983",
+   "CVE-2026-95988",
+   "CVE-2026-95989",
+   "CVE-2026-96077",
+   "CVE-2026-96126",
+   "CVE-2026-97013",
+   "CVE-2026-119853",
+   "CVE-2026-88235"
+  ],
+  "product": "Microsoft Windows, Office, Exchange Server, Active Directory Domain Services, Entra Device Registration, Hyper-V, Azure services, Visual Studio Code (November 2026 updates)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Microsoft's November 2026 Patch Tuesday fixes 1,095 vulnerabilities, 64 rated critical, and reports one exploited in the wild.",
+  "what_to_do": "Apply Microsoft's November 2026 security updates, prioritising the exploited flaw, CVE-2026-124194, and the 10.0-scored CVE-2026-109469 first.",
+  "categories": [
+   "os",
+   "rce",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Entra Device Registration authorisation bypass",
+   "score": "10.0",
+   "cwe": "",
+   "summary": "The highest-scored flaw in the release lets an attacker bypass authorisation through a user-controlled key in Entra Device Registration, per the post's description of it as an elevation of privilege."
+  },
+  "vector": {
+   "summary": "The post does not describe how an attacker reaches or triggers this flaw beyond its type, an authorisation bypass through a user-controlled key.",
+   "conditions": [],
+   "affected": [
+    "Entra Device Registration"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Install Microsoft's November 2026 security updates on Windows, Office, Exchange and Entra-related systems",
+     "Prioritise CVE-2026-124194 and CVE-2026-109469",
+     "Check the Microsoft update page for the full list of disclosed flaws"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block inbound SMB, RPC and RDP from untrusted networks",
+     "Disable the Print Spooler service on servers that do not need it"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Remove local administrator rights from standard users",
+     "Enforce least privilege for service and directory accounts"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Snort 3 rule IDs 1:301740, 1:301741, 1:301743, 1:301742, 1:301739 alerting on traffic",
+    "Snort 2 rule IDs 1:67457, 1:67456, 1:67459, 1:67458 alerting on traffic",
+    "Alerts on CVE-linked Snort rule IDs 116:96 and 116:97",
+    "Snort 3 rule IDs 1:301685 and 1:301751 alerting on traffic"
+   ],
+   "if_compromised": "Assume compromise if Snort rules listed in the post alert on exploit traffic to affected hosts, and rotate credentials and rebuild those systems."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

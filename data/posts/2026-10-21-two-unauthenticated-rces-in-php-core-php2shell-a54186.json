@@ -1,0 +1,91 @@
+{
+ "id": "2026-10-21-two-unauthenticated-rces-in-php-core-php2shell-a54186",
+ "url": "https://blog.talosintelligence.com/two-critical-rces-in-php-core/",
+ "title": "Two critical RCEs in PHP core",
+ "vendor": "Cisco Talos",
+ "published": "2026-10-21T00:00:00Z",
+ "added": "2026-10-21T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Two unauthenticated RCEs in PHP core (php2shell)",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP core, all builds since 5.4; PHP 8.1 and older are end of life",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Two unauthenticated RCEs in PHP core (CVSS 9.2) affect every PHP build since 5.4; PHP 8.1 and older get no patch and scanning has begun.",
+  "what_to_do": "Upgrade PHP to a fixed release, at least 8.2; set session.upload_progress.enabled=0 and memory_limit=-1 until patched.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "php2shell: out-of-memory and stale-state RCEs in PHP core",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Out-of-memory interruption leaves request data partly initialised, and a stale internal state is reused after its memory is freed, allowing code execution."
+  },
+  "vector": {
+   "summary": "A plain HTTP request reaches the flaw before any application code runs. Attackers need no login and no user action.",
+   "conditions": [
+    "No authentication",
+    "Plain HTTP request",
+    "Before application code runs"
+   ],
+   "affected": [
+    "PHP core, every build since 5.4"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "Talos saw exploitation attempts, mostly scanning, within hours of disclosure.",
+   "facts": [
+    "Within hours of disclosure"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to a fixed PHP release as soon as possible.",
+     "PHP 8.1 and older: no patch, move to 8.2 or later.",
+     "PHP 8.2 security support ends 31 December 2026."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Set memory_limit=-1 via php_admin_value so applications cannot override it.",
+     "Set session.upload_progress.enabled=0 in php.ini and restart every worker.",
+     "Set post_max_size to 8M, or 32M if uploads are needed."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Apply a container or cgroup limit that kills only the affected worker.",
+     "Do not use RLIMIT_AS or RLIMIT_DATA; they can trigger the vulnerable path.",
+     "Enforce request size limits at the proxy or web server."
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "5.191.140[.]240",
+    "158.69.113[.]75",
+    "94.154.43[.]149",
+    "143.246.223[.]124",
+    "45.198.224[.]169"
+   ],
+   "if_compromised": "Assume compromise if a listed IP reached an unpatched PHP host, then rebuild that host and rotate every credential and secret it held."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

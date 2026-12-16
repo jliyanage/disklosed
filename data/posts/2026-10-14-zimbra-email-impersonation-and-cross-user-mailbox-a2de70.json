@@ -1,0 +1,98 @@
+{
+ "id": "2026-10-14-zimbra-email-impersonation-and-cross-user-mailbox-a2de70",
+ "url": "https://www.rapid7.com/blog/post/ve-breaking-zimbra-identity-boundaries-part-1/",
+ "title": "From One Account to Every Mailbox: Breaking Zimbra's Identity Boundaries (Part 1)",
+ "vendor": "Rapid7",
+ "published": "2026-10-14T00:00:00Z",
+ "added": "2026-10-14T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Zimbra email impersonation and cross-user mailbox access flaws",
+  "cves": [
+   "CVE-2026-73571",
+   "CVE-2026-10631",
+   "CVE-2026-50055",
+   "CVE-2026-93635",
+   "CVE-2026-93637",
+   "CVE-2026-50054"
+  ],
+  "product": "Zimbra Collaboration Suite (ZCS) Network Edition; tested build 10.1.16_GA_4850",
+  "severity": "high",
+  "exploited": "unknown",
+  "tldr": "Authenticated users can send mail as any local account via SaveDraftRequest and read other mailboxes via EWS; a GraphQL flaw hides password guesses from rate limiting.",
+  "what_to_do": "Upgrade to ZCS 10.1.20 or later; no public fix exists yet for the GraphQL and LDAP flaws.",
+  "categories": [
+   "identity",
+   "web"
+  ],
+  "flaw": {
+   "name": "SaveDraftRequest sender impersonation",
+   "score": "8.3",
+   "cwe": "",
+   "summary": "The delegated-send path of SaveDraftRequest does not check send-as rights, so any authenticated user can send mail as another local account."
+  },
+  "vector": {
+   "summary": "An authenticated user sends a SaveDraftRequest with isDelegatedReq set and another local address in the From field. Zimbra submits the message through its normal outbound path as that account and copies it to that account's Sent folder.",
+   "conditions": [
+    "Any authenticated account",
+    "No admin right needed",
+    "Target on same mailbox server"
+   ],
+   "affected": [
+    "ZCS 10.1.16_GA_4850 (tested build)"
+   ],
+   "not_affected": [
+    "ZCS 10.1.17 and later"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker authenticates as an ordinary local user",
+   "Sends SaveDraftRequest with isDelegatedReq and a CEO address in From",
+   "Zimbra sends the message as the CEO via the trusted outbound pipeline",
+   "Forged message appears in the victim's Inbox and the CEO's Sent folder"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Install ZCS 10.1.17 or later for CVE-2026-73571",
+     "Install ZCS 10.1.20 or later for CVE-2026-10631 and CVE-2026-50055",
+     "Apply the security update for CVE-2026-93635 and CVE-2026-93637 once released"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Keep zimbraFeatureEwsEnabled off for accounts that do not need it",
+     "Rate-limit GraphQL authenticate aliases at the reverse proxy or WAF"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Inspect stored incoming and outgoing filter rules for external notify actions",
+     "Review Sent folders for messages the account owner did not send"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Multiple authenticate aliases in one anonymous GraphQL request to /service/extension/graphql",
+    "EWS logs showing cross-user operations involving two different account UUIDs",
+    "SaveDraftRequest with isDelegatedReq=\"1\" where From is not the signed-in account",
+    "Saved Sieve actionNotify rules sending to external addresses",
+    "Messages in a user's Sent folder with a subject that user did not send"
+   ],
+   "if_compromised": "Assume compromise if EWS logs show cross-account reads or an external notify rule exists; rotate the affected passwords and rebuild the filter and EWS state."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

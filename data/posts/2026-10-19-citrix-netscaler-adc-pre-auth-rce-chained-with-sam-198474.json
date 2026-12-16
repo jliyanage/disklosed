@@ -1,0 +1,95 @@
+{
+ "id": "2026-10-19-citrix-netscaler-adc-pre-auth-rce-chained-with-sam-198474",
+ "url": "https://www.rapid7.com/blog/post/ra-netscaler-intrusions-chaining-cve-2026-88771-and-cve-2026-88779/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-19T00:00:00Z",
+ "added": "2026-10-19T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Citrix NetScaler ADC pre-auth RCE chained with SAML crash flaw",
+  "cves": [
+   "CVE-2026-88771",
+   "CVE-2026-88779"
+  ],
+  "product": "Citrix NetScaler ADC 14.1 (affected build, not named in post)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Attackers chained two NetScaler flaws, CVE-2026-88779 and CVE-2026-88771, to gain root on appliances, install web shells, tunnel internally and exfiltrate configuration and keys.",
+  "what_to_do": "Patch to the fixed builds for both CVEs, verify the CTX697096 fixes, then hunt for compromise on every HA node.",
+  "categories": [
+   "edge",
+   "rce",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Log-poisoning RCE chained with SAML parsing crash",
+   "score": "",
+   "cwe": "",
+   "summary": "A pre-authentication log-poisoning flaw lets attacker-controlled text reach a root-executed crash handler, while a separate SAML parsing flaw forces the crash and reboot that triggers it."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends an authentication request with injected command text in the username field. A SAML parsing crash triggers a reboot, and the call-home crash handler then executes the retained text as root.",
+   "conditions": [
+    "No authentication",
+    "Pre-authentication",
+    "Authentication or SAML deployment exposed"
+   ],
+   "affected": [
+    "Citrix NetScaler ADC 14.1 affected build (version not stated in post)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker sends authentication request with command text in the username field",
+   "SAML parsing flaw (CVE-2026-88779) causes nsaaad crash loop and Pitboss reboot",
+   "Call-home crash handler processes retained text after reboot and runs payload as root",
+   "Implant files written to /nsconfig/.slap with PHP web shells behind CSS-looking Apache aliases",
+   "/bin/sh set to mode 6555 so the web process gains effective root",
+   "Configuration archive staged in the web root and downloaded over HTTP 200"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Patch to fixed builds for CVE-2026-88779 and CVE-2026-88771",
+     "Verify the earlier CTX697096 fixes are applied"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict internet access to authentication and SAML endpoints where feasible",
+     "Limit management interfaces to trusted administrative networks"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Collect volatile evidence before rebooting or rebuilding",
+     "Rotate credentials and keys exposed through /nsconfig, including LDAP/RADIUS",
+     "Inspect both nodes of every HA pair"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/nsconfig/.slap/",
+    "/flash/.nsvm/",
+    "/var/netscaler/logon/LogonPoint/custom/.slap.receiver",
+    "Setuid /bin/sh (mode 6555)",
+    "v5v.in"
+   ],
+   "if_compromised": "Assume compromise if an appliance was vulnerable during the campaign window, then rebuild it and rotate all credentials and keys held in /nsconfig, including LDAP/RADIUS bind credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

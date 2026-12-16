@@ -1,0 +1,84 @@
+{
+ "id": "2026-11-06-citrix-netscaler-unauthenticated-command-injection-4088b8",
+ "url": "https://www.rapid7.com/blog/post/pt-metasploit-wrapup-unauth-rce-modules-in-network-perimeter-devices-and-much-more/",
+ "title": "Metasploit Wrapup: Unauth RCE modules in Network Perimeter Devices and much more",
+ "vendor": "Rapid7",
+ "published": "2026-11-06T00:00:00Z",
+ "added": "2026-11-06T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Citrix NetScaler unauthenticated command injection RCE",
+  "cves": [
+   "CVE-2026-88771",
+   "CVE-2026-88773",
+   "CVE-2026-97229",
+   "CVE-2026-76443",
+   "CVE-2026-25856",
+   "CVE-2026-39908",
+   "CVE-2025-58434",
+   "CVE-2024-5450"
+  ],
+  "product": "Citrix NetScaler; GitLab CE/EE; Cisco Secure Email Gateway; OpenBullet2 (0.2.5+); Flowise (3.0.5 and earlier); WordPress Bug Library (before 2.1.1); Portainer; SPIP (before 4.4.23)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Metasploit release adds exploit modules for Citrix NetScaler (exploited in the wild), GitLab, Cisco Secure Email Gateway and other CVEs.",
+  "what_to_do": "Patch Citrix NetScaler, GitLab, Cisco Secure Email Gateway, Flowise, OpenBullet2 and WordPress Bug Library to vendor-fixed releases now.",
+  "categories": [
+   "edge",
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "Citrix NetScaler unauthenticated login log command injection",
+   "score": "",
+   "cwe": "CWE-78 OS command injection",
+   "summary": "An unauthenticated command injection in Citrix NetScaler that allows remote code execution, reported by the vendor as exploited in the wild before public disclosure."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker reaches the NetScaler login logging path and injects OS commands, which the Metasploit module exploits for code execution. The post gives no further request detail.",
+   "conditions": [
+    "No authentication"
+   ],
+   "affected": [],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "The vendor reported exploitation in the wild before public disclosure of the flaw.",
+   "facts": [
+    "Exploited before public disclosure"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply the vendor fix for CVE-2026-88771 on Citrix NetScaler",
+     "Update GitLab CE/EE to a release fixing CVE-2026-97229",
+     "Update Cisco Secure Email Gateway per the vendor advisory"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Keep NetScaler management and login interfaces off the internet",
+     "Restrict Flowise, OpenBullet2 and GitLab admin access to trusted networks",
+     "Block outbound SMB from OpenBullet2 hosts to untrusted servers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Temporary branches and personal access tokens created in GitLab projects through the CI lint API",
+    "Password reset API requests to Flowise accounts that were not initiated by the account owner",
+    "Outbound SMB or UNC path connections from OpenBullet2 hosts",
+    "Unexpected privileged Docker containers with host filesystem bind mounts on Portainer-managed hosts"
+   ],
+   "if_compromised": "Assume compromise if an internet-exposed NetScaler, GitLab, Cisco gateway or OpenBullet2 instance was unpatched when these exploits were published; rotate credentials and rebuild affected hosts."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,107 @@
+{
+ "id": "2026-11-20-php2shell-unauthenticated-code-execution-in-php-ru-096e0e",
+ "url": "https://www.tenable.com/blog/public-sector-exposure-management-php2shell",
+ "title": "How Exposure Management Helps the Public Sector Prepare for the Next PHP2Shell",
+ "vendor": "Tenable",
+ "published": "2026-11-20T00:00:00Z",
+ "added": "2026-11-20T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP2Shell: unauthenticated code execution in PHP runtime",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619",
+   "CVE-2026-115560",
+   "CVE-2026-46300",
+   "CVE-2026-114938"
+  ],
+  "product": "PHP runtime; fixed in 8.5.12, 8.4.27, 8.3.36, 8.2.35. Linux kernel (Fragnesia) for privilege escalation.",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Two critical PHP runtime flaws allow unauthenticated remote code execution on web servers; CISA confirmed active exploitation within days of disclosure.",
+  "what_to_do": "Upgrade PHP to 8.5.13, 8.4.28, 8.3.37 or 8.2.36 (includes CVE-2026-115560 fix), and patch Linux kernels on internet-facing hosts.",
+  "categories": [
+   "rce",
+   "web",
+   "os"
+  ],
+  "flaw": {
+   "name": "PHP2Shell memory management flaws",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Two memory management flaws in the PHP runtime let attackers execute code remotely on web servers without authentication."
+  },
+  "vector": {
+   "summary": "An attacker sends crafted requests to a web server running a vulnerable PHP runtime, executing code without logging in. Exploits generally had to be tuned to each target, though systems sharing one build, such as network appliances, were a notable exception.",
+   "conditions": [
+    "No authentication",
+    "Web server running PHP"
+   ],
+   "affected": [
+    "PHP 8.5 before 8.5.12",
+    "PHP 8.4 before 8.4.27",
+    "PHP 8.3 before 8.3.36",
+    "PHP 8.2 before 8.2.35"
+   ],
+   "not_affected": [
+    "PHP 8.5.12, 8.4.27, 8.3.36, 8.2.35 or later",
+    "PHP 8.5.13, 8.4.28, 8.3.37, 8.2.36 or later"
+   ]
+  },
+  "speed": {
+   "summary": "Details leaked before the coordinated disclosure date, and CISA confirmed active exploitation within days.",
+   "facts": [
+    "Disclosed Oct. 20–21, 2026",
+    "Added to CISA KEV Oct. 26",
+    "Federal civilian deadline Oct. 29"
+   ]
+  },
+  "chain": [
+   "PHP2Shell gives code execution as a low-privilege user on a web server",
+   "Attacker uses Fragnesia (CVE-2026-46300) Linux kernel flaw to gain root",
+   "Attacker opens a tunnel and reaches a management server",
+   "Attacker goes after Active Directory credentials"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade PHP to 8.5.13, 8.4.28, 8.3.37 or 8.2.36",
+     "Patch Linux kernels on internet-facing hosts and appliances",
+     "Confirm fixes with follow-up scans"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Find all PHP instances, including vendor and CMS-hosted ones",
+     "Take systems offline if they cannot be patched immediately",
+     "Prioritise by KEV status, EPSS and internet exposure"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Restrict unprivileged user namespaces",
+     "Limit edge device reach into management servers and directory services",
+     "Track time-to-remediate for critical vulnerabilities"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "PHP webshells implanted on web servers",
+    "Unexpected root access following PHP execution (Fragnesia chain)",
+    "Tunnels from internet-facing hosts to management servers",
+    "Attempts to reach Active Directory credentials from edge devices",
+    "Exploitation of internet-exposed PAN-OS management interfaces"
+   ],
+   "if_compromised": "Assume compromise if an internet-facing PHP host ran a vulnerable build after 20 October, then rebuild it and rotate Active Directory and management credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

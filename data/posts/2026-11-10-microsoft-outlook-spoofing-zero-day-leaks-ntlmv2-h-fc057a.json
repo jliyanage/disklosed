@@ -1,0 +1,100 @@
+{
+ "id": "2026-11-10-microsoft-outlook-spoofing-zero-day-leaks-ntlmv2-h-fc057a",
+ "url": "https://www.tenable.com/blog/microsoft-november-2026-patch-tuesday-addresses-1093-cves-cve-2026-124194",
+ "title": "November 2026 Microsoft Patch Tuesday | Tenable®",
+ "vendor": "Tenable",
+ "published": "2026-11-10T00:00:00Z",
+ "added": "2026-11-10T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Microsoft Outlook spoofing zero-day leaks NTLMv2 hashes",
+  "cves": [
+   "CVE-2026-124194",
+   "CVE-2026-118146",
+   "CVE-2026-120002",
+   "CVE-2026-118207",
+   "CVE-2026-119952",
+   "CVE-2026-121663",
+   "CVE-2026-121662",
+   "CVE-2026-113862",
+   "CVE-2026-105501",
+   "CVE-2026-105524",
+   "CVE-2026-109473",
+   "CVE-2026-112811",
+   "CVE-2026-116714",
+   "CVE-2026-119818",
+   "CVE-2026-119853",
+   "CVE-2026-119886",
+   "CVE-2026-119892",
+   "CVE-2026-119903",
+   "CVE-2026-83563",
+   "CVE-2026-88230"
+  ],
+  "product": "Microsoft Outlook (headline CVE); part of 1093-CVE November 2026 Patch Tuesday batch across Windows, Office, SQL Server and others",
+  "severity": "medium",
+  "exploited": "yes",
+  "tldr": "Microsoft's November 2026 Patch Tuesday fixes 1093 CVEs; the Outlook spoofing flaw CVE-2026-124194 was exploited as a zero-day and can leak NTLMv2 hashes.",
+  "what_to_do": "Apply the November 2026 Microsoft security updates for Outlook and Office, prioritising CVE-2026-124194, which is exploited in the wild.",
+  "categories": [
+   "identity",
+   "os"
+  ],
+  "flaw": {
+   "name": "Outlook spoofing flaw exposing NTLMv2 hashes",
+   "score": "6.5",
+   "cwe": "",
+   "summary": "A spoofing vulnerability in Microsoft Outlook that lets an attacker obtain the target's valid NTLMv2 hash from a crafted Office file."
+  },
+  "vector": {
+   "summary": "An attacker convinces a target to open a crafted Microsoft Office file, which exposes the target's NTLMv2 hash for impersonation in follow-on attacks.",
+   "conditions": [
+    "User must open crafted file",
+    "Exploited as zero-day"
+   ],
+   "affected": [
+    "Microsoft Outlook"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "The post says the flaw was exploited in the wild as a zero-day, meaning before a patch was available; no timing is given.",
+   "facts": [
+    "Exploited as a zero-day"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Install the November 2026 Microsoft updates for Outlook and Office",
+     "Prioritise CVE-2026-124194 and the critical RCE CVEs listed",
+     "Scan regularly to confirm systems are patched"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block untrusted Office attachments at the mail gateway",
+     "Restrict outbound SMB and WebDAV traffic from user networks"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Enforce least privilege for user and service accounts",
+     "Restrict NTLM use where your environment allows"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if a user opened a crafted Office file from an untrusted sender before patching; rotate that user's credentials and review NTLM authentication logs."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

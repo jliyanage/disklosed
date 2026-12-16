@@ -1,0 +1,88 @@
+{
+ "id": "2026-10-22-php2shell-unauthenticated-rce-in-php-below-8-3-f5f646",
+ "url": "https://www.tenable.com/blog/php2shell-vulnerability-threat-actor-response",
+ "title": "The Adversary Economy: How Threat Actors Are Reacting to PHP2Shell",
+ "vendor": "Tenable",
+ "published": "2026-10-22T00:00:00Z",
+ "added": "2026-10-22T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP2Shell: unauthenticated RCE in PHP below 8.3",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP versions below 8.3",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Two unauthenticated RCE flaws in PHP below 8.3, CVSS 9.2, chained for reliable exploitation; exploitation was reportedly seen before disclosure.",
+  "what_to_do": "Upgrade PHP to 8.3 or later; migrate off end-of-life branches, as no patches will be issued for them.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "PHP2Shell (OOM Corruption and Stale Global State)",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Two critical PHP memory-management flaws allow unauthenticated remote code execution, and chaining them gives a more reliable exploit path than either alone."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker can achieve remote code execution by chaining the two PHP memory-management flaws. The post does not describe the triggering request.",
+   "conditions": [
+    "No authentication"
+   ],
+   "affected": [
+    "PHP below 8.3",
+    "PHP 5.x, 7.x, 8.0, 8.1, 8.2 (end-of-life, no patches)"
+   ],
+   "not_affected": [
+    "PHP 8.3 and later"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation was reportedly observed on Oct. 17, three days before public disclosure on Oct. 20.",
+   "facts": [
+    "Exploitation observed from Oct. 17, 2026",
+    "Public disclosure Oct. 20, 2026",
+    "Forum notices posted within 48 hours"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade PHP to 8.3 or later on every affected host",
+     "Migrate PHP 5.x, 7.x, 8.0, 8.1 and 8.2 as no patches will be issued",
+     "Inventory phpBB, custom forum engines and admin panels built on PHP"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Deploy web application firewalls as a compensating control",
+     "Use network segmentation around PHP-based web platforms",
+     "Enhance monitoring for exploitation indicators"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Segment PHP web servers from databases and internal networks",
+     "Run PHP applications under a least-privileged account",
+     "Keep stored credentials out of web-accessible databases"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if an unpatched PHP host below 8.3 was internet-facing from Oct. 17, 2026; rotate stored credentials and rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

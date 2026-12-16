@@ -1,0 +1,85 @@
+{
+ "id": "2026-10-22-php-php2shell-unauthenticated-remote-code-executio-ae3a13",
+ "url": "https://blog.talosintelligence.com/i-had-plans-for-that-second/",
+ "title": "I had plans for that second",
+ "vendor": "Cisco Talos",
+ "published": "2026-10-22T00:00:00Z",
+ "added": "2026-10-22T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP \"php2shell\" unauthenticated remote code execution flaws",
+  "cves": [],
+  "product": "PHP, all builds since 5.4; PHP 8.1 and older have no patch",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Two unauthenticated RCE flaws in PHP, dubbed php2shell, are triggered by a simple HTTP request and affect every build since 5.4.",
+  "what_to_do": "Upgrade PHP to 8.2 or later now. PHP 8.1 and older receive no patch, so migrate off them.",
+  "categories": [
+   "web",
+   "rce"
+  ],
+  "flaw": {
+   "name": "php2shell unauthenticated RCE",
+   "score": "",
+   "cwe": "",
+   "summary": "Two unauthenticated remote code execution flaws in PHP, discovered and dubbed php2shell, affecting every build since 5.4."
+  },
+  "vector": {
+   "summary": "An attacker sends a simple HTTP request to a PHP application to trigger code execution. Talos assesses that all industries running PHP applications are at risk if systems remain unpatched.",
+   "conditions": [
+    "No authentication",
+    "Simple HTTP request"
+   ],
+   "affected": [
+    "PHP builds since 5.4",
+    "PHP 8.1 and older (no patch available)"
+   ],
+   "not_affected": [
+    "PHP 8.2 or later (Talos advises update to this version)"
+   ]
+  },
+  "speed": {
+   "summary": "Reports of exploitation attempts followed the leaked details, but the post gives no timeline.",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update PHP to 8.2 or later immediately",
+     "PHP 8.1 and older have no patch; migrate off them",
+     "Cisco customers: deploy Snort signatures 67359 and 67360"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict unnecessary internet access to PHP applications",
+     "Place PHP apps behind a web application firewall with current rules",
+     "Inventory all PHP runtimes, including those bundled in CMS and e-commerce platforms"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP applications under least-privilege service accounts",
+     "Restrict outbound network access from web servers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Snort signatures 67359 and 67360 alerts",
+    "Unexpected HTTP requests to PHP endpoints followed by new child processes from the PHP runtime",
+    "PHP 8.1 or older versions in use on internet-facing hosts"
+   ],
+   "if_compromised": "Assume compromise if an unpatched PHP 8.1 or older host was internet-facing during exposure; rebuild the host and rotate its credentials and secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

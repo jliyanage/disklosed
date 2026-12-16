@@ -1,0 +1,105 @@
+{
+ "id": "2026-10-29-php-php2shell-flaws-allow-unauthenticated-rce-in-c-5e7033",
+ "url": "https://www.tenable.com/blog/php2shell-one-week-later-why-one-exploit-doesnt-work-everywhere",
+ "title": "php2shell: Why One Exploit Doesn't Work Everywhere",
+ "vendor": "Tenable",
+ "published": "2026-10-29T00:00:00Z",
+ "added": "2026-10-29T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP php2shell flaws allow unauthenticated RCE in calibrated exploits",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619",
+   "CVE-2026-46300"
+  ],
+  "product": "PHP, including end-of-life branches; network appliances that run PHP builds; Linux kernel (Fragnesia chain)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "php2shell allows unauthenticated RCE, but reliable exploitation needs a build-specific exploit, except on shared appliance builds, where attacks are already observed.",
+  "what_to_do": "Patch PHP to 8.5.12, 8.4.27, 8.3.36 or 8.2.35 first on internet-facing systems, appliances and end-of-life branches.",
+  "categories": [
+   "rce",
+   "web",
+   "edge"
+  ],
+  "flaw": {
+   "name": "php2shell use-after-free and out-of-memory flaws",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "A use-after-free caused by stale state shared between requests on one PHP worker, plus an out-of-memory handling flaw, can allow unauthenticated remote code execution."
+  },
+  "vector": {
+   "summary": "An attacker sends crafted multipart POST requests to a PHP service, then reuses the same worker across consecutive requests to trigger the use-after-free. Turning this into code execution needs an exploit tuned to the target's exact build and configuration.",
+   "conditions": [
+    "No authentication",
+    "Worker reuse needed",
+    "Build-specific exploit"
+   ],
+   "affected": [
+    "PHP 8.4.26 under Apache mod_php, single worker (honeypot exploitation)",
+    "PHP 7.4.33 (RCE achieved in Tenable lab)",
+    "Network appliances sharing one PHP build"
+   ],
+   "not_affected": [
+    "PHP 8.5.12",
+    "PHP 8.4.27",
+    "PHP 8.3.36",
+    "PHP 8.2.35"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation was confirmed on honeypots within four days of disclosure, and CISA added the CVEs to KEV six days after disclosure.",
+   "facts": [
+    "Honeypot shells recorded on October 24",
+    "CISA KEV addition on October 26",
+    "35 successful shell executions across three sensors"
+   ]
+  },
+  "chain": [
+   "Target an internet-exposed PAN-OS management interface running a calibrated php2shell exploit",
+   "Gain code execution in the PHP worker on the appliance",
+   "Chain Fragnesia (CVE-2026-46300), a Linux kernel privilege escalation",
+   "Run commands as root on the appliance"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update PHP to 8.5.12, 8.4.27, 8.3.36 or 8.2.35",
+     "Move end-of-life PHP branches to a supported release",
+     "Apply vendor fixed builds to network appliances"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Remove internet access to appliance management interfaces",
+     "Restrict PHP services to required networks until patched"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP workers under least-privilege accounts",
+     "Segment appliance management networks from internal servers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Multipart POST requests with unusually large filename fields to PHP services",
+    "PHP workers crashing and respawning under repeated requests",
+    "Mass requests matching php2shell exploitation patterns",
+    "Fragnesia (CVE-2026-46300) kernel privilege escalation activity on Linux hosts",
+    "Unexpected activity on internet-exposed PAN-OS management interfaces"
+   ],
+   "if_compromised": "Assume compromise if a PHP worker or appliance management interface shows unexpected commands or root activity, then rebuild affected systems and rotate credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

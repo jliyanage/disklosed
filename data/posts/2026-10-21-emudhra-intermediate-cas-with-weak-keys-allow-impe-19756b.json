@@ -1,0 +1,88 @@
+{
+ "id": "2026-10-21-emudhra-intermediate-cas-with-weak-keys-allow-impe-19756b",
+ "url": "https://blog.talosintelligence.com/compromised-intermediate-certificates/",
+ "title": "Compromised eMudhra intermediate certificates",
+ "vendor": "Cisco Talos",
+ "published": "2026-10-21T00:00:00Z",
+ "added": "2026-10-21T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "eMudhra intermediate CAs with weak keys allow impersonation",
+  "cves": [
+   "CVE-2026-111943"
+  ],
+  "product": "eMudhra emSign G3 intermediate CAs (eight certificates: six TLS, two code signing); Go 1.26.x and 1.27.x before 1.27.3 and 1.26.10",
+  "severity": "unknown",
+  "exploited": "no",
+  "tldr": "Eight eMudhra intermediate CA certificates have low-entropy private keys, letting holders impersonate any site or signer; browsers and Microsoft have blocked affected keys.",
+  "what_to_do": "Update Go to 1.27.3 or 1.26.10, and apply vendor updates to VPN clients, proxies and device trust stores as they are released.",
+  "categories": [
+   "identity",
+   "edge"
+  ],
+  "flaw": {
+   "name": "Weak-entropy eMudhra intermediate CA private keys",
+   "score": "",
+   "cwe": "",
+   "summary": "Eight intermediate CA certificates were issued with private keys generated from only a few digits of entropy instead of the required 384 bits, making the keys trivial to recover."
+  },
+  "vector": {
+   "summary": "An attacker who recovers the private key of any compromised intermediate CA can issue fraudulent certificates to impersonate servers and intercept or modify traffic. Software that does not check revocation may still trust them.",
+   "conditions": [
+    "Attacker holds CA private key",
+    "Client still trusts affected key",
+    "Revocation not checked"
+   ],
+   "affected": [
+    "EM EV, OV and DV TLS CA - G3B and G3C (six TLS intermediates)",
+    "EM OV CS CA - G3B and G3C (two code-signing intermediates)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update Go to 1.27.3 or 1.26.10 (CVE-2026-111943)",
+     "Apply vendor fixes to VPN clients, gateways and proxies",
+     "Update trust stores as vendor fixes become available"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Distrust the eight listed eMudhra intermediates by SHA-256 hash",
+     "Review devices using bundled or separately managed CA stores",
+     "Check that package managers fetch over verified TLS"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Keep trust stores limited to roots and intermediates actually required",
+     "Enforce certificate transparency and pinning where supported"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "SHA-256 E7568FE6E12331F4FD7DE61DA4C7559D0F8EB192A218D4741A3BA75184333838 (EM EV TLS CA - G3B)",
+    "SHA-256 98B896625C0C230ADEEC3EB2CF6AAD5001ECF9156A68644E82374CE5833BC25B (EM OV TLS CA - G3B)",
+    "SHA-256 42C4ACCD12C4F59597925E1A08A7A90102608543809308D50EC427E118BA1493 (EM DV TLS CA - G3B)",
+    "SHA-256 432EC25F0D28DE9006D97BF752F17BBB2CD41F669933FCB072D9A1148D0261F3 (EM EV TLS CA - G3C)",
+    "SHA-256 9E39DE2881273ACC225A149C72BA3E0F51424963669AB633EE1DC7DF5DB067B4 (EM OV CS CA - G3B)"
+   ],
+   "if_compromised": "Assume compromise if a connection validated through any listed eMudhra intermediate was not revocation-checked, and rebuild affected trust stores and rotate credentials sent over those connections."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

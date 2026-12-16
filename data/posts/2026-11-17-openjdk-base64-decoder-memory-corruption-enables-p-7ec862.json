@@ -1,0 +1,99 @@
+{
+ "id": "2026-11-17-openjdk-base64-decoder-memory-corruption-enables-p-7ec862",
+ "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/11/17/how-to-find-mitigate-and-patch-the-critical-java4shell-flaw-cve-2026-114938-now",
+ "title": "Java4Shell: Find, Mitigate, and Patch Now | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-11-17T00:00:00Z",
+ "added": "2026-11-17T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "OpenJDK Base64 decoder memory corruption enables pre-auth RCE",
+  "cves": [
+   "CVE-2026-114938"
+  ],
+  "product": "OpenJDK-based Java runtimes 17.0.6 and later, unpatched; Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Critical memory-corruption flaw in OpenJDK's Base64 decoder lets unauthenticated attackers corrupt heap memory and reach code execution on default installs of identity and build servers.",
+  "what_to_do": "Patch to Oracle 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1, or Corretto 17.0.21.1.2; if you cannot, set -XX:-UseBASE64Intrinsics and restart Java.",
+  "categories": [
+   "rce",
+   "identity",
+   "web"
+  ],
+  "flaw": {
+   "name": "Java4Shell Base64 decoder memory corruption",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Memory corruption in OpenJDK's AVX-512 Base64 decoder writes 62 bytes past a buffer end when given a short malformed input."
+  },
+  "vector": {
+   "summary": "An attacker sends a short malformed Base64 string to an application that decodes attacker-controlled data, such as login headers, tokens or uploads. The flaw is in the Java runtime, so no application library is needed.",
+   "conditions": [
+    "No credentials needed",
+    "Default configurations exploitable",
+    "AVX-512 VBMI CPU required"
+   ],
+   "affected": [
+    "OpenJDK-based builds from 17.0.6 onward, unpatched",
+    "Oracle Java SE 8 Enterprise Performance Pack 8u511b33-perf"
+   ],
+   "not_affected": [
+    "Releases before 17.0.6",
+    "Vendor builds that contain the fix",
+    "ARM64 processors",
+    "x86-64 without AVX-512 VBMI"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker sends a short malformed Base64 string to a decoding endpoint",
+   "AVX-512 decoder writes 62 bytes past the end of a buffer",
+   "Attacker corrupts Java heap memory and reads secrets such as keys and tokens",
+   "Exploit chain escalates to remote code execution in the application"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to Oracle fixed builds 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1",
+     "Use vendor advisories for other OpenJDK builds, such as Corretto 17.0.21.1.2",
+     "Restart every Java process after patching; patches apply only on restart"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Move identity, build and collaboration consoles behind a VPN until patched",
+     "Apply -XX:-UseBASE64Intrinsics as a stopgap and restart Java",
+     "Do not rely on a reverse proxy as a control"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Start with internet-facing Keycloak, PingFederate, Jira, Confluence, Jenkins and Artifactory",
+     "Assign an owner and deadline to every system waiting on a vendor build",
+     "Check bundled JDKs in application folders, containers and appliances"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Unexpected JVM crashes or restarts on internet-facing Java services",
+    "Java processes that start a shell or open outbound connections they have not made before",
+    "Java runtimes on hosts that the asset inventory does not account for",
+    "Bundled JDKs inside application install folders, container images or appliances"
+   ],
+   "if_compromised": "Assume compromise if an internet-facing Java service crashed, spawned a shell or opened new outbound connections; rotate the keys, tokens and secrets it held, and rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

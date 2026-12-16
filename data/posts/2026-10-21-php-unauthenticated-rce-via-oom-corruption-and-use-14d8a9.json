@@ -1,0 +1,101 @@
+{
+ "id": "2026-10-21-php-unauthenticated-rce-via-oom-corruption-and-use-14d8a9",
+ "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/10/20/php-announces-critical-security-release-for-two-vulnerabilities",
+ "title": "PHP2Shell: Find, Mitigate, and Patch Now | Qualys | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-10-21T00:00:00Z",
+ "added": "2026-10-21T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP unauthenticated RCE via OOM corruption and use-after-free",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619",
+   "CVE-2026-115560"
+  ],
+  "product": "PHP runtime (PHP-FPM, Apache mod_php, php-cgi, FrankenPHP, LiteSpeed). Fixed in 8.5.12, 8.4.27, 8.3.36, 8.2.35",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Two critical PHP memory-corruption flaws allow unauthenticated remote code execution on web-serving PHP, with Cloudflare reporting attack traffic. Apache mod_php is most urgent.",
+  "what_to_do": "Upgrade to PHP 8.5.12, 8.4.27, 8.3.36 or 8.2.35, or a vendor backport. Until then, set session.upload_progress.enabled=0 and restart workers.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "PHP2Shell: OOM corruption and stale-state use-after-free",
+   "score": "9.2",
+   "cwe": "CWE-416 use after free",
+   "summary": "Two PHP memory-handling flaws let a remote attacker corrupt request state, one after an out-of-memory error and one via stale global references reused by a later request on the same worker, leading to code execution."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends crafted HTTP requests to a PHP runtime serving web traffic. Oversized or multipart requests can trigger out-of-memory corruption, and session upload-progress handling can trigger use-after-free on a reused worker.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Default limits on mod_php (prefork)"
+   ],
+   "affected": [
+    "PHP 8.5 before 8.5.12",
+    "PHP 8.4 before 8.4.27",
+    "PHP 8.3 before 8.3.36",
+    "PHP 8.2 before 8.2.35"
+   ],
+   "not_affected": [
+    "PHP 8.5.12 and later",
+    "PHP 8.4.27 and later",
+    "PHP 8.3.36 and later",
+    "PHP 8.2.35 and later"
+   ]
+  },
+  "speed": {
+   "summary": "Public proof-of-concept scripts spread quickly on GitHub after disclosure, and Cloudflare has already reported attack traffic, though the post gives no time to first exploitation.",
+   "facts": [
+    "Only 199,000 installations patched in first 12 hours after disclosure",
+    "Cloudflare has reported attack traffic, including attempts to evade its protections"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to PHP 8.5.12, 8.4.27, 8.3.36 or 8.2.35",
+     "Apply distribution backports; check package version against vendor advisory",
+     "Restart every PHP worker and service that loads PHP"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Set session.upload_progress.enabled=0 before request parsing",
+     "Set post_max_size=8M, or 32M where uploads are needed",
+     "Restrict public access to affected services while patching is arranged"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Use cgroup memory limits that terminate only the affected worker",
+     "Set pm.max_requests=1 on PHP-FPM if performance allows",
+     "Isolate internet-facing PHP servers, starting with Apache mod_php"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Single upload requests held open for close to a minute",
+    "Oversized multipart requests intended to force out-of-memory",
+    "Session files containing client-supplied upload data with PHP code",
+    "PHP startup warnings showing the php2shell entry point is reachable",
+    "Memory disclosure exposing passwords, authentication tokens or API keys"
+   ],
+   "if_compromised": "Assume compromise if a publicly reachable PHP worker shows session files with PHP code or unexplained crashes, then rebuild the host and rotate any passwords, tokens and API keys it held."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

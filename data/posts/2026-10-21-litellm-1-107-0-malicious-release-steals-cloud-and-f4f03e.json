@@ -1,0 +1,94 @@
+{
+ "id": "2026-10-21-litellm-1-107-0-malicious-release-steals-cloud-and-f4f03e",
+ "url": "https://socket.dev/blog/litellm-compromise",
+ "title": "LiteLLM PyPI Package and Docker Images Compromised to Steal Cloud and AI Credentials",
+ "vendor": "Socket",
+ "published": "2026-10-21T00:00:00Z",
+ "added": "2026-10-21T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "LiteLLM 1.107.0 malicious release steals cloud and AI credentials",
+  "cves": [],
+  "product": "litellm PyPI 1.107.0 (all seven wheels); ghcr.io/berriai/litellm v1.107.0 and floating tags",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Malicious LiteLLM 1.107.0 on PyPI and GHCR images runs a credential stealer at Python startup, exfiltrating cloud, developer and AI tool secrets.",
+  "what_to_do": "Block litellm==1.107.0, pin images by digest to a reviewed release such as 1.106.2, and rotate secrets wherever Python ran.",
+  "categories": [
+   "supply-chain",
+   "cloud",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Malicious release with Python startup-hook credential stealer",
+   "score": "",
+   "cwe": "",
+   "summary": "Released LiteLLM 1.107.0 wheels and container images carry injected startup files that steal credentials whenever Python starts."
+  },
+  "vector": {
+   "summary": "Installing 1.107.0 or pulling a floating GHCR tag places a .pth hook that runs on Python startup, without importing LiteLLM. The hook launches the collector and a remote loader.",
+   "conditions": [
+    "Runs on any Python startup",
+    "No LiteLLM import needed",
+    "Floating tags resolve to bad image"
+   ],
+   "affected": [
+    "pypi/litellm 1.107.0 (seven wheels)",
+    "ghcr.io/berriai/litellm:v1.107.0 and latest, main-latest, main-stable",
+    "Reported: litellm-database, litellm-non_root, docker.io/litellm/litellm"
+   ],
+   "not_affected": [
+    "v1.106.2 (Upwind-recommended release; earlier artifacts not certified)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Release workflow built images from lookalike source Berri-AI/litellm",
+   "Build added cook payload directory via a Maturin data setting",
+   "Malicious 1.107.0 wheels and images published to PyPI and GHCR",
+   "Python startup runs cook.pth, collecting cloud, developer and AI tool secrets",
+   "Encrypted results POSTed to www[.]litellm[.]dev/healthcheck"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Move litellm from 1.107.0 to 1.106.2 or another reviewed release.",
+     "Pin container images by digest rather than floating tags."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block litellm==1.107.0 in lockfiles, caches and build pipelines.",
+     "Keep release credentials separate from dependency installation and testing."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Isolate hosts where Python ran after install; treat readable secrets as exposed.",
+     "Revoke and replace credentials from a clean environment, not the affected one."
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "litellm-1.107.0.data/purelib/cook.pth",
+    "/tmp/.pc_once_72129118c59f5636c0bb",
+    "/tmp/remote_code_loader.lock",
+    "www[.]litellm[.]dev/healthcheck with X-Token: XWiA8gZNa7NcX2XRoAEb",
+    "Egress to raw.githubusercontent.com/letters9813/pythonclient-test/main/domain.txt and subsequent /codepy requests"
+   ],
+   "if_compromised": "Assume compromise if 1.107.0 or a floating image tag ran Python in an environment, and rotate cloud, AI provider, SSH, registry and database credentials readable there."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

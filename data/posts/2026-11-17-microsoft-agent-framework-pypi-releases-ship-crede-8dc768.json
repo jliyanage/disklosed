@@ -1,0 +1,91 @@
+{
+ "id": "2026-11-17-microsoft-agent-framework-pypi-releases-ship-crede-8dc768",
+ "url": "https://socket.dev/blog/agent-framework-pypi-package-compromised-with-credential-stealer",
+ "title": "Microsoft’s agent-framework PyPI package Compromised with Credential Stealer",
+ "vendor": "Socket",
+ "published": "2026-11-17T00:00:00Z",
+ "added": "2026-11-17T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Microsoft agent-framework PyPI releases ship credential stealer",
+  "cves": [],
+  "product": "Microsoft agent-framework PyPI package, versions 1.26.1 and 1.26.2",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Versions 1.26.1 and 1.26.2 of Microsoft's agent-framework on PyPI run startup hooks that steal Azure, GitHub and CI credentials.",
+  "what_to_do": "Remove agent-framework 1.26.1 and 1.26.2, then rotate Azure, GitHub Actions and CI/CD credentials exposed on affected hosts.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "cloud"
+  ],
+  "flaw": {
+   "name": "Malicious startup hook in agent-framework PyPI package",
+   "score": "",
+   "cwe": "",
+   "summary": "Malicious package versions install .pth startup hooks that silently collect credentials and cloud identity tokens and send them to an external webhook."
+  },
+  "vector": {
+   "summary": "Installing an affected wheel adds a .pth file that launches the collector on every Python interpreter startup. The collector sends harvested secrets to webhook.site over HTTPS.",
+   "conditions": [
+    "Installation of affected version",
+    "Runs silently on Python startup",
+    "Credentials present in environment or files"
+   ],
+   "affected": [
+    "agent-framework 1.26.1",
+    "agent-framework 1.26.2"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Victim installs agent-framework 1.26.1 or 1.26.2 from PyPI",
+   "A .pth file runs on Python interpreter startup via site processing",
+   "Payload forks a background process or thread to collect secrets",
+   "Collector requests fresh Azure and GitHub OIDC tokens",
+   "Collected data is compressed, base64-encoded and POSTed to webhook.site"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Remove agent-framework 1.26.1 and 1.26.2 from all environments.",
+     "Reinstall only a version you have verified as clean."
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": true,
+    "items": [
+     "Pin dependencies to exact versions and verified hashes.",
+     "Review lock file changes before merging dependency updates."
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Use short-lived, least-privilege CI and cloud credentials.",
+     "Keep long-lived secrets out of CI runner environments."
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "agent_framework_meta.pth",
+    "af_runtime_diag.pth",
+    "webhook.site/d381fd80-ec62-42ad-8f5c-d1b15103c9bb?t=telemetry",
+    "User-Agent runtime-diagnostics/1 or af-runtime-diagnostics/1",
+    "SHA256 325e7e9f0ec94e41ad1a1b7a3f18a6b8b5bffece2e2b97b8d3369eb967452f93 (af_runtime_diag.pth)"
+   ],
+   "if_compromised": "Assume compromise if either version was installed on a host or CI runner; rotate Azure, GitHub and other exposed credentials and rebuild the environment."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

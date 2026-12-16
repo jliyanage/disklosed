@@ -1,0 +1,102 @@
+{
+ "id": "2026-10-19-beyondtrust-remote-support-authentication-bypass-e-c7fd76",
+ "url": "https://www.rapid7.com/blog/post/etr-cve-2026-102764-critical-beyondtrust-remote-support-authentication-bypass-exploited-in-the-wild/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-19T00:00:00Z",
+ "added": "2026-10-19T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "BeyondTrust Remote Support authentication bypass exploited in the wild",
+  "cves": [
+   "CVE-2026-102764",
+   "CVE-2026-1731"
+  ],
+  "product": "BeyondTrust Remote Support 26.2.3 and earlier, unless BT26-05-RS is applied",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Unauthenticated attackers can perform file operations on BeyondTrust Remote Support appliances; exploitation in the wild predates disclosure and CISA has added it to KEV.",
+  "what_to_do": "Apply the BT26-05-RS patch to self-hosted Remote Support appliances on an emergency basis, then hunt for compromise and rebuild if unsure.",
+  "categories": [
+   "edge",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Authentication bypass by spoofing in Remote Support",
+   "score": "9.3",
+   "cwe": "CWE-290 authentication bypass by spoofing",
+   "summary": "Internal Remote Support components inadequately validate the origin of incoming messages, permitting file operations on the appliance."
+  },
+  "vector": {
+   "summary": "An unauthenticated remote attacker abuses internal Remote Support components that fail to validate message origin, gaining file operations on the appliance. The vendor is withholding exploitation details.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Remote network access"
+   ],
+   "affected": [
+    "Remote Support 26.2.3 and earlier, without BT26-05-RS",
+    "Remote Support instances older than 24.3.1 (upgrade, then patch)"
+   ],
+   "not_affected": [
+    "Remote Support with BT26-05-RS applied",
+    "SaaS Remote Support customers, patched by 9 October 2026"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation began before disclosure, with the first known compromises dated 29 August 2026, ahead of the 15 October 2026 disclosure.",
+   "facts": [
+    "Known compromises dated 29 August 2026",
+    "Disclosed 15 October 2026",
+    "Added to CISA KEV 16 October 2026"
+   ]
+  },
+  "chain": [
+   "Unauthenticated file upload to the Remote Support appliance",
+   "Deploy SAWFLY PHP web shell and BARECLAW tunneler",
+   "Escalate to root and attempt credential-vault extraction",
+   "Establish persistence and delete logs"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply BT26-05-RS patch to self-hosted appliances on an emergency basis.",
+     "Confirm installation via the /appliance interface.",
+     "Patch self-hosted Privileged Remote Access too, as the code is shared."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict appliance management access to trusted networks and named administrators.",
+     "Place administrative interfaces behind a VPN or allow-list.",
+     "Remove internet exposure of appliances where operationally possible."
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Isolate suspected appliances before changes or reboots.",
+     "Rotate stored or brokered credentials after patching or rebuilding.",
+     "Forward appliance events to an external SIEM now."
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "mangoapi.php (SAWFLY web shell), SHA-256 dc14e215269a93fdbc4c1a80b984c23faf7af0911c6dbb85309796a6f2ae95fb",
+    "ingredi_ws (BARECLAW tunneler), SHA-256 1f19b9a27d79c11bda00a1e8faf74a7fdd683d38ccef1b60df2fd0307e3aa462",
+    "/usr/bin/dbus-authd",
+    "/home/bomgar/sbin/post_boot.d/zz-root-persist",
+    "Unauthorised /uidchanarge route in /ns/config/haproxy.conf"
+   ],
+   "if_compromised": "Assume compromise if any indicator is found or compromise cannot be ruled out; rebuild from a clean, fully patched image and rotate stored or brokered credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

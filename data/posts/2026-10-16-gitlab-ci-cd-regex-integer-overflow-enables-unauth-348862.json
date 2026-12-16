@@ -1,0 +1,101 @@
+{
+ "id": "2026-10-16-gitlab-ci-cd-regex-integer-overflow-enables-unauth-348862",
+ "url": "https://www.rapid7.com/blog/post/ra-gitlab-ci-cd-regex-integer-overflow-technical-analysis-cve-2026-97229/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-16T00:00:00Z",
+ "added": "2026-10-16T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "GitLab CI/CD regex integer overflow enables unauthenticated RCE",
+  "cves": [
+   "CVE-2026-97229"
+  ],
+  "product": "GitLab CE and EE 19.2 before 19.2.8, 19.3 before 19.3.5, 19.4 before 19.4.2",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "GitLab CI lint endpoint lets unauthenticated users run commands via an integer overflow in regex handling, fixed in 19.2.8, 19.3.5 and 19.4.2.",
+  "what_to_do": "Upgrade self-managed GitLab to 19.2.8, 19.3.5 or 19.4.2. Until then, block credential-free access to the CI lint route.",
+  "categories": [
+   "web",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Integer overflow in CI/CD regex handling",
+   "score": "10.0",
+   "cwe": "",
+   "summary": "An integer overflow in GitLab's CI/CD regular-expression handling lets a crafted pattern produce oversized Onigmo bytecode, enabling command execution as the git user."
+  },
+  "vector": {
+   "summary": "An attacker pushes a malicious CI configuration and a specially named path to a public project, then sends an unauthenticated CI lint request that triggers the overflow. The Rapid7 PoC setup requires project write access, which conflicts with the PR:N rating and is not yet explained.",
+   "conditions": [
+    "Unauthenticated CI lint request",
+    "Attacker pushes CI config to public project",
+    "Public repository readable without login"
+   ],
+   "affected": [
+    "GitLab CE/EE 19.2 before 19.2.8",
+    "GitLab CE/EE 19.3 before 19.3.5",
+    "GitLab CE/EE 19.4 before 19.4.2"
+   ],
+   "not_affected": [
+    "GitLab CE/EE 19.2.8, 19.3.5 or 19.4.2 (fixed releases)",
+    "GitLab.com (patched before disclosure)",
+    "GitLab Dedicated (no action needed)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker pushes malicious CI config and crafted path to a public project",
+   "Unauthenticated GET to CI lint API sets content_ref to that commit",
+   "Ruby recompiles the attacker regex for the UTF-8 repository path",
+   "Repeat quantifier overflows signed size check, emitting oversized pcode",
+   "Corrupted jump runs controlled bitmap, which calls system() with the path command",
+   "Command runs as the git OS account; worker crashes and returns HTTP 502"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade self-managed GitLab to 19.2.8, 19.3.5 or 19.4.2",
+     "GitLab.com was patched before disclosure; Dedicated needs no action",
+     "Follow GitLab's critical patch release guidance for latest updates"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block credential-free access to the CI lint API route",
+     "Restrict credential-free access to attacker-writable public projects",
+     "Route controls do not repair the vulnerable Ruby compiler"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run GitLab services under least-privilege accounts",
+     "Restrict outbound network from GitLab hosts to limit callbacks",
+     "Alert on shell processes spawned by GitLab worker processes"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/var/log/gitlab/gitlab-workhorse/current: GET /api/v4/projects/<project>/ci/lint?content_ref=<ref>",
+    "badgateway: failed to receive response: EOF with HTTP 502",
+    "Puma worker crash or restart coinciding with a lint request",
+    "Saved trace containing regexp_matcher.rb",
+    "Shell child process or roughly 2 GiB worker-memory increase"
+   ],
+   "if_compromised": "Assume compromise if lint requests coincide with Puma worker crashes or shell children; rebuild the host and rotate the git account's credentials and any CI secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

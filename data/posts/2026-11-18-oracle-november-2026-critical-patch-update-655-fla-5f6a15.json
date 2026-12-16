@@ -1,0 +1,105 @@
+{
+ "id": "2026-11-18-oracle-november-2026-critical-patch-update-655-fla-5f6a15",
+ "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/11/18/oracle-critical-security-patch-update-november-2026-review",
+ "title": "Oracle Critical Security Patch Update, November 2026 Review | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-11-18T00:00:00Z",
+ "added": "2026-11-18T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Oracle November 2026 Critical Patch Update: 655 flaws, 62 critical",
+  "cves": [
+   "CVE-2026-114980",
+   "CVE-2026-127324",
+   "CVE-2026-127325",
+   "CVE-2026-127326",
+   "CVE-2026-127327",
+   "CVE-2026-101356",
+   "CVE-2026-114880",
+   "CVE-2026-114924",
+   "CVE-2026-114925",
+   "CVE-2026-114863",
+   "CVE-2026-101691",
+   "CVE-2026-114881",
+   "CVE-2026-111497",
+   "CVE-2026-1229",
+   "CVE-2026-41889",
+   "CVE-2026-114820"
+  ],
+  "product": "Oracle Hyperion, Supply Chain, E-Business Suite, Fusion Middleware, Communications, Database Server (max CVSS 9.9), and other Oracle product families",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Oracle's November 2026 patch update fixes 655 flaws, 62 rated critical, many remotely exploitable without credentials.",
+  "what_to_do": "Apply Oracle's November 2026 Critical Patch Update, starting with critical-rated CVEs in Hyperion, Supply Chain, E-Business Suite and Fusion Middleware.",
+  "categories": [
+   "web"
+  ],
+  "flaw": {
+   "name": "Multiple Oracle product flaws (November 2026 CPU)",
+   "score": "",
+   "cwe": "",
+   "summary": "Quarterly Oracle patch release covering 655 vulnerabilities across product families, 62 rated critical, with no single flaw described in the post."
+  },
+  "vector": {
+   "summary": "The post does not describe a single attack path. It states that many patched vulnerabilities in each product family can be exploited over the network without user credentials.",
+   "conditions": [
+    "Network exploitable",
+    "No authentication for many CVEs",
+    "Per-product counts only"
+   ],
+   "affected": [
+    "Oracle Hyperion",
+    "Oracle Supply Chain",
+    "Oracle E-Business Suite",
+    "Oracle Fusion Middleware"
+   ],
+   "not_affected": [
+    "Oracle Database client-only deployments"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply Oracle's November 2026 Critical Patch Update to each product family you run",
+     "Prioritise the critical-rated CVEs named in the post",
+     "Skip Database patches on client-only installs, as the post notes they do not apply"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict network access to Hyperion, Fusion Middleware and WebLogic admin interfaces",
+     "Keep Oracle services off the public internet where business needs allow"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run Oracle services under least-privilege service accounts",
+     "Separate database and middleware service credentials"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Qualys QID 389617: Oracle HTTP Server Nov 2026 CPU check",
+    "Qualys QID 87625: Oracle WebLogic Server Nov 2026 CPU check",
+    "Qualys QID 20645: Oracle Database 19c Nov 2026 CPU check",
+    "Qualys QID 389610: Oracle Java SE Nov 2026 CPU check",
+    "Qualys QID 20649: Oracle E-Business Suite CPUNOV2026 check"
+   ],
+   "if_compromised": "Assume compromise if unpatched internet-facing Oracle systems show exploitation in logs; rotate service account credentials and rebuild affected hosts."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

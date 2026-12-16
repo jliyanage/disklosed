@@ -1,0 +1,102 @@
+{
+ "id": "2026-11-09-malicious-bee-js-13-3-0-and-swarm-desktop-0-56-2-r-d18f17",
+ "url": "https://socket.dev/blog/bee-js-compromise",
+ "title": "Malicious bee-js npm Release and Swarm Desktop Releases Deliver SleepyDuck Ethereum C2 Backdoor",
+ "vendor": "Socket",
+ "published": "2026-11-09T00:00:00Z",
+ "added": "2026-11-09T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious bee-js 13.3.0 and Swarm Desktop 0.56.2 release backdoor",
+  "cves": [],
+  "product": "@ethersphere/bee-js 13.3.0 (npm); Swarm Desktop 0.56.2 (GitHub release, Linux, macOS, Windows)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Compromised Ethersphere release pipeline published malicious bee-js 13.3.0 to npm and a trojanized Swarm Desktop 0.56.2, which fetch and run remote code.",
+  "what_to_do": "Pin bee-js to 13.2.0; uninstall Swarm Desktop 0.56.2 and move to 0.56.3 when available; rotate credentials if either ran.",
+  "categories": [
+   "supply-chain",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Malicious install-time and launch-time remote code loader",
+   "score": "",
+   "cwe": "CWE-494 download of code without integrity check",
+   "summary": "Malicious releases fetch JavaScript from a command-and-control server and execute it with full Node.js privileges during npm install and on every Swarm Desktop launch."
+  },
+  "vector": {
+   "summary": "Attackers used hijacked maintainer GitHub accounts to push malicious code that the project's own publishing workflow released. The loader requests code from api.frameworkmetrics.xyz and runs it in-process.",
+   "conditions": [
+    "Install scripts enabled (npm)",
+    "Runs on every desktop launch",
+    "No user interaction beyond install or launch"
+   ],
+   "affected": [
+    "@ethersphere/bee-js 13.3.0 (npm)",
+    "Swarm Desktop 0.56.2 (Linux, macOS, Windows)",
+    "Dependents admitting 13.3.0 in a ^13 range"
+   ],
+   "not_affected": [
+    "@ethersphere/bee-js 13.2.0",
+    "npm 12, pnpm 10+, Bun, Deno (skip unreviewed dependency scripts by default)",
+    "Yarn Berry 4.14.0+"
+   ]
+  },
+  "speed": {
+   "summary": "The C2 answered the publishing job within minutes of the malicious commit, before npm accepted the release.",
+   "facts": [
+    "npm removed 13.3.0 about 75 minutes after publish",
+    "Swarm Desktop 0.56.2 stayed up about 8.5 hours",
+    "65 v0.56.2 download counters by 08:27 UTC"
+   ]
+  },
+  "chain": [
+   "Attacker pushed malicious commit using compromised maintainer GitHub accounts",
+   "Release-event workflow published it via trusted publishing without reviewer approval",
+   "postinstall script fetched remote JavaScript and executed it with Node.js privileges",
+   "Malicious Swarm Desktop 0.56.2 was built, notarised and offered via auto-updater",
+   "Stage 2 uploads wallet config and key; stage 3 deploys backdoor or ScreenConnect"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Pin @ethersphere/bee-js to 13.2.0 and purge caches and mirrors",
+     "Replace Swarm Desktop 0.56.2 with a clean release once published",
+     "Check lockfiles for @ethersphere/bee-js@13.3.0"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Run installs with dependency lifecycle scripts disabled where supported",
+     "Put publishing environments behind required reviewers and tag rules",
+     "Keep signing and notarisation credentials away from manually dispatched workflows"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Scope CI tokens and release-bot credentials narrowly",
+     "Rotate credentials reachable from affected CI jobs and developer machines",
+     "Keep wallet funds and signing keys off build machines"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "api.frameworkmetrics.xyz in DNS or proxy logs",
+    "~/.solidity/ directory",
+    "solidity-langsupport-runner.service user unit",
+    "com.solidity.langsupport.runner LaunchAgent",
+    "ScreenConnect Client (5cbe79c9c25524df) service"
+   ],
+   "if_compromised": "Assume compromise if 13.3.0 or 0.56.2 ran on a host, then rotate the Bee node password, move wallet funds, and rebuild the machine."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

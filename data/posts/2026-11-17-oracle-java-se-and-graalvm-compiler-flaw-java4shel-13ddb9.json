@@ -1,0 +1,66 @@
+{
+ "id": "2026-11-17-oracle-java-se-and-graalvm-compiler-flaw-java4shel-13ddb9",
+ "url": "https://www.tenable.com/blog/oracle-november-2026-critical-security-patch-update-addresses-640-cves-cve-2026-114938",
+ "title": "Oracle Nov 2026 Critical Security Patch Update 640 CVEs | Tenable®",
+ "vendor": "Tenable",
+ "published": "2026-11-17T00:00:00Z",
+ "added": "2026-11-17T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Oracle Java SE and GraalVM compiler flaw (Java4Shell, CVE-2026-114938)",
+  "cves": [
+   "CVE-2026-114938"
+  ],
+  "product": "Oracle Java SE and GraalVM (Compiler component); patched in the November 2026 Critical Security Patch Update",
+  "severity": "high",
+  "exploited": "unknown",
+  "tldr": "Oracle's November 2026 CSPU fixes 640 CVEs; the Java SE and GraalVM compiler flaw CVE-2026-114938 (Java4Shell, CVSS 8.1) is among them.",
+  "what_to_do": "Apply the November 2026 Oracle Critical Security Patch Update, prioritising Java SE and GraalVM updates for CVE-2026-114938.",
+  "categories": [],
+  "flaw": {
+   "name": "Java4Shell compiler flaw",
+   "score": "8.1",
+   "cwe": "",
+   "summary": "A vulnerability in the Compiler component of Oracle Java SE and GraalVM, dubbed Java4Shell, patched in Oracle's November 2026 CSPU."
+  },
+  "vector": {
+   "summary": "The post does not describe how the flaw is reached or triggered; Tenable said technical details were expected to be released later.",
+   "conditions": [],
+   "affected": [
+    "Oracle Java SE (Compiler component)",
+    "Oracle GraalVM (Compiler component)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply all relevant patches in Oracle's November 2026 CSPU",
+     "Prioritise Java SE and GraalVM updates for CVE-2026-114938",
+     "Use Oracle's November 2026 advisory for full fix details"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Inventory hosts running Java SE or GraalVM builds",
+     "Restrict untrusted input to affected Java services until patched"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "No indicators of compromise are published in the post; if an unpatched Java SE or GraalVM host was exposed, assume compromise and rebuild it and rotate credentials it held."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

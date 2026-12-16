@@ -1,0 +1,96 @@
+{
+ "id": "2026-11-06-malicious-rubygems-strutil-core-1-0-1-ships-creden-354227",
+ "url": "https://socket.dev/blog/shai-hulud-descendant-malicious-ruby-gem",
+ "title": "Shai-Hulud Descendant Surfaces in Malicious Ruby Gem That Steals Credentials and Poisons AI Tools",
+ "vendor": "Socket",
+ "published": "2026-11-06T00:00:00Z",
+ "added": "2026-11-06T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious RubyGems strutil-core 1.0.1 ships credential-stealing worm",
+  "cves": [],
+  "product": "strutil-core RubyGems gem, version 1.0.1 (malicious; removed from RubyGems)",
+  "severity": "unknown",
+  "exploited": "no",
+  "tldr": "A malicious RubyGems gem runs a credential-stealing worm at install time via a native extension, and can wipe home directories after a stolen GitHub token is revoked.",
+  "what_to_do": "Treat any host that installed strutil-core 1.0.1 as compromised: isolate it, stop net-health-checker and pkg-runtime before rotating credentials, then rebuild.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "ai"
+  ],
+  "flaw": {
+   "name": "Malicious install-time worm in RubyGems package",
+   "score": "",
+   "cwe": "",
+   "summary": "A RubyGems release published as a string helper runs a credential-stealing JavaScript worm during gem installation."
+  },
+  "vector": {
+   "summary": "Installing the gem runs extconf.rb, which downloads the Bun runtime and executes the bundled index.js payload. No application needs to require the gem.",
+   "conditions": [
+    "Runs on gem install",
+    "Bundle install also triggers",
+    "No require needed"
+   ],
+   "affected": [
+    "strutil-core 1.0.1 (RubyGems)"
+   ],
+   "not_affected": [
+    "strutil-core 1.0.0 (no malicious behaviour in sandbox run)"
+   ]
+  },
+  "speed": {
+   "summary": "No exploitation start is reported. Socket flagged the malicious version 70 seconds after publication, and RubyGems removed both versions about five hours later.",
+   "facts": [
+    "70 seconds from publication to Socket flag",
+    "About five hours public window"
+   ]
+  },
+  "chain": [
+   "Attacker publishes clean strutil-core 1.0.0, then malicious 1.0.1 under the same account",
+   "Victim runs gem install or bundle install for strutil-core 1.0.1",
+   "extconf.rb downloads Bun 1.2.18 and runs the bundled index.js payload",
+   "Payload reads cloud, CI, registry, SSH and AI coding tool credentials",
+   "Results exfiltrated to paleasbest[.]top, with GitHub and GitLab fallbacks"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove strutil-core from Gemfile.lock, CI caches and container images",
+     "Review gems for unexpected patch releases adding ext/*/extconf.rb"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Pin gem versions and commit Gemfile.lock",
+     "Block egress to paleasbest[.]top at the proxy or DNS",
+     "Review AI tool config files for injected MCP or SessionStart hooks"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Use short-lived, scoped tokens for CI and registries",
+     "Run installs in ephemeral containers without home-directory secrets"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/tmp/.b_<pid> created by a Ruby process, with bun run launched from it",
+    "~/.local/share/runtimes/sync.py and systemd user service or LaunchAgent pkg-runtime",
+    "~/.local/bin/net-health-checker.sh and ~/.config/net-health-checker/token",
+    "Egress to paleasbest[.]top and hxxps://paleasbest[.]top/v1/api",
+    "~/.config/index.js and /var/tmp/.fontconfig_state"
+   ],
+   "if_compromised": "Assume compromise if strutil-core 1.0.1 was installed on any host: stop net-health-checker before revoking the GitHub token, then rotate every reachable credential and rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

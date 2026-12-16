@@ -1,0 +1,93 @@
+{
+ "id": "2026-10-23-metasploit-adds-langflow-auth-bypass-and-rce-explo-ffb49b",
+ "url": "https://www.rapid7.com/blog/post/pt-metasploit-wrap-up-langflow-mongodb-and-more/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-23T00:00:00Z",
+ "added": "2026-10-23T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Metasploit adds Langflow auth bypass and RCE exploit modules",
+  "cves": [
+   "CVE-2026-93680",
+   "CVE-2026-0768",
+   "CVE-2026-0769",
+   "CVE-2026-10134",
+   "CVE-2026-7873",
+   "CVE-2026-93674",
+   "CVE-2026-27960",
+   "CVE-2026-39980",
+   "CVE-2024-9264",
+   "CVE-2026-53959",
+   "CVE-2017-7921",
+   "CVE-2024-34102"
+  ],
+  "product": "Langflow 1.0.0 to 1.11.4 (varies by CVE); OpenCTI; Grafana SQL Expressions; 4gaBoards up to 3.3.8",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Metasploit adds exploit modules for several Langflow flaws, including unauthenticated RCE and auth bypass, plus OpenCTI and Grafana CVEs.",
+  "what_to_do": "Upgrade affected Langflow, OpenCTI, Grafana and 4gaBoards installs to vendor-fixed releases now; Langflow 1.0.0 to 1.11.4 is in scope.",
+  "categories": [
+   "ai",
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "Langflow authentication bypass and code execution flaws",
+   "score": "",
+   "cwe": "",
+   "summary": "Several Langflow flaws allow authentication bypass, unauthenticated remote code execution and authenticated code execution, now covered by Metasploit modules."
+  },
+  "vector": {
+   "summary": "Attackers send crafted HTTP requests to the Langflow service. Module names point to code validation, custom component evaluation and public flow build paths.",
+   "conditions": [
+    "No authentication on some paths",
+    "Auth bypass present"
+   ],
+   "affected": [
+    "Langflow 1.0.0 to 1.11.4 (range varies by CVE)",
+    "Langflow 1.4.2 (CVE-2026-0768)",
+    "Langflow 1.3.2 (CVE-2026-0769)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Langflow to a vendor-fixed release outside the affected ranges",
+     "Patch OpenCTI, Grafana and 4gaBoards to vendor-fixed releases",
+     "Check each CVE's affected range before assuming exposure"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Do not expose Langflow directly to the internet",
+     "Restrict access to admin and API endpoints to trusted networks"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run Langflow under a least-privilege service account",
+     "Keep secrets stored in workflows scoped and rotatable"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if an unpatched Langflow instance in the affected range was internet-reachable, then rebuild it and rotate any credentials and API keys it held."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

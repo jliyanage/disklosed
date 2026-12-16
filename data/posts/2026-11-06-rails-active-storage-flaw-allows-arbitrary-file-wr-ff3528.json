@@ -1,0 +1,90 @@
+{
+ "id": "2026-11-06-rails-active-storage-flaw-allows-arbitrary-file-wr-ff3528",
+ "url": "https://socket.dev/blog/rails-active-storage-patch",
+ "title": "Free Certified Patch for Critical Rails Active Storage Vulnerability",
+ "vendor": "Socket",
+ "published": "2026-11-06T00:00:00Z",
+ "added": "2026-11-06T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Rails Active Storage flaw allows arbitrary file write via uploads",
+  "cves": [],
+  "product": "Ruby on Rails Active Storage (before 8.0.5.2 and 8.1.4.1); MiniMagick before 5.1",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Rails Active Storage flaw (CVSS 9.8) lets unauthenticated attackers write arbitrary files via crafted uploads when ImageMagick is used, potentially leading to RCE.",
+  "what_to_do": "Upgrade Rails to 8.1.4.1 or 8.0.5.2 and MiniMagick to 5.1 or later; rotate secrets if the Disk service was used.",
+  "categories": [
+   "supply-chain",
+   "web",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Active Storage unrestricted ImageMagick coders",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "Active Storage did not restrict ImageMagick coders, so a crafted upload can invoke operations that write or read files outside the upload."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker submits a crafted upload. Active Storage analyses attachments automatically on attach, so no preview or transformation is needed to trigger the coders.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Untrusted uploads via mini_magick"
+   ],
+   "affected": [
+    "Rails 8.1 before 8.1.4.1",
+    "Rails 8.0 before 8.0.5.2"
+   ],
+   "not_affected": [
+    "Rails 8.1.4.1",
+    "Rails 8.0.5.2",
+    "Apps where ImageMagick policy blocks dangerous coders"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Rails to 8.1.4.1 or 8.0.5.2 as soon as possible",
+     "Update MiniMagick to 5.1 or later and verify it at boot",
+     "Rails 8.0 support ends 7 November 2026; plan move to 8.1"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict ImageMagick coders and delegates in the security policy",
+     "Review whether untrusted uploads reach the mini_magick variant processor",
+     "Disable untrusted upload paths until patched where practical"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate secret_key_base, credentials and database secrets if Disk service was exposed",
+     "Run the application process with least file-system privilege"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "config.active_storage.variant_processor = :mini_magick in application config",
+    "MiniMagick version below 5.1 in Gemfile.lock",
+    "Rails version below 8.1.4.1 or 8.0.5.2 in Gemfile.lock",
+    "ImageMagick security policy not blocking dangerous coders or delegates"
+   ],
+   "if_compromised": "Assume compromise if an unpatched Rails app with mini_magick accepted untrusted uploads, then rotate secret_key_base, application credentials and database secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

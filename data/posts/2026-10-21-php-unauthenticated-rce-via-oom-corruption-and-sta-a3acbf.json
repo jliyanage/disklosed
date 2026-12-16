@@ -1,0 +1,106 @@
+{
+ "id": "2026-10-21-php-unauthenticated-rce-via-oom-corruption-and-sta-a3acbf",
+ "url": "https://www.rapid7.com/blog/post/etr-cve-2026-109618-and-cve-2026-109619-critical-unauthenticated-remote-code-execution-in-php/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-21T00:00:00Z",
+ "added": "2026-10-21T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP unauthenticated RCE via OOM corruption and stale state",
+  "cves": [
+   "CVE-2026-109618",
+   "CVE-2026-109619",
+   "CVE-2026-115560"
+  ],
+  "product": "PHP 8.2 before 8.2.35, 8.3 before 8.3.36, 8.4 before 8.4.27, 8.5 before 8.5.12 (all web SAPIs)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Critical PHP flaws let unauthenticated remote attackers run code as the web worker; CISA lists both as actively exploited.",
+  "what_to_do": "Update PHP to 8.2.35, 8.3.36, 8.4.27 or 8.5.12, or a vendor package with both fixes, on an emergency basis; check for prior compromise.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "PHP out-of-memory corruption and cross-request use-after-free",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "CVE-2026-109618 corrupts memory when an allocation fails mid-request, and CVE-2026-109619 reuses freed state left over from an earlier request on the same worker."
+  },
+  "vector": {
+   "summary": "An attacker sends crafted multipart requests that exhaust memory, or triggers a fatal error and then a follow-up request that consumes stale state on a reused worker. Both are reached over HTTP.",
+   "conditions": [
+    "No authentication",
+    "Default settings exploitable",
+    "Worker reused across requests"
+   ],
+   "affected": [
+    "PHP before 8.2.35",
+    "PHP before 8.3.36",
+    "PHP before 8.4.27",
+    "PHP before 8.5.12"
+   ],
+   "not_affected": [
+    "PHP 8.2.35 and later",
+    "PHP 8.3.36 and later",
+    "PHP 8.4.27 and later",
+    "PHP 8.5.12 and later"
+   ]
+  },
+  "speed": {
+   "summary": "CISA added both flaws to its KEV catalogue five days after the PHP disclosure, citing evidence of active exploitation.",
+   "facts": [
+    "Disclosed 21 October 2026",
+    "KEV added 26 October 2026",
+    "KEV remediation due 29 October 2026"
+   ]
+  },
+  "chain": [
+   "Crafted multipart request exhausts memory beyond PHP's configured limits",
+   "Allocation fails and request processing is abandoned mid-setup",
+   "Mod_php runs request cleanup on partly initialised data",
+   "Attacker code executes with web worker privileges"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update to PHP 8.2.35, 8.3.36, 8.4.27 or 8.5.12",
+     "Use vendor packages containing both complete fixes",
+     "Older branches need a vendor fix or PHP source backports"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Set session.upload_progress.enabled=0 in php.ini and restart workers",
+     "On PHP 8.5, set fatal_error_backtraces=0 and restart workers",
+     "Bound multipart size, part counts and nesting at the frontend"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP workers under a low-privilege account",
+     "Isolate worker pools so one crash does not kill all workers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Crafted multipart requests that exhaust memory",
+    "Fatal errors, memory exhaustion or timeouts followed by another request to the same worker",
+    "Requests with no usable Content-Length reaching PHP",
+    "Session upload progress use after a worker fatal error",
+    "PHP installations found by Velociraptor artifact Generic.Applications.PHPInventory"
+   ],
+   "if_compromised": "Assume compromise if a vulnerable PHP worker logged fatal errors or OOM before exploitation attempts; rebuild the host and rotate any secrets the web worker could read."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

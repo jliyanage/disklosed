@@ -1,0 +1,113 @@
+{
+ "id": "2026-11-18-nginx2root-http-2-remote-code-execution-in-nginx-c-3c8f5b",
+ "url": "https://www.tenable.com/blog/nginx2root-cve-2026-123007-frequently-asked-questions-about-five-critical-nginx",
+ "title": "NGINX2Root FAQ: Five vulnerabilities in NGINX (CVE-2026-123007) | Tenable®",
+ "vendor": "Tenable",
+ "published": "2026-11-18T00:00:00Z",
+ "added": "2026-11-18T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "NGINX2Root: HTTP/2 remote code execution in NGINX (CVE-2026-123007)",
+  "cves": [
+   "CVE-2026-123007",
+   "CVE-2026-123633",
+   "CVE-2026-123634",
+   "CVE-2026-121810",
+   "CVE-2026-113425",
+   "CVE-2026-143534",
+   "CVE-2026-118899",
+   "CVE-2026-120993",
+   "CVE-2026-125283",
+   "CVE-2026-123640",
+   "CVE-2026-120967"
+  ],
+  "product": "NGINX Open Source before 1.30.7 (stable) and 1.31.9 (mainline); NGINX Plus R34–R36 and 37.x before 37.0.8.1 and 37.3.0.1; Linux kernel SCTP module (CVE-2026-143534)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Five critical memory-corruption RCE flaws in NGINX HTTP/2, HTTP/3, resolver and mail proxy were fixed in November 2026; CVE-2026-123007 is unauthenticated and needs only HTTP/2.",
+  "what_to_do": "Upgrade NGINX Open Source to 1.30.7 or 1.31.9, or NGINX Plus to 37.0.8.1 or 37.3.0.1, then restart NGINX.",
+  "categories": [
+   "rce",
+   "web",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "NGINX HTTP/2 memory-corruption remote code execution",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Memory-corruption bug in NGINX's ngx_http_v2_module that allows unauthenticated remote code execution, present since HTTP/2 arrived in 1.9.5."
+  },
+  "vector": {
+   "summary": "An attacker sends crafted HTTP/2 traffic to an NGINX server to trigger memory corruption. A public PoC gives code execution as the NGINX worker process only, not root.",
+   "conditions": [
+    "No authentication",
+    "HTTP/2 enabled",
+    "Static content alone suffices"
+   ],
+   "affected": [
+    "NGINX Open Source before 1.30.7 and 1.31.9",
+    "NGINX Plus R34–R36 and 37.x before 37.0.8.1 and 37.3.0.1",
+    "CVE-2026-123007 from 1.9.5 onwards"
+   ],
+   "not_affected": [
+    "NGINX 1.30.7 (stable) and 1.31.9 (mainline)",
+    "NGINX Plus 37.0.8.1 and 37.3.0.1"
+   ]
+  },
+  "speed": {
+   "summary": "A public PoC appeared on disclosure day, and one agency cited reported exploitation eight days later, though no source confirmed it.",
+   "facts": [
+    "Disclosed 18 November 2026",
+    "Rapid7 PoC published 18 November 2026",
+    "CSA Singapore alert 26 November 2026"
+   ]
+  },
+  "chain": [
+   "Send about 128 GB of HTTP/2 traffic over TLS to the NGINX server",
+   "Recover heap addresses from server responses to defeat ASLR",
+   "Gain code execution as the NGINX worker process",
+   "Chain with kernel SCTP use-after-free CVE-2026-143534, per Xint",
+   "Escalate to root on the host, including from a Docker container"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade NGINX Open Source to 1.30.7 (stable) or 1.31.9 (mainline).",
+     "Restart NGINX after upgrading; a configuration reload does not replace the binary.",
+     "Move NGINX Plus R34–R36 to 37.x; F5 lists no fix for those."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable HTTP/2 covers only CVE-2026-123007 and CVE-2026-123633.",
+     "Remove QUIC/HTTP/3 listeners to cover CVE-2026-121810.",
+     "Bind mail proxy listeners to loopback or restrict them by firewall."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Block the SCTP module via modprobe on hosts that do not use SCTP.",
+     "Run NGINX with least privilege and isolate containers from the host.",
+     "Modprobe blocking does not unload an already loaded SCTP module."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Repository sfewer-r7/CVE-2026-123007 or its trigger script present on hosts",
+    "Large HTTP/2 request volumes, around 128 GB, from a single source",
+    "Inbound HTTP/2 connections lasting close to NGINX's one-hour connection limit",
+    "Loaded SCTP kernel module on hosts that do not use SCTP"
+   ],
+   "if_compromised": "Assume compromise if an affected NGINX instance served HTTP/2 before patching; rebuild the host, and rotate any credentials the NGINX worker could read."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

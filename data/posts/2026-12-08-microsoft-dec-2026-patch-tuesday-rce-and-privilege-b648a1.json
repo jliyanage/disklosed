@@ -1,0 +1,102 @@
+{
+ "id": "2026-12-08-microsoft-dec-2026-patch-tuesday-rce-and-privilege-b648a1",
+ "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/12/08/microsoft-patch-tuesday-december-2026-security-update-review",
+ "title": "Microsoft Patch Tuesday, December 2026 Security Update Review | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-12-08T00:00:00Z",
+ "added": "2026-12-08T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Microsoft Dec 2026 Patch Tuesday: RCE and privilege escalation flaws",
+  "cves": [
+   "CVE-2026-139934",
+   "CVE-2026-145693",
+   "CVE-2026-20961",
+   "CVE-2026-135312",
+   "CVE-2026-142748",
+   "CVE-2026-129192",
+   "CVE-2026-131664",
+   "CVE-2026-128173",
+   "CVE-2026-132572",
+   "CVE-2026-132575",
+   "CVE-2026-118158",
+   "CVE-2026-132569",
+   "CVE-2026-135352",
+   "CVE-2026-139922",
+   "CVE-2026-122205",
+   "CVE-2026-142730",
+   "CVE-2026-144372"
+  ],
+  "product": "Windows, Microsoft Office, Exchange Server, Exchange Online, Hyper-V, .NET Framework, Azure, Entra Connect, Intune, Defender",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Microsoft's December 2026 Patch Tuesday fixes 1,329 flaws, including 108 critical; two are exploited in the wild, mainly in Windows, Office, Exchange and Hyper-V.",
+  "what_to_do": "Apply the December 2026 Microsoft security updates to Windows, Office, Exchange, Hyper-V and Azure, prioritising critical and exploited flaws.",
+  "categories": [
+   "os",
+   "rce",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "Multiple RCE and privilege escalation flaws",
+   "score": "",
+   "cwe": "",
+   "summary": "Microsoft's monthly batch covers 1,329 vulnerabilities, including 108 rated critical, mostly heap overflows, use-after-free and authorisation flaws in Windows, Office, Exchange and Hyper-V."
+  },
+  "vector": {
+   "summary": "Many critical flaws can be triggered over the network without authentication, for example through Exchange, RDP client, QUIC and Codecs components. Several privilege escalation flaws need local, authenticated access.",
+   "conditions": [
+    "Some unauthenticated",
+    "Some network-reachable",
+    "Some need local access"
+   ],
+   "affected": [
+    "Windows",
+    "Microsoft Office",
+    "Exchange Server",
+    "Hyper-V"
+   ],
+   "not_affected": [
+    "Microsoft Edge (Chromium-based)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Deploy the December 2026 Microsoft security updates across Windows, Office, Exchange and Hyper-V",
+     "Prioritise the four zero-day CVEs and network-reachable critical RCE flaws",
+     "Confirm patched builds on Exchange and Entra Connect hosts"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Keep Exchange, RDP and RRAS off untrusted networks where possible",
+     "Restrict physical access to lock screens to limit Narrator sign-in bypass"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Apply least privilege to Entra Connect sync accounts",
+     "Require MFA for administrator accounts"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if an exposed Exchange, RDP or Hyper-V host shows unexpected code execution or new admin accounts, then rebuild it and rotate its credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

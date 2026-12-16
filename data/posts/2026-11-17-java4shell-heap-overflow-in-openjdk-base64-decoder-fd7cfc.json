@@ -1,0 +1,93 @@
+{
+ "id": "2026-11-17-java4shell-heap-overflow-in-openjdk-base64-decoder-fd7cfc",
+ "url": "https://www.rapid7.com/blog/post/etr-cve-2026-114938-reported-critical-pre-authentication-remote-code-execution-java-17/",
+ "title": "CVE-2026-114938: Reported Critical Pre-authentication Remote Code Execution in Java 17",
+ "vendor": "Rapid7",
+ "published": "2026-11-17T00:00:00Z",
+ "added": "2026-11-17T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Java4Shell: heap overflow in OpenJDK Base64 decoder (CVE-2026-114938)",
+  "cves": [
+   "CVE-2026-114938"
+  ],
+  "product": "OpenJDK 17, 21, 25, 27; Oracle Java SE 8 Performance Edition, GraalVM",
+  "severity": "high",
+  "exploited": "unknown",
+  "tldr": "Heap overflow in the x86-64 Base64 hardware intrinsic of OpenJDK and Oracle Java can be triggered by untrusted input, risking crash or code execution.",
+  "what_to_do": "Patch to your vendor's fixed Java build (for example Oracle 17.0.21.1 or 21.0.13.1) and restart JVMs; temporarily use -XX:-UseBASE64Intrinsics.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "Base64 intrinsic heap buffer overflow (Java4Shell)",
+   "score": "8.1",
+   "cwe": "CWE-122 heap-based buffer overflow",
+   "summary": "A malformed final Base64 group makes the HotSpot hardware-accelerated decoder write up to 63 bytes past its output buffer."
+  },
+  "vector": {
+   "summary": "An unauthenticated remote attacker reaches the flaw when an application passes untrusted data, such as HTTP Basic credentials or tokens, to the optimised decoder. Corruption can crash the JVM or, with further work, lead to code execution.",
+   "conditions": [
+    "No authentication",
+    "AVX-512 VBMI x86-64 CPU",
+    "Enabled by default"
+   ],
+   "affected": [
+    "Oracle Java SE 17.0.21.0.3",
+    "Oracle Java SE 21.0.13.0.3",
+    "Oracle Java SE 25.0.5.0.3",
+    "Oracle Java SE 27.0.1.0.3"
+   ],
+   "not_affected": [
+    "Oracle Java SE 17.0.21.1",
+    "Oracle Java SE 21.0.13.1",
+    "ARM64 or x86-64 without AVX-512 VBMI",
+    "Standard Oracle Java 8 (1.8.0.x) builds"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply the November 2026 Oracle or vendor OpenJDK update to affected runtimes.",
+     "Prioritise internet-facing services that decode credentials or tokens before authentication.",
+     "Rebuild container images, redeploy, restart services, and verify the patched build."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Where patching is not possible, restart JVMs with -XX:-UseBASE64Intrinsics.",
+     "Limit internet exposure of unpatched Java services until they are fixed."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run Java services with least privilege and minimal file system access.",
+     "Segment Java services from sensitive internal networks."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Running Java builds at or below 17.0.21.0.3, 21.0.13.0.3, 25.0.5.0.3 or 27.0.1.0.3",
+    "JVM crashes or terminations during garbage collection",
+    "Base64 decoding exceptions on untrusted Authorization headers or tokens",
+    "Java processes started without -XX:-UseBASE64Intrinsics on AVX-512 VBMI x86-64 hosts"
+   ],
+   "if_compromised": "Assume compromise if a vulnerable JVM on an internet-facing service crashed or processed untrusted Base64 input, then rebuild the host and rotate credentials it could access."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,102 @@
+{
+ "id": "2026-11-23-litellm-1-107-0-supply-chain-compromise-via-hijack-1db4cd",
+ "url": "https://blog.qualys.com/product-tech/2026/11/23/litellm-1-107-0-supply-chain-attack-ai-gateway-security-primary-keyword-litellm-1-107-0-supply-chain-attack-litellm-1-10",
+ "title": "LiteLLM 1.107.0 Compromise: Scope, Contain, Recover | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-11-23T00:00:00Z",
+ "added": "2026-11-23T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "LiteLLM 1.107.0 supply-chain compromise via hijacked release pipeline",
+  "cves": [],
+  "product": "LiteLLM 1.107.0 (PyPI litellm==1.107.0 wheels; Docker Hub and GHCR images v1.107.0, latest, main-latest, main-stable)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "A leaked, never-revoked admin key let attackers publish malicious LiteLLM 1.107.0 wheels and images through the official signed pipeline, stealing cloud credentials.",
+  "what_to_do": "Pin a verified LiteLLM release other than 1.107.0 by hash, rebuild affected environments, and rotate every credential they could reach.",
+  "categories": [
+   "supply-chain",
+   "ai",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Release pipeline takeover via leaked administrative key",
+   "score": "",
+   "cwe": "",
+   "summary": "An attacker-controlled lookalike fork was built, signed and published as LiteLLM 1.107.0 after the attacker gained owner and maintainer tokens."
+  },
+  "vector": {
+   "summary": "An unrevoked administrative key was used to obtain GitHub CLI tokens, which overrode branch protection and redirected the staging build to a lookalike fork. The malicious wheels run a credential collector at any Python startup in an affected environment.",
+   "conditions": [
+    "Leaked key never revoked",
+    "Any Python launch runs payload",
+    "Installed 1.107.0 wheel or image"
+   ],
+   "affected": [
+    "litellm==1.107.0 PyPI wheels (all seven)",
+    "Docker Hub and GHCR images v1.107.0, latest, main-latest, main-stable"
+   ],
+   "not_affected": [
+    "Clean v1.107.0 source tag on GitHub",
+    "Private enterprise release (per maintainers)"
+   ]
+  },
+  "speed": {
+   "summary": "Public research observed stolen AWS credentials validated and used later the same day as the malicious release.",
+   "facts": [
+    "Malicious release on 21 October 2026 (UTC)",
+    "PyPI exposure window 11:39 to 13:23 UTC",
+    "Leaked key used 10 October, after May exposure"
+   ]
+  },
+  "chain": [
+   "Administrative key for an internal platform committed to a public repository in May",
+   "On 10 October, attacker used the unrevoked key to get an owner's GitHub CLI token",
+   "Short-lived workflows yielded more maintainer tokens; owner token overrode branch protection",
+   "Staging build pointed at lookalike Berri-AI/litellm fork; second token approved production",
+   "Official pipeline signed and published 1.107.0 wheels and images",
+   "Startup files ran credential collector; stolen AWS credentials then listed Bedrock models"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Do not run LiteLLM 1.107.0; pin a verified release by hash or digest",
+     "Match image digests in the LiteLLM advisory, not tags",
+     "Verify keyless releases by certificate identity and OIDC issuer"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Use short-lived, narrowly scoped release credentials, not personal CLI tokens",
+     "Require independent approval for changes to the build source",
+     "Check source repository and revision in deployment policy, not only signatures"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Use separate identities per environment for AI gateways",
+     "Restrict egress from AI gateways",
+     "Map each gateway to owner, provider accounts, cloud identity and secrets"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "cook.pth, cook.py and sitecustomize.py in site-packages",
+    "Detached Python process holding /tmp/remote_code_loader.lock",
+    "Packages or images from the lookalike Berri-AI organization or Berri-AI/litellm fork",
+    "sts:GetCallerIdentity calls from workload roles, followed by Bedrock model listing",
+    "litellm==1.107.0 or the four listed image tags in builds, lock files or clusters"
+   ],
+   "if_compromised": "Assume compromise if 1.107.0 ran in any Python process or image, then rotate provider keys, proxy master and virtual keys, database passwords, and CI, registry and signing credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

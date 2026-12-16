@@ -1,0 +1,100 @@
+{
+ "id": "2026-12-09-microsoft-net-framework-nemesiis-rce-and-iis-acces-f95c2b",
+ "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/12/09/nemesiis-cve-2026-142748-find-and-fix-exploited-asp-net-servers-now",
+ "title": "How to fix NemesIIS: patch, restart, hunt | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-12-09T00:00:00Z",
+ "added": "2026-12-09T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Microsoft .NET Framework NemesIIS RCE and IIS access bypass flaws",
+  "cves": [
+   "CVE-2026-142748",
+   "CVE-2026-105519",
+   "CVE-2026-145705"
+  ],
+  "product": "Microsoft .NET Framework 3.5 to 4.8.1 (ASP.NET), Microsoft IIS, HTTP.sys",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Two of three Windows IIS flaws are exploited now: NemesIIS (.NET Framework RCE) and CVE-2026-105519 (access bypass). Two updates are needed.",
+  "what_to_do": "Install the December 8 .NET Framework update and December 10 out-of-band Windows update, restart, then rotate ASP.NET machine keys on exposed servers.",
+  "categories": [
+   "rce",
+   "web",
+   "os"
+  ],
+  "flaw": {
+   "name": "NemesIIS",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "Critical code injection flaw in ASP.NET on Microsoft .NET Framework that lets an unauthenticated attacker run code remotely."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker with network access to a web application sends requests that reach the vulnerable ASP.NET functionality and runs code on the server. CVE-2026-105519 is reached by crafted equivalent URL paths that bypass access rules.",
+   "conditions": [
+    "No authentication",
+    "Network access to web app",
+    "ASP.NET runtime compilation in use"
+   ],
+   "affected": [
+    "Microsoft .NET Framework 3.5, 4.6.2 to 4.8.1",
+    "IIS with ASP.NET enabled",
+    "Third-party ASP.NET applications"
+   ],
+   "not_affected": [
+    "ASP.NET Core (for NemesIIS)",
+    ".NET Core and .NET 5 and later (for NemesIIS)"
+   ]
+  },
+  "speed": {
+   "summary": "Attackers began exploiting NemesIIS within a day of Microsoft's December 8 fix.",
+   "facts": [
+    "Within a day of the December 8 fix",
+    "NCSC confirmed exploitation December 9",
+    "3,247 servers affected (Huntress)"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Install the December 8 .NET Framework update (NemesIIS)",
+     "Install the December 10 out-of-band Windows update (CVE-2026-105519)",
+     "Restart every server, including each load-balancer node"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Isolate unpatched servers or block access at upstream firewalls",
+     "Remove classic ASP.NET from IIS where applications do not need it",
+     "Disable HTTP/2 and HTTP/3 in HTTP.sys for iis2bleed, after testing"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate ASP.NET machine keys on servers exposed before patching",
+     "Rotate connection-string passwords and other web.config secrets",
+     "Rebuild any server showing signs of compromise"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Web shells or new files in web application folders",
+    "Unexpected child processes of w3wp.exe",
+    "IIS requests reaching protected pages without a login",
+    "404 responses to short file names such as WEB~1.CON, followed by 206 responses from the same client",
+    "Unusual encoded characters in URL paths"
+   ],
+   "if_compromised": "Assume compromise if w3wp.exe spawned unexpected children or web shells appear; isolate, preserve evidence, then rebuild and rotate machine keys and web.config secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

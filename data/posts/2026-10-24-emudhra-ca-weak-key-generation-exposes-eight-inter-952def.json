@@ -1,0 +1,91 @@
+{
+ "id": "2026-10-24-emudhra-ca-weak-key-generation-exposes-eight-inter-952def",
+ "url": "https://blog.qualys.com/product-tech/2026/10/23/how-to-identify-compromised-emudhra-certificates-with-qualys-cve-2026-111943-and-cve-2026-111944",
+ "title": "How to Identify Compromised eMudhra Certificates With Qualys (CVE-2026-111943) | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-10-24T00:00:00Z",
+ "added": "2026-10-24T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "eMudhra CA weak key generation exposes eight intermediate CA keys",
+  "cves": [
+   "CVE-2026-111943"
+  ],
+  "product": "eMudhra intermediate CA certificates (EM EV/OV/DV TLS CA G3B and G3C; EM OV CS CA G3B and G3C); Go runtimes before 1.27.3 and 1.26.10",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "A flaw in eMudhra's key generation left eight intermediate CA keys with 3 to 8 bits of entropy, letting attackers recover private keys; the certificates are revoked and blocked.",
+  "what_to_do": "Search for the eight listed intermediate fingerprints and replace any certificates chained to them; update Go to 1.27.3 or 1.26.10 or later.",
+  "categories": [
+   "identity",
+   "web"
+  ],
+  "flaw": {
+   "name": "Weak entropy in eMudhra intermediate CA key generation",
+   "score": "",
+   "cwe": "",
+   "summary": "A key generation flaw produced weak P-384 keys with an estimated 3 to 8 bits of entropy, which were used for eight eMudhra intermediate CA certificates, making private-key recovery trivial."
+  },
+  "vector": {
+   "summary": "Anyone who recovers the private key of an affected intermediate can issue certificates impersonating any website or service. Attack effectiveness depends on each client's validation controls.",
+   "conditions": [
+    "Private key recovery trivial",
+    "Subject to client validation"
+   ],
+   "affected": [
+    "Six TLS intermediates (EM EV/OV/DV TLS CA G3B and G3C)",
+    "Two code-signing intermediates (EM OV CS CA G3B and G3C)",
+    "Go runtimes before 1.27.3 and 1.26.10 that trust affected chains"
+   ],
+   "not_affected": [
+    "eMudhra root CA private keys",
+    "Other eMudhra intermediate CAs",
+    "Indian DSC and eSign services"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Go runtimes to 1.27.3 or 1.26.10, or later supported releases",
+     "Apply OS security updates, including ca-certificates updates",
+     "Upgrade vendor-supplied Go toolchains in packaged software"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Reissue leaf certificates chained to the eight intermediates via another trusted CA",
+     "Confirm certificate revocation checks are working and lists are current"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Review custom trust stores that may not receive distrust updates automatically",
+     "Monitor certificate inventory after each scan cycle until results are clean"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "SHA-256 fingerprint E7568FE6E12331F4FD7DE61DA4C7559D0F8EB192A218D4741A3BA75184333838 (EM EV TLS CA – G3B)",
+    "Serial number c7c41efe92d825f05eae841a4a82c1 (EM EV TLS CA – G3B)",
+    "Certificate issuer organisation eMudhra BV or eMudhra Inc",
+    "SHA-256 fingerprint 9E39DE2881273ACC225A149C72BA3E0F51424963669AB633EE1DC7DF5DB067B4 (EM OV CS CA – G3B)",
+    "Go advisory GO-2026-6809 in software inventory"
+   ],
+   "if_compromised": "Assume compromise if any leaf certificate in your estate chains to one of the eight listed intermediates; reissue those certificates and rebuild affected trust stores."
+  }
+ },
+ "video": null,
+ "backfill": true
+}
