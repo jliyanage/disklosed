@@ -38,7 +38,8 @@ def _walk(url, prefix, since, depth=0, out=None, budget=None):
     budget[0] -= 1
     try:
         xml = BeautifulSoup(_get(url).content, "xml")
-    except Exception:
+    except Exception as ex:
+        print(f"    sitemap {url}: {type(ex).__name__}: {ex}"[:200])
         return out
     for sm in xml.find_all("sitemap"):
         loc = sm.find("loc").text.strip() if sm.find("loc") else ""
@@ -80,6 +81,7 @@ def archive_entries(prefix, since, max_pages=150):
     urls = {}
     for sm in _sitemaps(site):
         _walk(sm, prefix, since, out=urls)
+    print(f"    sitemaps {_sitemaps(site)[:3]} -> {len(urls)} URLs under {prefix}")
     entries = []
     for url in sorted(urls, key=lambda u: urls[u], reverse=True)[:max_pages]:
         try:
