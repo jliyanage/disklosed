@@ -11,6 +11,7 @@ import os
 
 import requests
 
+from build_site import group_posts
 from common import ROOT, all_posts
 
 DIGESTS = ROOT / "data" / "digests"
@@ -34,6 +35,7 @@ def parse(ts):
 def build(now):
     since = now - dt.timedelta(days=7)
     posts = [p for p in all_posts() if p.get("summary") and (parse(p.get("added", "")) or now) >= since]
+    posts = group_posts(posts)  # one entry per CVE, vendor "Multiple" when several wrote about it
     posts.sort(key=lambda p: (p["summary"].get("exploited") != "yes",
                               SEV_ORDER.get(p["summary"].get("severity", "unknown"), 4), p.get("published", "")))
     if not posts:
@@ -64,6 +66,8 @@ def build(now):
             lines += [s["tldr"], ""]
         if s.get("what_to_do"):
             lines += [f"**Do:** {s['what_to_do']}", ""]
+        if p.get("members"):
+            lines += ["Write-ups: " + " · ".join(f"[{m.get('vendor')}]({base}posts/{m['id']}.html)" for m in p["members"]), ""]
         if p.get("video"):
             lines += [f"▶ [Watch the explainer]({page})", ""]
     lines += ["---", "", "Summaries are written automatically from each vendor's post and can be wrong. "

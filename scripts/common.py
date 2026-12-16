@@ -111,35 +111,61 @@ def ask_json(model, system, user, schema=None, effort="low", timeout=900):
     return json.loads(text)
 
 
-SUMMARY_SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "required": ["relevant", "headline", "cves", "product", "severity", "exploited", "tldr", "what_to_do", "key_points"],
-    "properties": {
-        "relevant": {"type": "boolean"},
-        "headline": {"type": "string"},
-        "cves": {"type": "array", "items": {"type": "string"}},
-        "product": {"type": "string"},
-        "severity": {"type": "string", "enum": ["critical", "high", "medium", "low", "unknown"]},
-        "exploited": {"type": "string", "enum": ["yes", "no", "unknown"]},
-        "tldr": {"type": "string"},
-        "what_to_do": {"type": "string"},
-        "key_points": {"type": "array", "items": {"type": "string"}},
-    },
-}
+STR = {"type": "string"}
+LIST = {"type": "array", "items": {"type": "string"}}
 
-SUMMARY_SYSTEM = """You write super minimal summaries of security vendor blog posts for busy defenders.
-Rules:
-- relevant: true only if the post is mainly about (a) one or more specific software vulnerabilities (CVEs, advisories, exploitation of a flaw) or (b) a specific software supply-chain compromise (malicious or hijacked package versions, compromised CI/CD, malicious extensions) that defenders must act on. Marketing, product news, "top N tools" lists, and generic threat-actor reports with no specific flaw or compromised component: false.
+
+def _obj(props):
+    return {"type": "object", "additionalProperties": False, "required": list(props), "properties": props}
+
+
+# Same six-part shape as the explainer videos (scripts/cvevideo.py): flaw, what it does, speed,
+# attack chain, prevention, hunt. Empty strings/lists mean "the post has nothing on this".
+SUMMARY_SCHEMA = _obj({
+    "relevant": {"type": "boolean"},
+    "headline": STR,
+    "cves": LIST,
+    "product": STR,
+    "severity": {"type": "string", "enum": ["critical", "high", "medium", "low", "unknown"]},
+    "exploited": {"type": "string", "enum": ["yes", "no", "unknown"]},
+    "tldr": STR,
+    "what_to_do": STR,
+    "flaw": _obj({"name": STR, "score": STR, "cwe": STR, "summary": STR}),
+    "vector": _obj({"summary": STR, "conditions": LIST, "affected": LIST, "not_affected": LIST}),
+    "speed": _obj({"summary": STR, "facts": LIST}),
+    "chain": LIST,
+    "prevention": {"type": "array", "items": _obj({
+        "title": STR, "items": LIST, "general": {"type": "boolean"}})},
+    "hunt": _obj({"indicators": LIST, "if_compromised": STR}),
+})
+
+SUMMARY_SYSTEM = """You turn a security vendor blog post into a short written explainer for busy defenders.
+It follows the same six parts as our explainer videos. Be brief: the whole thing should read in under a minute.
+
+Relevance:
+- relevant: true only if the post is mainly about (a) one or more specific software vulnerabilities (CVEs, advisories, exploitation of a flaw) or (b) a specific software supply-chain compromise (malicious or hijacked package versions, compromised CI/CD, malicious extensions) that defenders must act on. Marketing, product news, "top N tools" lists, and generic threat-actor reports with no specific flaw or compromised component: false (fill the rest minimally).
+
+Card fields (used on the front page and in the email):
 - headline: at most 70 characters, plain, names the product and the flaw type. No vendor marketing words.
 - cves: every CVE ID the post names, exact, most important first. Empty if none.
 - product: the affected product(s) or package(s), with bad versions for compromises, short.
 - severity: from the post's CVSS or rating; "unknown" if the post gives none.
 - exploited: "yes" only if the post says it is exploited in the wild.
 - tldr: one sentence, at most 30 words.
-- what_to_do: one sentence, at most 25 words, concrete (patch to version X, disable Y). Vendor-neutral: never recommend the blog author's own products or services.
-- key_points: at most 3 items, each at most 15 words. Exact versions, numbers and dates from the post only.
-- Every fact must come from the post. Never invent versions, scores or dates. British spelling."""
+- what_to_do: one sentence, at most 25 words, concrete (patch to version X, disable Y).
+
+The six parts:
+1. flaw: name = the flaw's short name, or product plus flaw type if it has none. score = CVSS as written ("9.8") or "". cwe = e.g. "CWE-94 code injection" or "". summary = one sentence on what it is.
+2. vector: summary = one or two sentences on how an attacker reaches and triggers it. conditions = up to 3 short chips such as "No authentication", "No user interaction", "Default install exploitable". affected / not_affected = exact versions or packages (up to 4 each).
+3. speed: how fast exploitation started after disclosure. summary = one sentence; facts = up to 3 short numbers or times. Both empty if the post doesn't say.
+4. chain: one observed attack chain, 3 to 6 short steps in order, each at most 15 words. Empty if the post shows none.
+5. prevention: 2 or 3 cards in this order where they apply: "Patch", "Reduce exposure", "Limit blast radius". Each has up to 3 items of at most 12 words. Set general = true on a card whose advice is general hardening rather than from the post.
+6. hunt: indicators = up to 5 concrete things to look for (paths, processes, domains, hashes, log patterns), exact from the post. if_compromised = one sentence starting "Assume compromise if" or similar, ending with what to rotate or rebuild.
+
+Rules:
+- Every fact must come from the post. Never invent versions, scores, dates, counts or indicators. Drop a part (empty) rather than guess.
+- Vendor-neutral: never recommend the blog author's own products or services.
+- British spelling. No marketing language."""
 
 
 def summarise(title: str, text: str, url: str):
@@ -147,4 +173,4 @@ def summarise(title: str, text: str, url: str):
         print(f"    note: article is {len(text)} chars, sending the first {MAX_ARTICLE_CHARS}")
         text = text[:MAX_ARTICLE_CHARS]
     user = f"URL: {url}\nTitle: {title}\n\n<post>\n{text}\n</post>"
-    return ask_json(SUMMARY_MODEL, SUMMARY_SYSTEM, user, schema=SUMMARY_SCHEMA, effort="low")
+    return ask_json(SUMMARY_MODEL, SUMMARY_SYSTEM, user, schema=SUMMARY_SCHEMA, effort="medium")

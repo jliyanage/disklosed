@@ -31,6 +31,7 @@ header.site h1{font-size:22px;margin:0}header.site h1 a{color:var(--tx);text-dec
 .tldr{margin:6px 0 0}.do{margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--grn);background:#35d39a12}
 ul.kp{margin:10px 0 0;padding-left:20px;color:#cfd5ea}video{width:100%;border-radius:10px;margin:14px 0 4px;background:#000}
 .empty{color:var(--mut)}
+section h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin:22px 0 6px}
 .signup{background:linear-gradient(135deg,#151c38,#1b1640);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 22px}
 .signup h3{margin:0 0 4px;font-size:16px}.signup p{margin:0 0 10px;color:var(--mut);font-size:14px}
 .signup form{display:flex;gap:8px;flex-wrap:wrap}.signup input[type=email]{flex:1;min-width:200px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#0b1020;color:var(--tx);font:inherit}
@@ -55,7 +56,7 @@ def page(title, body, depth=0, data=None):
 <link rel="alternate" type="application/rss+xml" title="{e(SITE_TITLE)}" href="{up}feed.xml">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2305070f%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27%23ff4d5e%27%3Ek%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="{up}assets/app.css">
-<style>{CSS}</style></head><body><div id="root"><main>
+<style data-fallback>{CSS}</style></head><body><div id="root"><main>
 <header class="site"><h1 class="brand"><a href="{up}index.html">{brand()}</a></h1><p>Vendor vulnerability write-ups, boiled down</p></header>
 {body}
 <footer>Summaries are written automatically by Claude from each vendor's post and can be wrong. Always check the original before acting.
@@ -106,36 +107,131 @@ def headline(p):
     return (p.get("summary") or {}).get("headline") or p.get("title") or p["url"]
 
 
-def post_html(p):
+def ul(items):
+    items = [i for i in (items or []) if i]
+    return f'<ul class="kp">{"".join(f"<li>{e(i)}</li>" for i in items)}</ul>' if items else ""
+
+
+def sections(s):
+    """The six parts, same order as the explainer videos. Parts the post had nothing on are skipped."""
+    out = []
+    f, v, sp, h = s.get("flaw") or {}, s.get("vector") or {}, s.get("speed") or {}, s.get("hunt") or {}
+    if f.get("summary") or f.get("name"):
+        bits = " · ".join(x for x in [f"CVSS {f['score']}" if f.get("score") else "", f.get("cwe", "")] if x)
+        out.append(("The flaw", f'<p><strong>{e(f.get("name", ""))}</strong>{" · " + e(bits) if bits else ""}</p><p>{e(f.get("summary", ""))}</p>'))
+    if v.get("summary") or v.get("affected"):
+        aff = f'<p class="meta">Affected</p>{ul(v.get("affected"))}' if v.get("affected") else ""
+        safe_ = f'<p class="meta">Not affected</p>{ul(v.get("not_affected"))}' if v.get("not_affected") else ""
+        chips = " ".join(f'<span class="tag">{e(c)}</span>' for c in v.get("conditions", []))
+        out.append(("What it does", f'<p>{e(v.get("summary", ""))}</p><p>{chips}</p>{aff}{safe_}'))
+    if sp.get("summary") or sp.get("facts"):
+        out.append(("How fast it was exploited", f'<p>{e(sp.get("summary", ""))}</p>{ul(sp.get("facts"))}'))
+    if s.get("chain"):
+        steps = "".join(f"<li>{e(x)}</li>" for x in s["chain"])
+        out.append(("Attack chain", f'<ol class="kp">{steps}</ol>'))
+    cards = s.get("prevention") or []
+    if cards:
+        html_ = "".join(f'<p><strong>{e(c.get("title", ""))}</strong>{" <span class=tag>general hardening</span>" if c.get("general") else ""}</p>{ul(c.get("items"))}' for c in cards)
+        out.append(("Prevention", html_))
+    if h.get("indicators") or h.get("if_compromised"):
+        out.append(("What to hunt for", f'{ul(h.get("indicators"))}<p class="do">{e(h.get("if_compromised", ""))}</p>'))
+    return "".join(f'<section><h3>{i + 1:02d} · {e(t)}</h3>{b}</section>' for i, (t, b) in enumerate(out))
+
+
+def post_html(p, related=()):
     s = p.get("summary") or {}
-    kp = "".join(f"<li>{e(k)}</li>" for k in s.get("key_points", []))
+    rel = ""
+    if related:
+        links = " · ".join(f'<a href="{e(r["id"])}.html">{e(r.get("vendor") or "")}</a>' for r in related)
+        rel = f'<p class="meta">Also covered by: {links}</p>'
     v = p.get("video")
     vid = ""
     if v and v.get("url"):
         vid = (f'<video controls preload="none" src="{e(safe_url(v["url"]))}"></video>'
                f'<div class="meta">Narrated explainer, {int(v.get("seconds", 0)) // 60}:{int(v.get("seconds", 0)) % 60:02d} · '
                f'<a href="{e(safe_url(v["url"]))}">download MP4</a></div>')
+    legacy = ul(s.get("key_points")) if not s.get("flaw") else ""  # posts written before the six-part format
     body = f"""<article class="card">{meta(p)}<h2>{e(headline(p))}</h2>
 {f'<p class="tldr">{e(s["tldr"])}</p>' if s.get("tldr") else ''}
 {f'<p class="do"><strong>Do:</strong> {e(s["what_to_do"])}</p>' if s.get("what_to_do") else ''}
-{f'<ul class="kp">{kp}</ul>' if kp else ''}
-{vid}
-<p class="meta">Source: <a href="{e(safe_url(p["url"]))}" rel="noopener">{e(p.get("title") or p["url"])}</a></p></article>
+{vid}{sections(s)}{legacy}
+<p class="meta">Source: <a href="{e(safe_url(p["url"]))}" rel="noopener">{e(p.get("title") or p["url"])}</a></p>{rel}</article>
 {signup()}"""
-    return page(headline(p), body, depth=1, data={"page": "post", "posts": [p]})
+    return page(headline(p), body, depth=1, data={"page": "post", "posts": [p], "related": list(related)})
+
+
+SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "unknown": 4}
+
+
+def group_posts(posts):
+    """Merge posts that share any CVE into one entry (union-find over CVE IDs).
+    An entry covering more than one vendor shows the vendor as "Multiple"."""
+    parent = list(range(len(posts)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    first = {}
+    for i, p in enumerate(posts):
+        # only a post's main CVEs (listed first) link it, so a big patch round-up can't chain unrelated flaws
+        for c in (p.get("summary") or {}).get("cves", [])[:3]:
+            c = c.strip().upper()
+            if c in first:
+                parent[find(i)] = find(first[c])
+            else:
+                first[c] = i
+    buckets = {}
+    for i, p in enumerate(posts):
+        buckets.setdefault(find(i), []).append(p)
+    groups = []
+    for members in buckets.values():
+        members.sort(key=lambda p: p.get("published", ""), reverse=True)
+        if len(members) == 1:
+            groups.append(members[0] | {"members": []})
+            continue
+        sums = [m.get("summary") or {} for m in members]
+        # lead = the most severe write-up, newest first among equals
+        lead = min(members, key=lambda m: SEV_RANK.get((m.get("summary") or {}).get("severity", "unknown"), 4))
+        lsum = lead.get("summary") or {}
+        cves = []
+        for sm in sums:
+            cves += [c for c in sm.get("cves", []) if c not in cves]
+        vendors = {m.get("vendor") for m in members}
+        groups.append({
+            "id": lead["id"], "url": lead["url"], "title": lead.get("title"),
+            "vendor": "Multiple" if len(vendors) > 1 else members[0].get("vendor"),
+            "published": members[0].get("published"), "added": max(m.get("added") or "" for m in members),
+            "video": next((m["video"] for m in members if m.get("video")), None),
+            "summary": {**lsum, "cves": cves,
+                        "severity": min((sm.get("severity", "unknown") for sm in sums), key=lambda x: SEV_RANK.get(x, 4)),
+                        "exploited": "yes" if any(sm.get("exploited") == "yes" for sm in sums) else lsum.get("exploited", "unknown")},
+            "members": [{"id": m["id"], "vendor": m.get("vendor"), "title": m.get("title"),
+                         "published": m.get("published")} for m in members],
+        })
+    groups.sort(key=lambda g: g.get("published", ""), reverse=True)
+    return groups
 
 
 def index_html(posts):
+    groups = group_posts(posts)
     cards = []
-    for p in posts:
-        s = p.get("summary") or {}
-        cards.append(f"""<article class="card">{meta(p)}<h2><a href="posts/{e(p['id'])}.html">{e(headline(p))}</a></h2>
-{f'<p class="tldr">{e(s["tldr"])}</p>' if s.get("tldr") else ''}</article>""")
+    for g in groups:
+        s = g.get("summary") or {}
+        also = ""
+        if g["members"]:
+            links = " · ".join(f'<a href="posts/{e(m["id"])}.html">{e(m.get("vendor") or "")}</a>' for m in g["members"])
+            also = f'<p class="meta">{len(g["members"])} write-ups: {links}</p>'
+        cards.append(f"""<article class="card">{meta(g)}<h2><a href="posts/{e(g['id'])}.html">{e(headline(g))}</a></h2>
+{f'<p class="tldr">{e(s["tldr"])}</p>' if s.get("tldr") else ''}{also}</article>""")
     body = signup() + ("\n".join(cards) or '<p class="empty">No posts yet. The feed poller runs every six hours.</p>')
-    brief = [{k: v for k, v in p.items() if k not in ("added",)} | {"added": p.get("added")} for p in posts[:300]]
-    for b in brief:
-        if b.get("summary"):
-            b["summary"] = {k: b["summary"].get(k) for k in ("headline", "cves", "severity", "exploited", "tldr")}
+    brief = []
+    for g in groups[:300]:
+        b = {k: v for k, v in g.items() if k != "summary"}
+        b["summary"] = {k: (g.get("summary") or {}).get(k) for k in ("headline", "cves", "severity", "exploited", "tldr")}
+        brief.append(b)
     return page(SITE_TITLE, body, data={"page": "index", "posts": brief})
 
 
@@ -161,8 +257,12 @@ def main():
     (OUT / "posts").mkdir(parents=True)
     (OUT / ".nojekyll").write_text("")
     (OUT / "index.html").write_text(index_html(posts))
+    related = {}
+    for g in group_posts(posts):
+        for m in g["members"]:
+            related[m["id"]] = [x for x in g["members"] if x["id"] != m["id"]]
     for p in posts:
-        (OUT / "posts" / f"{p['id']}.html").write_text(post_html(p))
+        (OUT / "posts" / f"{p['id']}.html").write_text(post_html(p, related.get(p["id"], ())))
     owner, _, name = REPO.partition("/")
     base = os.environ.get("SITE_URL") or (f"https://{owner.lower()}.github.io/{name}/" if REPO else "./")
     (OUT / "feed.xml").write_text(rss(posts, base))

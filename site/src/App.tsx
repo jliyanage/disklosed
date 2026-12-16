@@ -15,7 +15,13 @@ type Summary = {
   exploited?: 'yes' | 'no' | 'unknown';
   tldr?: string;
   what_to_do?: string;
-  key_points?: string[];
+  key_points?: string[]; // older posts only
+  flaw?: { name?: string; score?: string; cwe?: string; summary?: string };
+  vector?: { summary?: string; conditions?: string[]; affected?: string[]; not_affected?: string[] };
+  speed?: { summary?: string; facts?: string[] };
+  chain?: string[];
+  prevention?: { title?: string; items?: string[]; general?: boolean }[];
+  hunt?: { indicators?: string[]; if_compromised?: string };
 };
 
 type Post = {
@@ -27,7 +33,10 @@ type Post = {
   added?: string;
   summary?: Summary | null;
   video?: { url: string; seconds?: number } | null;
+  members?: Ref[]; // set on the index when several posts share a CVE
 };
+
+type Ref = { id: string; vendor?: string; title?: string; published?: string };
 
 export type PageData = {
   page: 'index' | 'post';
@@ -35,6 +44,7 @@ export type PageData = {
   newsletter?: string; // Buttondown username; empty hides the signup box
   repo?: string;
   posts: Post[];
+  related?: Ref[]; // post page: other write-ups about the same CVE
 };
 
 const SEV: Record<string, string> = {
@@ -98,7 +108,7 @@ function Stats({ posts }: { posts: Post[] }) {
   const weekAgo = Date.now() - 7 * 864e5;
   const week = posts.filter((p) => new Date(p.added || p.published || 0).getTime() >= weekAgo);
   const items = [
-    { n: week.length, label: 'this week' },
+    { n: week.length, label: 'vulnerabilities this week' },
     { n: week.filter((p) => p.summary?.exploited === 'yes').length, label: 'exploited in the wild' },
     { n: posts.filter((p) => p.video).length, label: 'explainer videos' },
   ];
@@ -186,7 +196,7 @@ function IndexPage({ data }: { data: PageData }) {
       <Signup user={data.newsletter} />
       <div className="mb-4 flex items-center justify-between gap-3">
         <Filters value={filter} onChange={setFilter} />
-        <span className="text-xs text-neutral-500">{shown.length} posts</span>
+        <span className="text-xs text-neutral-500">{shown.length} {shown.length === 1 ? 'entry' : 'entries'}</span>
       </div>
       {shown.length === 0 && <p className="text-neutral-400">Nothing here yet.</p>}
       <Highlight
@@ -201,20 +211,171 @@ function IndexPage({ data }: { data: PageData }) {
           {shown.map((p, i) => (
             <Fade key={p.id} inView delay={Math.min(i, 8) * 40}>
               <HighlightItem value={p.id}>
-              <a
-                href={`${data.base}posts/${p.id}.html`}
-                className="relative z-[1] block rounded-2xl border border-white/10 bg-[#0b1020]/35 p-5 text-inherit no-underline backdrop-blur-sm"
-              >
-                <Meta p={p} />
-                <h2 className="mt-2 mb-1 text-lg leading-snug font-semibold text-white">{headline(p)}</h2>
-                {p.summary?.tldr && <p className="m-0 text-sm leading-relaxed text-neutral-300">{p.summary.tldr}</p>}
-              </a>
+                <div className="relative z-[1] rounded-2xl border border-white/10 bg-[#0b1020]/35 p-5 backdrop-blur-sm">
+                  <Meta p={p} />
+                  <h2 className="mt-2 mb-1 text-lg leading-snug font-semibold">
+                    <a href={`${data.base}posts/${p.id}.html`} className="text-white no-underline after:absolute after:inset-0 after:content-['']">
+                      {headline(p)}
+                    </a>
+                  </h2>
+                  {p.summary?.tldr && <p className="m-0 text-sm leading-relaxed text-neutral-300">{p.summary.tldr}</p>}
+                  {!!p.members?.length && (
+                    <div className="relative z-[2] mt-3 flex flex-wrap items-center gap-1.5 text-xs text-neutral-400">
+                      <span>{p.members.length} write-ups:</span>
+                      {p.members.map((m) => (
+                        <a
+                          key={m.id}
+                          href={`${data.base}posts/${m.id}.html`}
+                          className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-neutral-200 no-underline hover:border-[#ff4d5e]/50 hover:text-white"
+                        >
+                          {m.vendor}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </HighlightItem>
             </Fade>
           ))}
         </>
       </Highlight>
     </>
+  );
+}
+
+function Bullets({ items, ordered }: { items?: string[]; ordered?: boolean }) {
+  const list = (items ?? []).filter(Boolean);
+  if (!list.length) return null;
+  const Tag = ordered ? 'ol' : 'ul';
+  return (
+    <Tag className={cn('mt-2 mb-0 space-y-1.5 pl-5 text-sm leading-relaxed text-neutral-300', ordered ? 'list-decimal' : 'list-disc')}>
+      {list.map((x, i) => <li key={i}>{x}</li>)}
+    </Tag>
+  );
+}
+
+function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <Fade inView className="rounded-2xl border border-white/10 bg-[#0b1020]/55 p-5 backdrop-blur-md">
+      <div className="mb-2 flex items-baseline gap-3">
+        <span className="font-mono text-xs font-bold text-[#ff4d5e]">{String(n).padStart(2, '0')}</span>
+        <h3 className="m-0 text-sm font-semibold tracking-wider text-white uppercase">{title}</h3>
+      </div>
+      {children}
+    </Fade>
+  );
+}
+
+function SixParts({ s }: { s: Summary }) {
+  const parts: { title: string; body: React.ReactNode }[] = [];
+  const f = s.flaw ?? {}, v = s.vector ?? {}, sp = s.speed ?? {}, h = s.hunt ?? {};
+  if (f.summary || f.name)
+    parts.push({
+      title: 'The flaw',
+      body: (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            {f.name && <span className="text-base font-semibold text-white">{f.name}</span>}
+            {f.score && <Chip className={SEV[s.severity ?? ''] ?? SEV.low}>CVSS {f.score}</Chip>}
+            {f.cwe && <span className="font-mono text-[11px] text-neutral-400">{f.cwe}</span>}
+          </div>
+          {f.summary && <p className="mt-2 mb-0 text-sm leading-relaxed text-neutral-300">{f.summary}</p>}
+        </>
+      ),
+    });
+  if (v.summary || v.affected?.length)
+    parts.push({
+      title: 'What it does',
+      body: (
+        <>
+          {v.summary && <p className="m-0 text-sm leading-relaxed text-neutral-300">{v.summary}</p>}
+          {!!v.conditions?.length && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {v.conditions.map((c) => <Chip key={c} className="bg-amber-500/10 text-amber-200 ring-amber-500/30">{c}</Chip>)}
+            </div>
+          )}
+          {(!!v.affected?.length || !!v.not_affected?.length) && (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {!!v.affected?.length && (
+                <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-3">
+                  <p className="m-0 text-[11px] font-bold tracking-wider text-red-300">AFFECTED</p>
+                  <Bullets items={v.affected} />
+                </div>
+              )}
+              {!!v.not_affected?.length && (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3">
+                  <p className="m-0 text-[11px] font-bold tracking-wider text-emerald-300">NOT AFFECTED</p>
+                  <Bullets items={v.not_affected} />
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      ),
+    });
+  if (sp.summary || sp.facts?.length)
+    parts.push({
+      title: 'How fast it was exploited',
+      body: (
+        <>
+          {sp.summary && <p className="m-0 text-sm leading-relaxed text-neutral-300">{sp.summary}</p>}
+          <Bullets items={sp.facts} />
+        </>
+      ),
+    });
+  if (s.chain?.length)
+    parts.push({
+      title: 'Attack chain',
+      body: (
+        <ol className="m-0 list-none space-y-2 p-0">
+          {s.chain.map((step, i) => (
+            <li key={i} className="flex gap-3 text-sm text-neutral-300">
+              <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#ff4d5e]/20 font-mono text-[10px] font-bold text-[#ff8a95]">
+                {i + 1}
+              </span>
+              <span className="leading-relaxed">{step}</span>
+            </li>
+          ))}
+        </ol>
+      ),
+    });
+  if (s.prevention?.length)
+    parts.push({
+      title: 'Prevention',
+      body: (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {s.prevention.map((c, i) => (
+            <div key={i} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="m-0 text-sm font-semibold text-white">{c.title}</p>
+              {c.general && <p className="m-0 mt-0.5 text-[10px] tracking-wider text-neutral-500 uppercase">general hardening</p>}
+              <Bullets items={c.items} />
+            </div>
+          ))}
+        </div>
+      ),
+    });
+  if (h.indicators?.length || h.if_compromised)
+    parts.push({
+      title: 'What to hunt for',
+      body: (
+        <>
+          {!!h.indicators?.length && (
+            <ul className="m-0 list-none space-y-1.5 p-0">
+              {h.indicators.map((x, i) => (
+                <li key={i} className="rounded-md bg-black/40 px-2.5 py-1.5 font-mono text-xs break-all text-neutral-200">{x}</li>
+              ))}
+            </ul>
+          )}
+          {h.if_compromised && (
+            <p className="mt-3 mb-0 rounded-r-lg border-l-4 border-[#ff4d5e] bg-[#ff4d5e]/10 px-4 py-2.5 text-sm text-red-50">{h.if_compromised}</p>
+          )}
+        </>
+      ),
+    });
+  return (
+    <div className="mt-4 flex flex-col gap-3">
+      {parts.map((p, i) => <Section key={p.title} n={i + 1} title={p.title}>{p.body}</Section>)}
+    </div>
   );
 }
 
@@ -234,11 +395,7 @@ function PostPage({ data }: { data: PageData }) {
             <strong>Do:</strong> {s.what_to_do}
           </p>
         )}
-        {!!s.key_points?.length && (
-          <ul className="mt-4 mb-0 space-y-1 pl-5 text-sm text-neutral-300">
-            {s.key_points.map((k) => <li key={k}>{k}</li>)}
-          </ul>
-        )}
+        {!s.flaw && <Bullets items={s.key_points} />}
         {p.video?.url && (
           <div className="mt-5">
             <video controls preload="none" src={safe(p.video.url)} className="w-full rounded-xl bg-black" />
@@ -248,10 +405,22 @@ function PostPage({ data }: { data: PageData }) {
             </p>
           </div>
         )}
-        <p className="mt-5 mb-0 text-xs text-neutral-400">
-          Source: <a href={safe(p.url)} rel="noopener" className="text-blue-400">{p.title || p.url}</a>
-        </p>
       </Fade>
+      <SixParts s={s} />
+      <p className="mt-5 mb-0 text-xs text-neutral-400">
+        Source: <a href={safe(p.url)} rel="noopener" className="text-blue-400">{p.title || p.url}</a>
+      </p>
+      {!!data.related?.length && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-neutral-400">
+          <span>Also covered by:</span>
+          {data.related.map((m) => (
+            <a key={m.id} href={`${data.base}posts/${m.id}.html`} title={m.title}
+               className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-neutral-200 no-underline hover:border-[#ff4d5e]/50 hover:text-white">
+              {m.vendor}
+            </a>
+          ))}
+        </div>
+      )}
       <Signup user={data.newsletter} />
     </>
   );
