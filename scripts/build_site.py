@@ -7,7 +7,7 @@ import os
 import shutil
 from pathlib import Path
 
-from common import ROOT, all_posts
+from common import CATEGORIES, ROOT, all_posts
 
 OUT = ROOT / "_site"
 SITE_TITLE = os.environ.get("SITE_TITLE", "disklosed")
@@ -46,7 +46,7 @@ def page(title, body, depth=0, data=None):
     up = "../" * depth
     blob = ""
     if data is not None:
-        data = {**data, "base": up or "./", "newsletter": NEWSLETTER, "repo": REPO}
+        data = {**data, "base": up or "./", "newsletter": NEWSLETTER, "repo": REPO, "categories": CATEGORIES}
         blob = ('<script id="page-data" type="application/json">'
                 + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
                 + f'<script type="module" src="{up}assets/app.js"></script>')
@@ -208,6 +208,7 @@ def group_posts(posts):
             "published": members[0].get("published"), "added": max(m.get("added") or "" for m in members),
             "video": next((m["video"] for m in members if m.get("video")), None),
             "kev": [k for m in members for k in m.get("kev", [])] or None,
+            "categories": [c for c in CATEGORIES if any(c in m.get("categories", []) for m in members)],
             "summary": {**lsum, "cves": cves,
                         "severity": min((sm.get("severity", "unknown") for sm in sums), key=lambda x: SEV_RANK.get(x, 4)),
                         "exploited": "yes" if any(sm.get("exploited") == "yes" for sm in sums) else lsum.get("exploited", "unknown")},

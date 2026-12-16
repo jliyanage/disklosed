@@ -51,7 +51,68 @@ def save_json(p: Path, obj):
 
 
 def all_posts():
-    return apply_kev([json.loads(p.read_text()) for p in sorted(POSTS.glob("*.json"))])
+    return apply_categories(apply_kev([json.loads(p.read_text()) for p in sorted(POSTS.glob("*.json"))]))
+
+
+# ------------------------------------------------------------------ categories
+# id -> label. Claude tags new summaries from this list; older posts (and KEV-only entries)
+# fall back to the keyword rules below, so nothing has to be re-summarised.
+CATEGORIES = {
+    "supply-chain": "Supply chain",
+    "os": "Operating system",
+    "rce": "RCE",
+    "web": "Web apps",
+    "edge": "Network & edge",
+    "cloud": "Cloud & virtualisation",
+    "identity": "Identity & auth",
+    "privesc": "Privilege escalation",
+    "ai": "AI & ML",
+    "mobile": "Mobile",
+    "browser": "Browser",
+    "ics": "ICS / OT",
+    "ransomware": "Ransomware",
+}
+
+_CAT_RULES = {
+    "supply-chain": r"supply[- ]chain|\bnpm\b|pypi|rubygems|crates\.io|nuget|maven|typosquat|malicious (package|version|extension)|hijack|github actions? (workflow|compromise)|compromised ci/cd|ci/cd compromise|pipeline poisoning|vs ?code extension|compromised (package|maintainer)|dependency confusion",
+    "os": r"windows|linux kernel|\bkernel\b|macos|\bios\b|android|win32k|ntlm|\bclfs\b|smb|\blsass\b|\bsystemd\b|freebsd|openssh|glibc|sudo\b|polkit",
+    "rce": r"remote code execution|\brce\b|code injection|command injection|arbitrary code|deserializ|cwe-(94|77|78|502)\b",
+    "web": r"\bweb\b|wordpress|plugin|sql injection|\bsqli\b|\bxss\b|cross-site|\bssrf\b|php\b|apache|nginx|\biis\b|tomcat|sharepoint|exchange|confluence|jira|gitlab|cms\b|cwe-(79|89|918|22)\b|path traversal",
+    "edge": r"fortinet|fortigate|fortios|ivanti|citrix|netscaler|palo alto|pan-os|globalprotect|sonicwall|juniper|cisco (asa|ios|ftd)|\bvpn\b|firewall|router|gateway|f5 big-ip|big-ip|zyxel|\bnas\b|load balancer|edge device",
+    "cloud": r"\baws\b|azure|\bgcp\b|google cloud|kubernetes|\bk8s\b|container|docker|\biam\b|\bs3\b|entra|saas|cloud|vmware|esxi|vcenter|hypervisor|hyper-v|virtuali[sz]",
+    "identity": r"authentication bypass|auth bypass|improper authentication|missing authentication|\\bsso\\b|\\bsaml\\b|oauth|credential (theft|stealing|harvest|leak|dump)|password|\\bmfa\\b|active directory|kerberos|entra id|okta|identity provider|session (fixation|hijack)|cwe-(287|288|290|294|306|384|798)\\b",
+    "privesc": r"privilege escalation|elevation of privilege|escalat|\beop\b|\blpe\b|local privilege|root access|cwe-269\b",
+    "ai": r"\bai\b|\bllm\b|machine learning|\bml\b|model context protocol|\bmcp\b|prompt injection|agentic|copilot|langchain|ollama|hugging ?face|pytorch|tensorflow",
+    "mobile": r"android|\bios\b|iphone|ipad|mobile|\bapk\b",
+    "browser": r"chrome|chromium|firefox|safari|webkit|\bv8\b|\bedge browser|browser",
+    "ics": r"\bics\b|\bscada\b|\bplc\b|\bot\b|operational technology|siemens|schneider|rockwell|industrial|hmi\b|modbus",
+    "ransomware": r"ransomware",
+}
+_CAT_RX = {k: re.compile(v, re.I) for k, v in _CAT_RULES.items()}
+
+
+def _cat_text(p):
+    s = p.get("summary") or {}
+    f, v = s.get("flaw") or {}, s.get("vector") or {}
+    bits = [p.get("title"), s.get("headline"), s.get("product"), s.get("tldr"),
+            f.get("name"), f.get("cwe"), f.get("summary"), v.get("summary")]
+    return " ".join(b for b in bits if isinstance(b, str))
+
+
+def keyword_categories(p):
+    text = _cat_text(p)
+    return [k for k, rx in _CAT_RX.items() if rx.search(text)]
+
+
+def apply_categories(posts):
+    """p["categories"]: Claude's tags if the summary has them, else keyword rules. KEV ransomware use adds "ransomware"."""
+    for p in posts:
+        s = p.get("summary") or {}
+        cats = [c for c in s.get("categories") or [] if c in CATEGORIES] or keyword_categories(p)
+        if any(k.get("ransomware") for k in p.get("kev") or []) and "ransomware" not in cats:
+            cats.append("ransomware")
+        p["categories"] = cats
+    return posts
 
 
 def apply_kev(posts):
@@ -142,6 +203,7 @@ SUMMARY_SCHEMA = _obj({
     "exploited": {"type": "string", "enum": ["yes", "no", "unknown"]},
     "tldr": STR,
     "what_to_do": STR,
+    "categories": {"type": "array", "items": {"type": "string", "enum": list(CATEGORIES)}},
     "flaw": _obj({"name": STR, "score": STR, "cwe": STR, "summary": STR}),
     "vector": _obj({"summary": STR, "conditions": LIST, "affected": LIST, "not_affected": LIST}),
     "speed": _obj({"summary": STR, "facts": LIST}),
@@ -165,6 +227,7 @@ Card fields (used on the front page and in the email):
 - exploited: "yes" only if the post says it is exploited in the wild.
 - tldr: one sentence, at most 30 words.
 - what_to_do: one sentence, at most 25 words, concrete (patch to version X, disable Y).
+- categories: every tag that fits, from: supply-chain (malicious/hijacked packages, CI/CD, extensions), os (Windows, Linux, macOS, kernel and other OS components), rce (remote code execution), web (web apps, CMS, web servers and their plugins), edge (VPNs, firewalls, routers, gateways, other network appliances), cloud (cloud services, containers, Kubernetes, SaaS, hypervisors and virtualisation), identity (authentication, SSO, credentials, directory services), privesc (privilege escalation), ai (AI/ML tools, models, agents, MCP), mobile (Android, iOS), browser (web browsers and their engines), ics (industrial control / OT), ransomware (the post says ransomware groups use it). Usually 1 to 3.
 
 The six parts:
 1. flaw: name = the flaw's short name, or product plus flaw type if it has none. score = CVSS as written ("9.8") or "". cwe = e.g. "CWE-94 code injection" or "". summary = one sentence on what it is.

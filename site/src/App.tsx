@@ -37,6 +37,7 @@ type Post = {
   kev?: { cve: string; added: string; due?: string; ransomware?: boolean }[] | null; // CISA KEV matches
   source?: string;
   references?: string[];
+  categories?: string[]; // topic tags (supply-chain, os, rce, ...)
 };
 
 type Ref = { id: string; vendor?: string; title?: string; published?: string };
@@ -47,6 +48,7 @@ export type PageData = {
   newsletter?: string; // Buttondown username; empty hides the signup box
   repo?: string;
   posts: Post[];
+  categories?: Record<string, string>; // topic id -> label, in display order
   related?: Ref[]; // post page: other write-ups about the same CVE
 };
 
@@ -122,7 +124,20 @@ function Header({ base }: { base: string }) {
           <BrandTitle />
         </h1>
       </a>
-      <p className="m-0 text-sm text-neutral-400">Vendor vulnerability write-ups, boiled down</p>
+      <div className="flex items-center gap-3">
+        <p className="m-0 text-sm text-neutral-400">Vendor vulnerability write-ups, boiled down</p>
+        <a
+          href={`${base}feed.xml`}
+          title="Subscribe with any RSS reader"
+          className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/40 bg-orange-400/10 px-3 py-1 text-xs font-medium text-orange-200 no-underline backdrop-blur-sm transition-colors hover:bg-orange-400/20 hover:text-white"
+        >
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+            <circle cx="5" cy="19" r="2.5" />
+            <path d="M3 10.5a10.5 10.5 0 0 1 10.5 10.5h-3A7.5 7.5 0 0 0 3 13.5zM3 4a17 17 0 0 1 17 17h-3A14 14 0 0 0 3 7z" />
+          </svg>
+          RSS
+        </a>
+      </div>
     </header>
   );
 }
@@ -205,15 +220,58 @@ function Filters({ value, onChange }: { value: string; onChange: (v: string) => 
   );
 }
 
+function Topics({ labels, counts, value, onChange }: {
+  labels: Record<string, string>; counts: Record<string, number>; value: string; onChange: (v: string) => void;
+}) {
+  const items = [['any', 'All topics'] as [string, string], ...Object.entries(labels).filter(([k]) => counts[k])];
+  return (
+    <Highlight
+      value={value}
+      onValueChange={(v) => v && onChange(v)}
+      className="rounded-full bg-[#ff4d5e]/15 ring-1 ring-[#ff4d5e]/40"
+      containerClassName="flex flex-wrap gap-1.5"
+      mode="parent"
+      controlledItems
+    >
+      {items.map(([k, label]) => (
+        <HighlightItem key={k} value={k}>
+          <button
+            onClick={() => onChange(value === k ? 'any' : k)}
+            className={cn(
+              'relative z-[1] cursor-pointer rounded-full border border-white/10 bg-black/30 px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm transition-colors',
+              value === k ? 'border-transparent bg-transparent text-white' : 'text-neutral-400 hover:text-neutral-200',
+            )}
+          >
+            {label}
+            {k !== 'any' && <span className="ml-1 text-neutral-500">{counts[k]}</span>}
+          </button>
+        </HighlightItem>
+      ))}
+    </Highlight>
+  );
+}
+
+const topicFromHash = () => decodeURIComponent(window.location.hash.slice(1)) || 'any';
+
 function IndexPage({ data }: { data: PageData }) {
   const [filter, setFilter] = React.useState('all');
-  const shown = data.posts.filter((p) =>
+  const labels = data.categories ?? {};
+  const [topic, setTopicState] = React.useState(() => (labels[topicFromHash()] ? topicFromHash() : 'any'));
+  const setTopic = (t: string) => {
+    setTopicState(t);
+    history.replaceState(null, '', t === 'any' ? window.location.pathname : `#${encodeURIComponent(t)}`);
+  };
+  const byKind = data.posts.filter((p) =>
     filter === 'exploited' ? p.summary?.exploited === 'yes'
       : filter === 'critical' ? p.summary?.severity === 'critical'
       : filter === 'kev' ? !!p.kev?.length
       : filter === 'video' ? !!p.video
       : true,
   );
+  // topic counts follow the first row, so the numbers match what a click will show
+  const counts: Record<string, number> = {};
+  for (const p of byKind) for (const c of p.categories ?? []) counts[c] = (counts[c] ?? 0) + 1;
+  const shown = topic === 'any' ? byKind : byKind.filter((p) => p.categories?.includes(topic));
   return (
     <>
       <Stats posts={data.posts} />
@@ -222,6 +280,11 @@ function IndexPage({ data }: { data: PageData }) {
         <Filters value={filter} onChange={setFilter} />
         <span className="text-xs text-neutral-500">{shown.length} {shown.length === 1 ? 'entry' : 'entries'}</span>
       </div>
+      {Object.keys(labels).length > 0 && (
+        <div className="mb-4">
+          <Topics labels={labels} counts={counts} value={topic} onChange={setTopic} />
+        </div>
+      )}
       {shown.length === 0 && <p className="text-neutral-400">Nothing here yet.</p>}
       <Highlight
         hover
@@ -412,6 +475,16 @@ function PostPage({ data }: { data: PageData }) {
       <a href={`${data.base}index.html`} className="mb-4 inline-block text-sm text-neutral-400 no-underline hover:text-white">← All posts</a>
       <Fade inView className="rounded-2xl border border-white/10 bg-[#0b1020]/70 p-6 backdrop-blur-md">
         <Meta p={p} />
+        {!!p.categories?.length && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {p.categories.map((c) => (
+              <a key={c} href={`${data.base}index.html#${encodeURIComponent(c)}`}
+                className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-neutral-300 no-underline hover:text-white">
+                {data.categories?.[c] ?? c}
+              </a>
+            ))}
+          </div>
+        )}
         <h2 className="mt-3 mb-2 text-2xl leading-tight font-bold text-white">{headline(p)}</h2>
         {s.tldr && <p className="m-0 text-base leading-relaxed text-neutral-200">{s.tldr}</p>}
         {s.what_to_do && (
@@ -482,8 +555,7 @@ export function App({ data }: { data: PageData }) {
           <footer className="mt-12 text-xs leading-relaxed text-neutral-500">
             Summaries are written automatically by Claude from each vendor's post and can be wrong. Always check the
             original before acting.
-            {data.repo && <> · <a href={`https://github.com/${data.repo}`} className="text-neutral-400">Source</a></>} ·{' '}
-            <a href={`${data.base}feed.xml`} className="text-neutral-400">RSS</a> · Background and motion by{' '}
+            {data.repo && <> · <a href={`https://github.com/${data.repo}`} className="text-neutral-400">Source</a></>} · Background and motion by{' '}
             <a href="https://animate-ui.com" className="text-neutral-400">Animate UI</a>
           </footer>
         </main>
