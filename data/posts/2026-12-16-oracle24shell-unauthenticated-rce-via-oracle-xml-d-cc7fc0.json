@@ -7,22 +7,81 @@
  "added": "2026-12-16T11:18:54+00:00",
  "summary": {
   "relevant": true,
-  "headline": "Oracle24Shell: unauthenticated RCE via Oracle XML DB in Oracle Database",
+  "headline": "Oracle Database XDB unauthenticated code execution flaw",
   "cves": [
    "CVE-2026-127507",
    "CVE-2026-127506",
    "CVE-2026-127508"
   ],
-  "product": "Oracle Database Server (XML DB/XDB)",
+  "product": "Oracle Database Server (XML DB component, XDB)",
   "severity": "critical",
-  "exploited": "no",
-  "tldr": "Unauthenticated memory corruption in Oracle XML DB lets remote attackers run OS commands as the database user. Oracle fixed it in its December 2026 CPU.",
-  "what_to_do": "Apply Oracle's December 2026 Critical Patch Update; for 19c use 19.33 or later, for 23ai use 23.26.4 or later.",
-  "key_points": [
-   "CVSSv3.1 score of 9.8; no credentials needed to reach the flaw.",
-   "Affects 19.3 through 19.32, 21.3 through 21.24, 23.4.0 through 23.26.3 per Oracle.",
-   "Xint found it in older releases including 9.2.0.1; not confirmed exploited in the wild."
-  ]
+  "exploited": "unknown",
+  "tldr": "Unauthenticated memory corruption in Oracle XML DB lets remote attackers run OS commands on default Oracle Database installs; Oracle fixed it in its December 2026 CPU.",
+  "what_to_do": "Apply Oracle's December 2026 Critical Patch Update; fixed releases are 19.33 or later and 23.26.4 or later.",
+  "flaw": {
+   "name": "Oracle24Shell",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "A memory corruption flaw in how Oracle XML DB (XDB) reads the authentication details of an incoming request, before any login check."
+  },
+  "vector": {
+   "summary": "An attacker with network access reaches XDB through the Oracle Net listener, which by default uses TCP port 1521, and triggers the memory corruption before any login. Successful exploitation runs commands as the database process's OS owner.",
+   "conditions": [
+    "No authentication",
+    "Default install exploitable",
+    "Reachable via Oracle Net listener"
+   ],
+   "affected": [
+    "19c 19.3 through 19.32",
+    "21c 21.3 through 21.24",
+    "23.x 23.4.0 through 23.26.3"
+   ],
+   "not_affected": [
+    "19c 19.33 or later",
+    "23.26.4 or later"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply Oracle's December 2026 Critical Patch Update for your release",
+     "Fixed releases are 19.33 or later and 23.26.4 or later",
+     "Check patch ID in each Oracle home against Oracle's patch notes"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Limit Oracle Net listener access to trusted clients if patching must wait",
+     "Disable or block the XDB HTTP path on the listener if unused",
+     "Check which applications use XDB before blocking it"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run database processes under least-privilege OS accounts",
+     "Restrict network segments that can reach database listeners"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Requests reaching XDB through the Oracle Net listener on TCP 1521",
+    "Requests to the XDB HTTP path routed via the listener",
+    "Operating system commands run by the database process owner account"
+   ],
+   "if_compromised": "Assume compromise if an affected database accepted untrusted listener requests before patching, then rebuild from a known-good image and rotate database and OS credentials."
+  }
  },
  "video": null
 }

@@ -7,21 +7,82 @@
  "added": "2026-12-16T11:19:03+00:00",
  "summary": {
   "relevant": true,
-  "headline": "Barracuda Email Security Gateway: pre-auth auth bypass chained with root command injection",
+  "headline": "Barracuda ESG pre-auth root RCE via auth bypass and command injection",
   "cves": [
    "CVE-2026-116606",
    "CVE-2026-111560"
   ],
-  "product": "Barracuda Email Security Gateway (ESG), plus Load Balancer ADC, Message Archiver, WAF, Web Security Gateway (CVE-2026-111560)",
+  "product": "Barracuda Email Security Gateway (ESG) 9.4.0.027 and earlier; fixed in 9.4.0.029",
   "severity": "critical",
-  "exploited": "no",
-  "tldr": "Pre-auth password-change bypass and OS command injection in Barracuda ESG chain into root code execution via a crafted backup file restore.",
-  "what_to_do": "Upgrade Barracuda ESG to 9.4.0.029 or later, and apply the vendor patches for the other affected products listed in the advisory.",
-  "key_points": [
-   "CVE-2026-116606 is a pre-auth authorisation bypass, CVSS 9.3 per Barracuda (9.8 in patch comment).",
-   "CVE-2026-111560 is OS command injection, CVSS 8.6, runs as root via sudo fix_tz.pl.",
-   "Fixed in version 9.4.0.029; tested vulnerable version was 9.4.0.027."
-  ]
+  "exploited": "unknown",
+  "tldr": "Barracuda Email Security Gateway flaws let an unauthenticated attacker chain a password-change bypass with a timezone command injection to run commands as root.",
+  "what_to_do": "Patch Barracuda ESG to version 9.4.0.029 or later, applying the vendor's patch files for both CVEs.",
+  "flaw": {
+   "name": "Pre-auth authorisation bypass chained with OS command injection",
+   "score": "9.3",
+   "cwe": "CWE-78 OS command injection",
+   "summary": "A failed password change returns without stopping, leaving a low-privilege login role active, and a shell-backed timezone restore lets crafted input run commands as root."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker POSTs a multipart request to /cgi-mod/index.cgi, combining a failed password change with a crafted backup uploaded through the bayesian handler. The restore passes a malicious system_timezone value into a shell command, which runs as root via sudo.",
+   "conditions": [
+    "No authentication",
+    "No user interaction"
+   ],
+   "affected": [
+    "Barracuda ESG 9.4.0.027"
+   ],
+   "not_affected": [
+    "Barracuda ESG 9.4.0.029"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Send multipart POST to /cgi-mod/index.cgi with failing password change fields",
+   "Failed password change returns without stopping, keeping the login-screen role",
+   "Same request uploads a crafted backup as poc.bak via the bayesian handler",
+   "Restore writes a system_timezone value containing injected shell syntax",
+   "fix_tz.pl runs via sudo, executing the injected commands as root"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Upgrade Barracuda ESG to version 9.4.0.029 or later",
+     "Apply the vendor patch files for CVE-2026-116606 and CVE-2026-111560"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": true,
+    "items": [
+     "Restrict the web management interface to trusted administrative networks",
+     "Do not expose /cgi-mod/index.cgi to the internet"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Forward appliance logs to a central SIEM for review",
+     "Alert on unexpected sudo execution of appliance scripts"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "POST /cgi-mod/index.cgi containing new_password and retype_password fields",
+    "Audit log entry failed_password_change",
+    "Multipart field pu_bayesian_upload with a bayesian file such as poc.bak",
+    "system_timezone values containing shell characters such as ';' or '#'",
+    "Unexpected sudo run of /home/product/code/firmware/current/bin/fix_tz.pl"
+   ],
+   "if_compromised": "Assume compromise if a failed password change is followed by a backup upload or unexpected root commands, and rebuild the appliance and rotate all admin and root credentials."
+  }
  },
  "video": null
 }

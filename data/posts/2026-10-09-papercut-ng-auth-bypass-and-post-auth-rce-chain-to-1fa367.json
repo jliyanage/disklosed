@@ -7,22 +7,91 @@
  "added": "2026-12-16T11:19:12+00:00",
  "summary": {
   "relevant": true,
-  "headline": "PaperCut NG auth bypass and post-auth RCE chain to pre-auth RCE",
+  "headline": "PaperCut NG authentication bypass chained to pre-auth RCE",
   "cves": [
    "CVE-2026-82077",
    "CVE-2026-81578",
-   "CVE-2026-82078"
+   "CVE-2026-82078",
+   "CVE-2023-27351",
+   "CVE-2023-27350"
   ],
-  "product": "PaperCut NG (26.0.x)",
+  "product": "PaperCut NG 26.0.3 (exploited), 26.0.4-PO build 76508 (chain reproduced)",
   "severity": "unknown",
   "exploited": "yes",
-  "tldr": "watchTowr chains a Tapestry page authentication bypass with a Scan to Fax post-auth RCE, giving unauthenticated remote code execution in PaperCut NG.",
-  "what_to_do": "Upgrade PaperCut NG to 26.0.5 or later, which fixes CVE-2026-82077; the chain works on 26.0.4-PO build 76508.",
-  "key_points": [
-   "Pre-auth chain: auth bypass WT-2026-0143 plus post-auth RCE CVE-2026-82077 on 26.0.4-PO build 76508.",
-   "Auth bypass reaches setup pages via the Home page, resetting the admin password unauthenticated.",
-   "Scan to Fax path traversal enables RCE; 26.0.5 fixes CVE-2026-82077 (10 September 2026)."
-  ]
+  "tldr": "PaperCut NG flaws chain into unauthenticated remote code execution: an authentication bypass reaches admin forms, and a path traversal enables command execution. Exploitation was seen in the wild.",
+  "what_to_do": "Upgrade to PaperCut NG 26.0.5 or later, and at least 26.0.4-PO build 76530 for the authentication bypass fix.",
+  "flaw": {
+   "name": "Authentication bypass chained to post-auth RCE",
+   "score": "",
+   "cwe": "",
+   "summary": "Apache Tapestry service parameter lets unauthenticated users reach admin-only forms, and a fax connector path traversal then allows OS command execution."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends a crafted service parameter through the Home or LogonMessage page to reach authenticated forms. Setup Wizard pages skip the setup-completed check, allowing the admin password to be reset.",
+   "conditions": [
+    "No authentication",
+    "No user interaction"
+   ],
+   "affected": [
+    "PaperCut NG 26.0.3",
+    "PaperCut NG 26.0.4-PO build 76508"
+   ],
+   "not_affected": [
+    "PaperCut NG 26.0.5",
+    "PaperCut NG 26.0.4-PO build 76530"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation was already reported in the wild when PaperCut published its advisory on 27 August 2026, so it started before disclosure.",
+   "facts": [
+    "Advisory on 27 August 2026 reported exploitation with no patch",
+    "26.0.5 fixing CVE-2026-82077 released 10 September 2026"
+   ]
+  },
+  "chain": [
+   "Request an admin page via the unauthenticated Home page using the service parameter",
+   "Walk the setup wizard to reset the admin password, bypassing the completion check",
+   "Use the reached Config Editor to set system.scan.fax.send.command-args to a command",
+   "Submit a fax job with a traversal path in faxProviderModel to run the command"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to PaperCut NG 26.0.5 or later to fix CVE-2026-82077",
+     "Apply 26.0.4-PO build 76530 or later for the WT-2026-0143 authentication bypass",
+     "Confirm no instance runs 26.0.3 or 26.0.4-PO build 76508"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict access to the PaperCut web interface, port 9191, to trusted networks",
+     "Keep PaperCut off direct internet exposure, behind VPN or firewall rules",
+     "Apply temporary mitigations from the PaperCut advisory until patched"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run the PaperCut service under a least-privilege account",
+     "Rotate admin credentials after any suspicious setup or config activity"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "service=direct/1/Home/SetupAdmin/$Form in /app requests",
+    "service=direct/1/LogonMessage/ConfigEditor/quickFindForm in /app requests",
+    "POST /app?service=direct/1/Home/SetupVerify/$Form",
+    "Changes to system.scan.fax.send.command-args",
+    "faxProviderModel values containing ..\\..\\ traversal to System32"
+   ],
+   "if_compromised": "Assume compromise if any of these requests came from unknown sources, and rotate all PaperCut admin and service credentials and rebuild the host."
+  }
  },
  "video": null
 }
