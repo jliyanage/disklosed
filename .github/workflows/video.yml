@@ -1,0 +1,112 @@
+name: Make explainer video
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Blog post URL"
+        required: true
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  video:
+    # Issue requests only from the repo owner, so strangers can't spend your API credit.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.issue.labels.*.name, 'video') && github.event.issue.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: video
+      cancel-in-progress: false
+    outputs:
+      done: ${{ steps.publish.outputs.done }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Find the URL
+        id: url
+        env:
+          INPUT_URL: ${{ inputs.url }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          u="${INPUT_URL:-$(printf '%s' "$ISSUE_BODY" | grep -oE 'https?://[^[:space:]<>")]+' | head -1)}"
+          if [ -z "$u" ]; then echo "::error::No URL found"; exit 1; fi
+          echo "url=$u" >> "$GITHUB_OUTPUT"
+      - name: Acknowledge
+        if: env.ISSUE != ''
+        run: gh issue comment "$ISSUE" --body "Making the video now. This takes about 5 to 10 minutes. [Run log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+      - name: Install system packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-inter fonts-dejavu-core libcairo2
+      - run: pip install -r requirements-video.txt
+      - name: Cache Kokoro model
+        id: kcache
+        uses: actions/cache@v6
+        with:
+          path: .kokoro
+          key: kokoro-model-files-v1.0
+      - name: Download Kokoro model
+        if: steps.kcache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .kokoro
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl -fsSL -o ".kokoro/$f" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f"
+          done
+      - name: Build the video
+        id: make
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          URL: ${{ steps.url.outputs.url }}
+        run: python scripts/make_video.py "$URL" --kokoro-dir .kokoro --out out
+      - name: Upload to a release and commit
+        id: publish
+        env:
+          TAG: ${{ steps.make.outputs.tag }}
+          FILE: ${{ steps.make.outputs.file }}
+          NAME: ${{ steps.make.outputs.name }}
+          URL: ${{ steps.url.outputs.url }}
+        run: |
+          gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "$FILE" --title "Video: $NAME" --notes "Explainer for $URL"
+          git config user.name "cve-explainer-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -q -m "Add video for $NAME"
+          git pull -q --rebase && git push -q
+          echo "done=true" >> "$GITHUB_OUTPUT"
+      - name: Report back on the issue
+        if: always() && env.ISSUE != ''
+        env:
+          OK: ${{ steps.publish.outputs.done }}
+          ID: ${{ steps.make.outputs.id }}
+          TAG: ${{ steps.make.outputs.tag }}
+          GENERAL: ${{ steps.make.outputs.general_hardening }}
+        run: |
+          if [ "$OK" = "true" ]; then
+            owner="${GITHUB_REPOSITORY%%/*}"; name="${GITHUB_REPOSITORY#*/}"
+            page="https://${owner,,}.github.io/${name}/posts/${ID}.html"
+            gh issue comment "$ISSUE" --body "Done. The video is on the [post page]($page) (live in a minute or two) and in [release $TAG](${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG). Cards marked general hardening rather than from the post: $GENERAL."
+            gh issue close "$ISSUE"
+          else
+            gh issue comment "$ISSUE" --body "The video failed. See the [run log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+          fi
+
+  deploy:
+    needs: video
+    if: needs.video.outputs.done == 'true'
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

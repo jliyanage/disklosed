@@ -1,0 +1,316 @@
+{
+ "name": "NemesIIS",
+ "cve": "CVE-2026-142748",
+ "voice_note": "Example spec: the NemesIIS explainer. Every fact traces to the source post; 'spoken' respells acronyms for TTS.",
+ "source": "<URL of the blog post or advisory this spec was written from>",
+ "scenes": [
+  {
+   "type": "title",
+   "label": "The flaw",
+   "data": {
+    "name_pre": "Nemes",
+    "name_hl": "IIS",
+    "subtitle": "Pre-authentication remote code execution in classic ASP.NET",
+    "score": 9.8,
+    "score_label": "CVSS  ·  CRITICAL",
+    "cve": "CVE-2026-142748",
+    "cwe": "CWE-94  ·  code injection",
+    "left": "Attacker",
+    "right": "Windows IIS server"
+   },
+   "beats": [
+    {
+     "caption": "This is NemesIIS, a critical vulnerability in classic ASP.NET running on Windows IIS web servers.",
+     "spoken": "This is Nemesis, a critical vulnerability in classic A S P dot net, running on Windows I I S web servers."
+    },
+    {
+     "caption": "It is tracked as CVE-2026-142748 and scores 9.8 out of 10 for severity.",
+     "spoken": "It is tracked as C V E 2026, 1 4 2 7 4 8, and scores 9 point 8 out of 10 for severity."
+    }
+   ]
+  },
+  {
+   "type": "vector",
+   "label": "What it does",
+   "data": {
+    "source": "Internet",
+    "container": "Windows IIS server",
+    "pipeline": [
+     "ASP.NET runtime",
+     "compilation pipeline"
+    ],
+    "result": [
+     "Attacker",
+     "code runs"
+    ],
+    "request_label": "1 crafted request",
+    "chips": [
+     "No authentication",
+     "No user interaction",
+     "Default install is exploitable"
+    ],
+    "perm_note": "runs with the web app's permissions",
+    "affected": {
+     "title": "AFFECTED",
+     "items": [
+      ".NET Framework 3.5",
+      ".NET Framework 4.6.2 – 4.8.1"
+     ],
+     "sub": "on Windows IIS with ASP.NET enabled"
+    },
+    "safe": {
+     "title": "NOT AFFECTED",
+     "items": [
+      "ASP.NET Core",
+      ".NET 5 and later"
+     ]
+    }
+   },
+   "beats": [
+    {
+     "caption": "One crafted web request, with no login and no user interaction, can break out of the ASP.NET runtime compilation pipeline and run attacker code on the server.",
+     "spoken": "One crafted web request, with no login and no user interaction, can break out of the A S P dot net runtime compilation pipeline, and run attacker code on the server."
+    },
+    {
+     "caption": "The code runs with the permissions of the hosting web application, and default installations are exploitable.",
+     "spoken": "The code runs with the permissions of the hosting web application, and default installations are exploitable."
+    },
+    {
+     "caption": "Affected: .NET Framework 3.5 and 4.6.2 through 4.8.1. ASP.NET Core and .NET 5 and later are not affected.",
+     "spoken": "Affected are dot net Framework 3.5, and 4.6.2 through 4.8.1. A S P dot net Core, and dot net 5 and later, are not affected."
+    }
+   ]
+  },
+  {
+   "type": "speed",
+   "label": "How fast",
+   "data": {
+    "panels": [
+     {
+      "kind": "clusters",
+      "big": "24 h",
+      "big_sub": "after disclosure",
+      "tag": "scanning starts within hours",
+      "dots": 36,
+      "label": "dozens of distinct exploitation clusters",
+      "label_sub": "seen in the first 24 hours"
+     },
+     {
+      "kind": "timer",
+      "minutes": 15,
+      "from": "One HTTP request",
+      "caption": "as little as 15 minutes from request to cloud tenant",
+      "targets": [
+       "AWS",
+       "Azure"
+      ]
+     }
+    ]
+   },
+   "beats": [
+    {
+     "caption": "Within hours of disclosure, attackers were scanning for exposed servers. In the first 24 hours, researchers saw dozens of distinct exploitation clusters.",
+     "spoken": "Within hours of disclosure, attackers were scanning for exposed servers. In the first 24 hours, researchers saw dozens of distinct exploitation clusters."
+    },
+    {
+     "caption": "From a single HTTP request, attackers reached AWS and Azure tenants in as little as 15 minutes.",
+     "spoken": "From a single H T T P request, attackers reached A W S and Azure tenants in as little as 15 minutes."
+    }
+   ]
+  },
+  {
+   "type": "timeline",
+   "label": "An observed attack",
+   "data": {
+    "steps": [
+     {
+      "time": "0:00",
+      "name": "Initial access",
+      "color": "red",
+      "lines": [
+       "WinSxS default.aspx",
+       "path traversal + VB.NET URL injection",
+       "marker response confirms code execution"
+      ]
+     },
+     {
+      "time": "+4 min",
+      "name": "Defense evasion",
+      "color": "amber",
+      "lines": [
+       "Defender real-time protection: off",
+       "exclusion: C:\\inetpub\\wwwroot",
+       "recon: users, admins, shares, network"
+      ]
+     },
+     {
+      "time": "+5 min",
+      "name": "Persistence",
+      "color": "red",
+      "lines": [
+       "webshell  iisstart.aspx",
+       "hidden backup in ProgramData\\...\\Caches",
+       "SYSTEM task  IISCacheMaintenance"
+      ]
+     },
+     {
+      "time": "+13 min",
+      "name": "Credential theft",
+      "color": "red",
+      "lines": [
+       "environment variables + API keys",
+       "~150 secret-bearing files",
+       "AWS IMDS role creds · DPAPI keys"
+      ]
+     },
+     {
+      "time": "+2 hours",
+      "name": "Second stage",
+      "color": "amber",
+      "lines": [
+       "encoded PowerShell loader",
+       "%TEMP%\\CSFalconService.exe",
+       "~100 MB junk padding to evade AV"
+      ]
+     }
+    ]
+   },
+   "beats": [
+    {
+     "caption": "On an unpatched host: at minute zero, path traversal and URL injection against built-in default.aspx pages confirmed code execution.",
+     "spoken": "Here is one observed attack on an unpatched host. At minute zero, path traversal and URL injection against built-in default dot A S P X pages confirmed code execution."
+    },
+    {
+     "caption": "Four minutes in, the attacker disabled Defender protections, excluded the web root, and mapped the host.",
+     "spoken": "Four minutes in, the attacker disabled Defender protections, excluded the web root from scanning, and mapped the host."
+    },
+    {
+     "caption": "At minute five: a web shell, a hidden backup, and a SYSTEM scheduled task to restore it after a reboot.",
+     "spoken": "At minute five, they planted a web shell, hid a backup copy, and created a system scheduled task to restore it after a reboot."
+    },
+    {
+     "caption": "By minute 13, environment variables, secret files, cloud role credentials and keys had been harvested and exfiltrated.",
+     "spoken": "By minute thirteen, environment variables, secret files, cloud role credentials and keys had been harvested and exfiltrated."
+    },
+    {
+     "caption": "Two hours later, a PowerShell loader fetched a second stage disguised as an EDR binary and padded with 100 MB of junk to evade antivirus.",
+     "spoken": "Two hours later, a PowerShell loader fetched a second stage, disguised as an E D R binary, and padded with a hundred megabytes of junk to evade antivirus."
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "label": "Prevention",
+   "data": {
+    "cards": [
+     {
+      "title": "1  PATCH",
+      "color": "green",
+      "items": [
+       "Microsoft's Dec 8, 2026 .NET Framework updates",
+       "KB5137282, KB5137284, KB5137288, KB5137289, KB5137295",
+       "Shipped separately from the monthly cumulative update",
+       "Restart every affected server fully"
+      ]
+     },
+     {
+      "title": "2  REDUCE EXPOSURE",
+      "color": "amber",
+      "tag": "general hardening",
+      "items": [
+       "Find every IIS server running .NET Framework",
+       "Internet-facing hosts first",
+       "Restrict access until they are patched"
+      ]
+     },
+     {
+      "title": "3  LIMIT BLAST RADIUS",
+      "color": "blue",
+      "tag": "general hardening",
+      "items": [
+       "Least-privilege identity for the web app",
+       "No secrets in environment variables",
+       "Minimal cloud role permissions"
+      ]
+     }
+    ]
+   },
+   "beats": [
+    {
+     "caption": "The fix is Microsoft's December 8 .NET Framework updates. They ship separately from the monthly update, and each server needs a full restart.",
+     "spoken": "The fix is Microsoft's December 8 dot net Framework updates. They ship separately from the monthly update, and each server needs a full restart."
+    },
+    {
+     "caption": "Until you patch, shrink the exposure: find every IIS server running .NET Framework, internet-facing first, and restrict access to them.",
+     "spoken": "Until you patch, shrink the exposure. Find every I I S server running dot net Framework, internet-facing first, and restrict access to them."
+    },
+    {
+     "caption": "Limit the blast radius: least-privilege app identities, no secrets in environment variables, and minimal cloud role permissions.",
+     "spoken": "Limit the blast radius. Use least-privilege app identities, keep secrets out of environment variables, and give cloud roles minimal permissions."
+    }
+   ]
+  },
+  {
+   "type": "hunt",
+   "label": "Hunt and recover",
+   "data": {
+    "hunt": [
+     {
+      "text": "requests to WinSxS default.aspx",
+      "beat": 0
+     },
+     {
+      "text": "webshell  iisstart.aspx in web root",
+      "beat": 0
+     },
+     {
+      "text": "SYSTEM task  IISCacheMaintenance",
+      "beat": 0
+     },
+     {
+      "text": "Defender exclusion: C:\\inetpub\\wwwroot",
+      "beat": 1
+     },
+     {
+      "text": "hidden backup: ProgramData\\...\\Caches",
+      "beat": 1
+     },
+     {
+      "text": "%TEMP%\\CSFalconService.exe (fake EDR)",
+      "beat": 1
+     }
+    ],
+    "panel": {
+     "title": "EXPOSED AND UNPATCHED?",
+     "sub": "Treat the server as compromised.",
+     "rotate": [
+      "ASP.NET machineKey values",
+      "cloud credentials and API keys"
+     ],
+     "final": [
+      "Attackers steal machineKeys to keep access after patching.",
+      "Patching alone is not enough."
+     ]
+    }
+   },
+   "beats": [
+    {
+     "caption": "Hunt for the signs: requests to the WinSxS default.aspx pages, an iisstart.aspx web shell, and a scheduled task named IISCacheMaintenance.",
+     "spoken": "Hunt for the signs. Requests to the WinSxS default dot A S P X pages, an I I S start dot A S P X web shell, and a scheduled task named I I S Cache Maintenance."
+    },
+    {
+     "caption": "Also check for a Defender exclusion on the web root, a hidden backup under ProgramData, and a fake EDR binary in the temp folder.",
+     "spoken": "Also check for a Defender exclusion on the web root, a hidden backup under Program Data, and a fake E D R binary in the temp folder."
+    },
+    {
+     "caption": "If a server was exposed and unpatched after disclosure, treat it as compromised, and rotate machineKey values and any cloud or API credentials.",
+     "spoken": "If a server was exposed and unpatched after disclosure, treat it as compromised, and rotate machine key values and any cloud or A P I credentials."
+    },
+    {
+     "caption": "Attackers steal machineKeys to keep access after patching, so patching alone is not enough.",
+     "spoken": "Attackers steal machine keys to keep access after patching, so patching alone is not enough."
+    }
+   ]
+  }
+ ]
+}

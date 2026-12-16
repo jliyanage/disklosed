@@ -1,0 +1,12 @@
+name: Make an explainer video
+description: Turn a vulnerability blog post into a narrated ~3 minute video
+title: "Video: "
+labels: [video]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Blog post URL
+      placeholder: https://vendor.example/blog/cve-2026-12345
+    validations:
+      required: true

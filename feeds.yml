@@ -1,0 +1,30 @@
+# Security vendor blogs to watch.
+# Add or remove entries freely: `name` is shown on the site, `url` must be an RSS or Atom feed.
+# A feed that fails to load is skipped with a warning in the Action log; it never breaks the run.
+
+settings:
+  max_new_per_run: 8       # most summaries written per run (cost guard; each is a fraction of a cent on Haiku)
+  first_run_per_feed: 2    # when a feed is new, only its newest N posts are summarised, not its whole history
+  require_keywords: true   # skip posts whose title/teaser doesn't mention CVEs, exploits, vulnerabilities etc.
+
+feeds:
+  - name: Unit 42 (Palo Alto Networks)
+    url: https://unit42.paloaltonetworks.com/feed/
+  - name: Microsoft Security Response Center
+    url: https://msrc.microsoft.com/blog/feed
+  - name: Rapid7
+    url: https://www.rapid7.com/blog/rss/
+  - name: Tenable
+    url: https://www.tenable.com/blog/feed
+  - name: watchTowr Labs
+    url: https://labs.watchtowr.com/rss/
+  - name: Horizon3.ai
+    url: https://horizon3.ai/feed/
+  - name: Cisco Talos
+    url: https://blog.talosintelligence.com/rss/
+  - name: Check Point Research
+    url: https://research.checkpoint.com/feed/
+  - name: Qualys Threat Research
+    url: https://blog.qualys.com/feed
+  - name: Wiz
+    url: https://www.wiz.io/feed/rss.xml

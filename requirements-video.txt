@@ -1,0 +1,5 @@
+-r requirements.txt
+kokoro-onnx==0.6.1
+cairocffi>=1.7
+numpy
+pillow
