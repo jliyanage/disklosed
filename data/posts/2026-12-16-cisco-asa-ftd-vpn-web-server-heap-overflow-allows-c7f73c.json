@@ -1,0 +1,90 @@
+{
+ "id": "2026-12-16-cisco-asa-ftd-vpn-web-server-heap-overflow-allows-c7f73c",
+ "url": "https://www.rapid7.com/blog/post/etr-cve-2026-131524-critical-rce-vulnerability-in-cisco-asa-and-ftd",
+ "title": "CVE-2026-131524, Critical RCE Vulnerability in Cisco ASA and FTD",
+ "vendor": "Rapid7",
+ "published": "2026-12-16T17:31:30Z",
+ "added": "2026-12-16T21:13:02+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Cisco ASA/FTD VPN web server heap overflow allows unauthenticated RCE",
+  "cves": [
+   "CVE-2026-131524"
+  ],
+  "product": "Cisco Secure Firewall ASA and FTD Software",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Cisco confirmed active exploitation of an unauthenticated heap overflow in ASA and FTD VPN web servers, allowing root code execution or denial of service.",
+  "what_to_do": "Upgrade ASA and FTD to the fixed releases in Cisco's December SSL VPN advisory, as no workarounds exist, then check devices for compromise.",
+  "categories": [
+   "edge",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Heap-based buffer overflow in VPN web server",
+   "score": "10.0",
+   "cwe": "CWE-122 heap-based buffer overflow",
+   "summary": "A heap overflow in the web server shared by ASA and FTD VPN features lets unauthenticated attackers run code as root or crash the device."
+  },
+  "vector": {
+   "summary": "An attacker sends crafted HTTP requests to the VPN web server on the device. No login is needed to trigger the overflow.",
+   "conditions": [
+    "No authentication",
+    "Crafted HTTP requests",
+    "SSL VPN or IKEv2 client services enabled"
+   ],
+   "affected": [
+    "ASA 9.16, 9.18, 9.20, 9.22, 9.23, 9.24 (builds before fixes)",
+    "FTD 7.0, 7.2, 7.4, 7.6, 7.7, 10.0 (builds before fixes)",
+    "ASA 9.19 and FTD 7.3 vulnerable builds (no fixed release listed)"
+   ],
+   "not_affected": [
+    "Secure Firewall Management Center (FMC)"
+   ]
+  },
+  "speed": {
+   "summary": "Cisco's PSIRT learned of exploitation in November 2026 and confirmed it publicly on 16 December 2026.",
+   "facts": [
+    "Learned of exploitation: November 2026",
+    "Confirmed active exploitation: 16 December 2026"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to fixed releases in Cisco's December SSL VPN advisory",
+     "Confirm platform and release with Cisco Software Checker",
+     "No workarounds exist, so upgrading is the only fix"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable SSL VPN and IKEv2 client services where not needed",
+     "Restrict VPN web server access to known source addresses"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate VPN and administrative credentials after patching",
+     "Rebuild suspect devices from known-good images"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "\"enable <interface_name>\" line under webvpn in show running-config",
+    "\"crypto ikev2 enable <interface name> client-services port <port_numbers>\" in show running-config",
+    "Unexpected crashes or reloads of ASA or FTD devices"
+   ],
+   "if_compromised": "Assume compromise if an affected device was internet-exposed before patching; rebuild it from a clean image and rotate VPN and admin credentials."
+  }
+ },
+ "video": null
+}
