@@ -24,6 +24,54 @@ def entry_date(e):
     return now_iso()
 
 
+def fetch_feed(url):
+    r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
+    r.raise_for_status()
+    return feedparser.parse(r.content)
+
+
+def process_entry(name, e, seen, need_kw=True, backfill=False):
+    """Summarise one feed entry if it is new and relevant. Returns "added", "skipped" or "retry"."""
+    link = e.get("link")
+    if not link:
+        return "skipped"
+    key = norm_url(link)
+    blurb = f"{e.get('title', '')} {re.sub('<[^>]+>', ' ', e.get('summary', ''))}"
+    if need_kw and not KEYWORDS.search(blurb):
+        seen["urls"][key] = "skipped"
+        return "skipped"
+    title = e.get("title", link)
+    print(f"  + {title}")
+    try:
+        _, text = fetch_article(link)
+    except Exception as ex:
+        print(f"    article fetch failed ({ex}); using the feed text")
+        text = re.sub("<[^>]+>", " ", (e.get("content") or [{}])[0].get("value", "") or e.get("summary", ""))
+    try:
+        s = summarise(title, text, link)
+    except Refused as ex:
+        print(f"    model declined ({ex}); skipped")
+        seen["urls"][key] = "declined"
+        return "skipped"
+    except Exception as ex:
+        print(f"    summary failed ({ex}); will retry next run")
+        return "retry"
+    if not s.get("relevant"):
+        print("    not a vulnerability post; skipped")
+        seen["urls"][key] = "irrelevant"
+        return "skipped"
+    date = entry_date(e)
+    pid = make_id(link, s["headline"] or title, date)
+    # backfilled posts count as added on their publish date, so they don't flood "this week" or the digest
+    save_json(POSTS / f"{pid}.json", {
+        "id": pid, "url": link, "title": title, "vendor": name, "published": date,
+        "added": date if backfill else now_iso(), "summary": s, "video": None,
+        **({"backfill": True} if backfill else {}),
+    })
+    seen["urls"][key] = pid
+    return "added"
+
+
 def main():
     cfg = yaml.safe_load((ROOT / "feeds.yml").read_text())
     st = cfg.get("settings", {})
@@ -36,9 +84,7 @@ def main():
     for f in cfg["feeds"]:
         name, url = f["name"], f["url"]
         try:
-            r = requests.get(url, headers={"User-Agent": UA}, timeout=30)
-            r.raise_for_status()
-            feed = feedparser.parse(r.content)
+            feed = fetch_feed(url)
         except Exception as ex:
             print(f"! {name}: feed failed ({ex})")
             continue
@@ -48,49 +94,16 @@ def main():
         print(f"{name}: {len(entries)} entries{' (first run)' if first_time else ''}")
         for i, e in enumerate(entries):
             link = e.get("link")
-            if not link:
-                continue
-            key = norm_url(link)
-            if key in seen["urls"]:
+            if not link or norm_url(link) in seen["urls"]:
                 continue
             if first_time and i >= first_n:
-                seen["urls"][key] = "backlog"  # don't summarise a feed's whole history on day one
-                continue
-            blurb = f"{e.get('title', '')} {re.sub('<[^>]+>', ' ', e.get('summary', ''))}"
-            if need_kw and not KEYWORDS.search(blurb):
-                seen["urls"][key] = "skipped"
+                seen["urls"][norm_url(link)] = "backlog"  # left for scripts/backfill.py
                 continue
             if added >= budget:
                 print(f"  budget of {budget} reached; the rest wait for the next run")
                 break
-            title = e.get("title", link)
-            print(f"  + {title}")
-            try:
-                t2, text = fetch_article(link)
-            except Exception as ex:
-                print(f"    article fetch failed ({ex}); using the feed text")
-                text = re.sub("<[^>]+>", " ", (e.get("content") or [{}])[0].get("value", "") or e.get("summary", ""))
-            try:
-                s = summarise(title, text, link)
-            except Refused as ex:
-                print(f"    model declined ({ex}); skipped")
-                seen["urls"][key] = "declined"
-                continue
-            except Exception as ex:
-                print(f"    summary failed ({ex}); will retry next run")
-                continue
-            if not s.get("relevant"):
-                print("    not a vulnerability post; skipped")
-                seen["urls"][key] = "irrelevant"
-                continue
-            date = entry_date(e)
-            pid = make_id(link, s["headline"] or title, date)
-            save_json(POSTS / f"{pid}.json", {
-                "id": pid, "url": link, "title": title, "vendor": name, "published": date,
-                "added": now_iso(), "summary": s, "video": None,
-            })
-            seen["urls"][key] = pid
-            added += 1
+            if process_entry(name, e, seen, need_kw) == "added":
+                added += 1
 
     save_json(SEEN, seen)
     print(f"done: {added} new summaries")

@@ -51,7 +51,19 @@ def save_json(p: Path, obj):
 
 
 def all_posts():
-    return [json.loads(p.read_text()) for p in sorted(POSTS.glob("*.json"))]
+    return apply_kev([json.loads(p.read_text()) for p in sorted(POSTS.glob("*.json"))])
+
+
+def apply_kev(posts):
+    """Mark posts whose CVEs are in CISA's KEV catalogue (data/kev.json, refreshed by scripts/kev.py)."""
+    kev = load_json(ROOT / "data" / "kev.json", {}).get("cves", {})
+    for p in posts:
+        s = p.get("summary") or {}
+        hits = [{"cve": c, **kev[c.strip().upper()]} for c in s.get("cves", []) if c.strip().upper() in kev]
+        if hits:
+            p["kev"] = hits
+            s["exploited"] = "yes"
+    return posts
 
 
 def find_post_by_url(url: str):

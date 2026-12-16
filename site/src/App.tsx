@@ -34,6 +34,9 @@ type Post = {
   summary?: Summary | null;
   video?: { url: string; seconds?: number } | null;
   members?: Ref[]; // set on the index when several posts share a CVE
+  kev?: { cve: string; added: string; due?: string; ransomware?: boolean }[] | null; // CISA KEV matches
+  source?: string;
+  references?: string[];
 };
 
 type Ref = { id: string; vendor?: string; title?: string; published?: string };
@@ -58,6 +61,7 @@ const FILTERS = [
   { value: 'all', label: 'All' },
   { value: 'exploited', label: 'Exploited' },
   { value: 'critical', label: 'Critical' },
+  { value: 'kev', label: 'KEV' },
   { value: 'video', label: 'Videos' },
 ] as const;
 
@@ -83,6 +87,7 @@ function Meta({ p }: { p: Post }) {
       <span>{p.vendor}</span>
       {s.severity && s.severity !== 'unknown' && <Chip className={SEV[s.severity]}>{s.severity.toUpperCase()}</Chip>}
       {s.exploited === 'yes' && <Chip className="bg-red-500 text-white ring-red-400">EXPLOITED</Chip>}
+      {!!p.kev?.length && <Chip className="bg-amber-400/15 text-amber-200 ring-amber-400/50">CISA KEV</Chip>}
       {(s.cves ?? []).slice(0, 3).map((c) => (
         <span key={c} className="font-mono text-[11px] text-neutral-300">{c}</span>
       ))}
@@ -205,6 +210,7 @@ function IndexPage({ data }: { data: PageData }) {
   const shown = data.posts.filter((p) =>
     filter === 'exploited' ? p.summary?.exploited === 'yes'
       : filter === 'critical' ? p.summary?.severity === 'critical'
+      : filter === 'kev' ? !!p.kev?.length
       : filter === 'video' ? !!p.video
       : true,
   );
@@ -414,6 +420,24 @@ function PostPage({ data }: { data: PageData }) {
           </p>
         )}
         {!s.flaw && <Bullets items={s.key_points} />}
+        {!!p.kev?.length && (
+          <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/5 px-4 py-3 text-sm text-amber-100">
+            {[...new Map(p.kev.map((k) => [k.cve, k])).values()].map((k) => (
+              <p key={k.cve} className="m-0">
+                <strong>{k.cve}</strong> is in CISA's Known Exploited Vulnerabilities catalogue (added {day(k.added)}
+                {k.due ? `, federal patch deadline ${day(k.due)}` : ''}){k.ransomware ? ', with known ransomware use' : ''}.
+              </p>
+            ))}
+          </div>
+        )}
+        {!!p.references?.length && (
+          <div className="mt-3 text-xs text-neutral-400">
+            References:{' '}
+            {p.references.map((r, i) => (
+              <span key={r}>{i > 0 && ' · '}<a href={safe(r)} rel="noopener" className="break-all text-blue-400">{r.replace(/^https?:\/\//, '').slice(0, 60)}</a></span>
+            ))}
+          </div>
+        )}
         {p.video?.url && (
           <div className="mt-5">
             <video controls preload="none" src={safe(p.video.url)} className="w-full rounded-xl bg-black" />

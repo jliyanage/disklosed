@@ -6,7 +6,10 @@ settings:
   max_new_per_run: 8       # most summaries written per run (cost guard; each is a fraction of a cent on Haiku)
   first_run_per_feed: 2    # when a feed is new, only its newest N posts are summarised, not its whole history
   require_keywords: true   # skip posts whose title/teaser doesn't mention CVEs, exploits, vulnerabilities etc.
+  kev_since: 2026-10-01    # CISA KEV additions from this date get their own short entry (no Claude usage)
 
+# CISA Known Exploited Vulnerabilities is always pulled too (scripts/kev.py): it flags posts as exploited
+# and adds a short entry for each new KEV CVE.
 feeds:
   - name: Unit 42 (Palo Alto Networks)
     url: https://unit42.paloaltonetworks.com/feed/

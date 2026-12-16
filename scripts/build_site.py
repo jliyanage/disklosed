@@ -92,6 +92,8 @@ def badges(p):
         out.append(f'<span class="tag {e(sev)}">{e(sev.upper())}</span>')
     if s.get("exploited") == "yes":
         out.append('<span class="tag itw">EXPLOITED</span>')
+    if p.get("kev"):
+        out.append('<span class="tag high">CISA KEV</span>')
     out += [f'<span class="cve">{e(c)}</span>' for c in s.get("cves", [])[:4]]
     if p.get("video"):
         out.append('<span class="tag">▶ video</span>')
@@ -205,6 +207,7 @@ def group_posts(posts):
             "vendor": "Multiple" if len(vendors) > 1 else members[0].get("vendor"),
             "published": members[0].get("published"), "added": max(m.get("added") or "" for m in members),
             "video": next((m["video"] for m in members if m.get("video")), None),
+            "kev": [k for m in members for k in m.get("kev", [])] or None,
             "summary": {**lsum, "cves": cves,
                         "severity": min((sm.get("severity", "unknown") for sm in sums), key=lambda x: SEV_RANK.get(x, 4)),
                         "exploited": "yes" if any(sm.get("exploited") == "yes" for sm in sums) else lsum.get("exploited", "unknown")},
