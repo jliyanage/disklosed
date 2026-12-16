@@ -1,0 +1,93 @@
+{
+ "id": "2026-10-07-foxit-reader-windows-photoshop-flaws-code-executio-607759",
+ "url": "https://blog.talosintelligence.com/microsoft-adobe-apple-and-foxit-vulnerabilities/",
+ "title": "Microsoft, Adobe, Apple, and Foxit vulnerabilities",
+ "vendor": "Cisco Talos",
+ "published": "2026-10-07T00:00:00Z",
+ "added": "2026-10-07T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Foxit Reader, Windows, Photoshop flaws: code execution and escalation",
+  "cves": [
+   "CVE-2026-57256",
+   "CVE-2026-91799",
+   "CVE-2026-58613",
+   "CVE-2026-80093",
+   "CVE-2026-49177",
+   "CVE-2026-50475",
+   "CVE-2026-48388"
+  ],
+  "product": "Foxit Reader 2026.1.1.36485; Windows (Cloud Files Mini Filter Driver 10.0.26100.8457 and 10.0.26100.8655, tcpip.sys, NETIO.sys); Photoshop Set-Up 2.11.0.30; macOS 26.3.1 (25D2128)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Talos disclosed Foxit Reader flaws enabling code execution via malicious PDFs, plus Windows and Photoshop escalation and information disclosure bugs, all patched.",
+  "what_to_do": "Apply the vendors' patches for Foxit Reader, Windows, Photoshop and macOS listed as affected; the post gives no fixed version numbers.",
+  "categories": [
+   "os",
+   "rce",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "Multiple use-after-free, out-of-bounds and type confusion flaws",
+   "score": "",
+   "cwe": "",
+   "summary": "Seven separate memory-handling and logic flaws across Foxit Reader, Windows, Photoshop and macOS, disclosed by Talos and patched by their vendors."
+  },
+  "vector": {
+   "summary": "A crafted PDF or malformed file opened in Foxit Reader or the Photoshop installer can trigger the flaws. Windows Cloud Files and related bugs are triggered by a local application making a specially crafted sequence of Cloud Filter API calls or sending crafted I/O request packets.",
+   "conditions": [
+    "Malicious file opened",
+    "Local application execution"
+   ],
+   "affected": [
+    "Foxit Reader 2026.1.1.36485",
+    "Windows 10.0.26100.8457",
+    "Windows 10.0.26100.8655",
+    "Photoshop Set-Up 2.11.0.30"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply vendor patches for Foxit Reader, Windows, Photoshop and macOS",
+     "Confirm the installed builds are no longer the listed vulnerable versions"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Avoid opening PDFs from untrusted sources",
+     "Restrict installation of untrusted applications on endpoints"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run users without local administrator rights",
+     "Enable sandboxing for PDF readers where available"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Photoshop_Set-Up.exe version 2.11.0.30",
+    "Foxit Reader version 2026.1.1.36485",
+    "Windows Cloud Files Mini Filter Driver version 10.0.26100.8457",
+    "Windows tcpip.sys driver crash or unexpected IRP errors"
+   ],
+   "if_compromised": "Assume compromise if a vulnerable Foxit Reader or Photoshop installer ran a suspicious file, then rebuild the host and rotate credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,102 @@
+{
+ "id": "2026-10-13-gitlab-ci-cd-regex-integer-overflow-enables-remote-1e6438",
+ "url": "https://www.rapid7.com/blog/post/etr-cve-2026-97229-critical-unauthenticated-remote-code-execution-in-gitlab/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-13T00:00:00Z",
+ "added": "2026-10-13T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "GitLab CI/CD regex integer overflow enables remote code execution",
+  "cves": [
+   "CVE-2026-97229"
+  ],
+  "product": "GitLab Community Edition and Enterprise Edition, self-managed, 19.2 before 19.2.8, 19.3 before 19.3.5, 19.4 before 19.4.2",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "A crafted regular expression in a malicious CI/CD config lets attackers run OS commands on self-managed GitLab; CISA lists it as exploited.",
+  "what_to_do": "Upgrade self-managed GitLab CE/EE to 19.2.8, 19.3.5 or 19.4.2 for your branch; restrict anonymous access to public projects until patched.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "Integer overflow in CI/CD regular expression compiler",
+   "score": "10.0",
+   "cwe": "CWE-190 integer overflow or wraparound",
+   "summary": "An integer overflow in the Onigmo regex recompilation step generates invalid instructions, letting attacker-controlled operations run in the Ruby process."
+  },
+  "vector": {
+   "summary": "An attacker commits a malicious .gitlab-ci.yml containing a crafted regular expression and a UTF-8 repository path to a public project. The regex passes validation, then overflows when recompiled for the UTF-8 path.",
+   "conditions": [
+    "Commit access to a public project",
+    "UTF-8 repository path",
+    "Self-registration removes prerequisite"
+   ],
+   "affected": [
+    "GitLab CE/EE 19.2 before 19.2.8",
+    "GitLab CE/EE 19.3 before 19.3.5",
+    "GitLab CE/EE 19.4 before 19.4.2"
+   ],
+   "not_affected": [
+    "GitLab CE/EE 19.2.8, 19.3.5, 19.4.2 and later",
+    "GitLab.com",
+    "GitLab Dedicated"
+   ]
+  },
+  "speed": {
+   "summary": "The post does not say when exploitation began; CISA added the flaw to KEV after the patch was released.",
+   "facts": [
+    "Patch released 12 October 2026",
+    "Added to CISA KEV 29 October 2026"
+   ]
+  },
+  "chain": [
+   "Attacker commits malicious .gitlab-ci.yml to a public project with UTF-8 repository path",
+   "Crafted regex passes validation as US-ASCII",
+   "Regex recompiles for UTF-8 path, causing integer overflow",
+   "Invalid Onigmo instructions hijack control flow in the Ruby process",
+   "Attacker runs an OS command as the git user"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to 19.2.8, 19.3.5 or 19.4.2 for your branch",
+     "Urgent: upgrade outside normal patch cycles",
+     "GitLab.com and Dedicated need no action"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict anonymous access to public projects",
+     "Prevent untrusted users creating or writing to public projects",
+     "These controls do not fix the compiler"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Restrict outbound network access from the GitLab host",
+     "Run GitLab under least-privilege service accounts",
+     "Monitor the git user for unexpected process execution"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Commits of .gitlab-ci.yml containing crafted regular expressions",
+    "Public projects with UTF-8 characters in repository paths",
+    "Accounts created by self-registration that create public projects",
+    "Operating system commands run as the GitLab git user"
+   ],
+   "if_compromised": "Assume compromise if an affected instance ran CI configs from untrusted public projects; rebuild the host and rotate secrets and tokens."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

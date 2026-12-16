@@ -1,0 +1,101 @@
+{
+ "id": "2026-10-07-atlassian-data-center-unauthenticated-file-read-fl-2e1e15",
+ "url": "https://www.rapid7.com/blog/post/etr-cve-2026-21589-critical-unauthenticated-arbitrary-file-access-in-atlassian-products/",
+ "title": "Rapid7",
+ "vendor": "Rapid7",
+ "published": "2026-10-07T00:00:00Z",
+ "added": "2026-10-07T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Atlassian Data Center unauthenticated file read flaw, CVE-2026-21589",
+  "cves": [
+   "CVE-2026-21589"
+  ],
+  "product": "Bitbucket, Confluence, Jira Service Management, Jira Software, Bamboo, Crowd Data Center; Crucible; Fisheye",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Critical unauthenticated flaw in Atlassian Data Center products lets remote attackers read files in the web root if they know the exact path; now on CISA KEV.",
+  "what_to_do": "Upgrade to a listed fixed version; if patching is delayed, remove affected instances from external network access.",
+  "categories": [
+   "web",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Unauthenticated arbitrary file read via path traversal",
+   "score": "9.3",
+   "cwe": "CWE-552 files or directories accessible to external parties",
+   "summary": "Double-colon (::) sequences in web-resource handling become path separators, letting an attacker read arbitrary files within the application web root."
+  },
+  "vector": {
+   "summary": "A remote attacker sends crafted web requests using :: sequences to reach resource-loading code and read back a file, provided they know its exact name and path. No directory listing is available.",
+   "conditions": [
+    "No authentication",
+    "Network access to instance",
+    "Knows exact file path"
+   ],
+   "affected": [
+    "Confluence Data Center before 9.2.26 or 10.2.19",
+    "Jira Software Data Center before 9.12.40, 10.3.26 or 11.3.12",
+    "Crowd Data Center before 6.3.7, 7.0.3, 7.1.7 or 7.2.4",
+    "Bamboo Data Center before 10.2.24 or 12.1.12"
+   ],
+   "not_affected": [
+    "Atlassian Cloud products (already patched)",
+    "Versions at or above listed fixed releases"
+   ]
+  },
+  "speed": {
+   "summary": "Public technical analysis and file-read proof-of-concept scripts appeared the day after the advisory; the post does not state when exploitation began.",
+   "facts": [
+    "Advisory published 5 October 2026",
+    "watchTowr analysis published 6 October 2026",
+    "Added to CISA KEV 15 October 2026"
+   ]
+  },
+  "chain": [
+   "Send crafted request using :: sequences to traverse into the web root",
+   "Read WEB-INF/classes/crowd.properties to obtain application credentials",
+   "Use exposed Crowd credentials over network access to Crowd",
+   "Create a user and add it to jira-administrators"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to a listed fixed version or latest available version",
+     "Upgrade or retire unsupported versions, which are also affected",
+     "Atlassian Cloud customers need no action"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Remove affected instances from the internet or restrict external access",
+     "Apply Atlassian WAF, proxy or RewriteValve rule only as an interim measure",
+     "Mitigations are not replacements for patching"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Restrict Crowd network access using IP allowlisting",
+     "Rotate credentials and secrets in protected config files after containment"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Access-log requests with '..' adjacent to '/', '\\' or '::' after URL-decoding up to twice",
+    "Requests targeting WEB-INF/classes/crowd.properties",
+    "New user added to the jira-administrators group",
+    "Matches to Atlassian's vendor-supplied traversal regex in raw logs"
+   ],
+   "if_compromised": "Assume compromise if traversal requests appear in logs or crowd.properties was read; rotate Crowd and application credentials and rebuild affected hosts."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

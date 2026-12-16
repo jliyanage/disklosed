@@ -1,0 +1,96 @@
+{
+ "id": "2026-10-08-tensorlake-npm-sdk-0-5-144-compromised-with-creden-472ae2",
+ "url": "https://socket.dev/blog/tensorlake-compromise",
+ "title": "TensorLake npm SDK Compromised in ChainDrop Shai-Hulud Credential-Stealing Attack",
+ "vendor": "Socket",
+ "published": "2026-10-08T00:00:00Z",
+ "added": "2026-10-08T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Tensorlake npm SDK 0.5.144 compromised with credential-stealing worm",
+  "cves": [],
+  "product": "tensorlake npm package, version 0.5.144 (malicious release)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Malicious tensorlake 0.5.144 on npm runs a preinstall hook that steals credentials, spreads through npm and plants persistence.",
+  "what_to_do": "Remove tensorlake 0.5.144, treat installing hosts as compromised, remove gh-token-monitor persistence before rotating any tokens, then rebuild from clean sources.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "cloud"
+  ],
+  "flaw": {
+   "name": "Malicious preinstall hook in compromised npm release",
+   "score": "",
+   "cwe": "",
+   "summary": "Version 0.5.144 of the tensorlake npm package ships a preinstall hook that runs an obfuscated credential-stealing and self-propagating payload."
+  },
+  "vector": {
+   "summary": "The malicious loader runs through a preinstall hook when the package is installed, so no import or agent start is needed. The post says it applies where dependency lifecycle scripts are permitted.",
+   "conditions": [
+    "Lifecycle scripts permitted",
+    "No import needed",
+    "No agent start needed"
+   ],
+   "affected": [
+    "tensorlake@0.5.144"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "Socket flagged the malicious release about 11 minutes after publication; the post gives no exploitation start time.",
+   "facts": [
+    "Published 01:12:07 UTC, 8 October 2026",
+    "Flagged 01:23:10 UTC",
+    "About 11 minutes after publication"
+   ]
+  },
+  "chain": [
+   "Malicious tensorlake 0.5.144 is published to npm",
+   "Developer or build runner installs the package",
+   "Preinstall hook runs lib/setup.mjs",
+   "setup.mjs launches the Math_Symbol.js payload using Bun",
+   "Payload harvests npm, GitHub, AWS, Vault and Kubernetes credentials",
+   "Worm republishes compromised packages and plants a token monitor"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove tensorlake 0.5.144 from manifests, lockfiles and deployed artifacts",
+     "Block tensorlake@0.5.144 and prevent further installation",
+     "Restore access to secrets only from a verified clean release"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable dependency install scripts where they are not needed",
+     "Install SDKs on isolated runners, not hosts holding deployment credentials"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Remove gh-token-monitor persistence before revoking any tokens",
+     "Audit connected accounts for unauthorised publications and repository changes"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "tensorlake@0.5.144 in lockfiles, manifests and build logs",
+    "lib/setup.mjs SHA-256 25a0735d0db7dc40e5d45ce42d9c106067e6a66e184d967cfecfab17c3bcb5ef",
+    "lib/Math_Symbol.js SHA-256 b50a00900399ba99fb6ce1fc151519cb99d44320ef2a631f2237e1aea0ad6fec",
+    "~/.config/gh-token-monitor/ directory",
+    "ONLOGON scheduled task running monitor.ps1"
+   ],
+   "if_compromised": "Assume compromise if tensorlake 0.5.144 ran on a host, then remove the monitor and rotate npm, GitHub, AWS, Vault and Kubernetes credentials, rebuilding affected hosts."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

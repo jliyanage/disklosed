@@ -1,0 +1,98 @@
+{
+ "id": "2026-10-13-windows-shell-mark-of-the-web-bypass-zero-day-patc-837e88",
+ "url": "https://www.tenable.com/blog/microsofts-october-2026-patch-tuesday-addresses-1407-cves-cve-2026-96951",
+ "title": "October 2026 Microsoft Patch Tuesday | Tenable®",
+ "vendor": "Tenable",
+ "published": "2026-10-13T00:00:00Z",
+ "added": "2026-10-13T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Windows Shell Mark of the Web bypass zero-day patched October 2026",
+  "cves": [
+   "CVE-2026-96951",
+   "CVE-2026-70229",
+   "CVE-2026-70571",
+   "CVE-2026-70279",
+   "CVE-2026-108398",
+   "CVE-2026-100214",
+   "CVE-2026-102217",
+   "CVE-2026-69918",
+   "CVE-2026-88159",
+   "CVE-2026-96940",
+   "CVE-2026-69673",
+   "CVE-2026-69718",
+   "CVE-2026-69733",
+   "CVE-2026-69783",
+   "CVE-2026-69880",
+   "CVE-2026-69882",
+   "CVE-2026-69923",
+   "CVE-2026-69926",
+   "CVE-2026-70054",
+   "CVE-2026-21510",
+   "CVE-2026-32202"
+  ],
+  "product": "Windows (Shell, .NET Framework, AD DS, Exchange Server, others); 1,407 CVEs in total",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Microsoft's October 2026 Patch Tuesday fixes 1,407 CVEs, including exploited Windows Shell Mark of the Web bypass CVE-2026-96951 and critical AD DS and Exchange RCEs.",
+  "what_to_do": "Apply Microsoft's October 2026 updates now, prioritising CVE-2026-96951, CVE-2026-70229 and CVE-2026-70571; Windows Server 2012 no longer receives patches.",
+  "categories": [
+   "os",
+   "identity",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Windows Shell Mark of the Web bypass (CVE-2026-96951)",
+   "score": "8.8",
+   "cwe": "",
+   "summary": "A security feature bypass in Windows Shell that lets a malicious file evade the Mark of the Web protection, exploited as a zero-day."
+  },
+  "vector": {
+   "summary": "An attacker uses social engineering over email or messages to convince the target to open a malicious file, which bypasses Mark of the Web.",
+   "conditions": [
+    "Target must open a malicious file",
+    "Delivered via email or messages"
+   ],
+   "affected": [],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply Microsoft's October 2026 security updates to all affected systems",
+     "Prioritise CVE-2026-70229 (AD DS) and CVE-2026-70571 (Exchange)",
+     "Plan upgrades: Windows Server 2012 and Office 2021 are out of support"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Quarantine executable and archive attachments at the mail gateway",
+     "Restrict Exchange and AD DS services to trusted networks"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Limit local administrator rights and apply least privilege",
+     "Enforce application control to restrict untrusted .NET assemblies"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if a malicious file from email or messages ran on a host without the expected Mark of the Web warning, then rebuild the host and reset exposed credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

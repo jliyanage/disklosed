@@ -1,0 +1,95 @@
+{
+ "id": "2026-10-02-malicious-vs-code-themes-hide-loaders-linked-to-gl-bbcadf",
+ "url": "https://socket.dev/blog/glassworm-vscode-themes",
+ "title": "Pretty Themes, Hidden Loaders: GlassWorm-Linked Extensions Span VS Code Marketplace and Open VSX",
+ "vendor": "Socket",
+ "published": "2026-10-02T00:00:00Z",
+ "added": "2026-10-02T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious VS Code themes hide loaders linked to GlassWorm",
+  "cves": [],
+  "product": "VS Code theme extensions on Visual Studio Marketplace and Open VSX: microsoftvs.microsoftvs, cosmic-themes.theme-cosmic-nebula (confirmed malicious)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Malicious VS Code theme extensions on the Marketplace and Open VSX hide JavaScript loaders that download and run a Windows batch payload, linked to GlassWorm.",
+  "what_to_do": "Uninstall microsoftvs.microsoftvs and cosmic-themes.theme-cosmic-nebula; hunt for temp_batch.cmd and rotate developer credentials.",
+  "categories": [
+   "supply-chain",
+   "os"
+  ],
+  "flaw": {
+   "name": "Executable JavaScript hidden in theme extensions",
+   "score": "",
+   "cwe": "",
+   "summary": "Colour theme extensions ship obfuscated JavaScript that runs on activation and fetches and executes attacker-controlled code."
+  },
+  "vector": {
+   "summary": "An attacker publishes a theme extension with executable JavaScript under a brandjacked or impersonated name. The loader runs automatically once the extension activates, then downloads and runs a second-stage payload.",
+   "conditions": [
+    "User installs extension",
+    "Activation event '*'",
+    "Windows host for batch downloader"
+   ],
+   "affected": [
+    "microsoftvs.microsoftvs (removed from Marketplace)",
+    "cosmic-themes.theme-cosmic-nebula (Marketplace build, confirmed malicious)"
+   ],
+   "not_affected": [
+    "holiday-themes.theme-coca-cola-christmas 1.0.2 (no active payload observed)",
+    "lohsebhipolg2s.theme-aurora-borealis (no active payload observed)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "User installs 'Aurora Nocturne Night Theme' published under the microsoft identity",
+   "Extension activates on '*' and decodes a zero-width obfuscated payload",
+   "Loader downloads script from fingercakes4sale[.]store",
+   "Script saved as %TEMP%\\temp_batch.cmd and run silently via cmd.exe"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Uninstall microsoftvs.microsoftvs and cosmic-themes.theme-cosmic-nebula",
+     "Remove any cluster-linked Open VSX extensions still installed",
+     "Re-check theme extensions that now contain executable JavaScript"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Inspect package.json and activationEvents before installing any theme",
+     "Install extensions only from publishers you can verify",
+     "Review extension changes between versions before updating"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Block outbound access to fingercakes4sale[.]store at the proxy",
+     "Run developer editors without administrator rights",
+     "Restrict developer workstations to allowlisted outbound destinations"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "fingercakes4sale[.]store",
+    "%TEMP%\\temp_batch.cmd",
+    "cmd.exe /c \"<TEMP_PATH>\\temp_batch.cmd\" launched from VS Code or its extension host",
+    "BjVeAjPrSKFiingBn4vZvghsGj9KCE8AJVtbc9S8o8SC (Solana dead-drop address)",
+    "<USER_HOME>/init.json"
+   ],
+   "if_compromised": "Assume compromise if temp_batch.cmd executed from VS Code; treat the host as potentially compromised, rotate developer credentials and tokens, and rebuild."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

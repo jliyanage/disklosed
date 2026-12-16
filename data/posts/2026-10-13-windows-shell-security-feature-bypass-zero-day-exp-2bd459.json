@@ -1,0 +1,124 @@
+{
+ "id": "2026-10-13-windows-shell-security-feature-bypass-zero-day-exp-2bd459",
+ "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/10/13/microsoft-patch-tuesday-october-2026-security-update-review",
+ "title": "Microsoft and Adobe Patch Tuesday, October 2026 Security Update Review | Qualys",
+ "vendor": "Qualys Threat Research",
+ "published": "2026-10-13T00:00:00Z",
+ "added": "2026-10-13T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Windows Shell security feature bypass zero-day exploited in the wild",
+  "cves": [
+   "CVE-2026-96951",
+   "CVE-2026-108398",
+   "CVE-2026-105016",
+   "CVE-2026-108471",
+   "CVE-2026-108131",
+   "CVE-2026-108130",
+   "CVE-2026-102225",
+   "CVE-2026-102214",
+   "CVE-2026-97814",
+   "CVE-2026-100215",
+   "CVE-2026-102211",
+   "CVE-2026-100220",
+   "CVE-2026-100219",
+   "CVE-2026-96913",
+   "CVE-2026-96952",
+   "CVE-2026-100202",
+   "CVE-2026-96202",
+   "CVE-2026-88207",
+   "CVE-2026-69802",
+   "CVE-2026-70571",
+   "CVE-2026-70250",
+   "CVE-2026-70229",
+   "CVE-2026-88174",
+   "CVE-2026-88171",
+   "CVE-2026-69789",
+   "CVE-2026-83934",
+   "CVE-2026-62840",
+   "CVE-2026-97778",
+   "CVE-2026-97739",
+   "CVE-2026-97755",
+   "CVE-2026-97767",
+   "CVE-2026-97749",
+   "CVE-2026-96943",
+   "CVE-2026-96222",
+   "CVE-2026-88156",
+   "CVE-2026-70300",
+   "CVE-2026-88073",
+   "CVE-2026-70187",
+   "CVE-2026-83917",
+   "CVE-2026-105718",
+   "CVE-2026-108400",
+   "CVE-2026-102866",
+   "CVE-2026-105733",
+   "CVE-2026-108467",
+   "CVE-2026-108457",
+   "CVE-2026-108460",
+   "CVE-2026-108399"
+  ],
+  "product": "Windows (Shell, .NET Framework, Hyper-V, DHCP, Text Shaping, QUIC and others); Microsoft Office, Exchange Server, SharePoint, AD FS; Linux kernel (one entry)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Microsoft's October 2026 Patch Tuesday fixes 1,414 flaws, including a Windows Shell security feature bypass zero-day exploited in the wild.",
+  "what_to_do": "Patch Windows, Office, Exchange, SharePoint and .NET to October 2026 updates, prioritising CVE-2026-96951 and critical remote code execution flaws.",
+  "categories": [
+   "os",
+   "rce",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "Windows Shell security feature bypass (CVE-2026-96951)",
+   "score": "",
+   "cwe": "",
+   "summary": "A command injection flaw in Windows Shell that allows a security feature to be bypassed, and which CISA reports is under active exploitation."
+  },
+  "vector": {
+   "summary": "Per the post, an unauthenticated attacker can reach the Windows Shell flaw over a network and bypass a security feature.",
+   "conditions": [
+    "No authentication",
+    "Over a network"
+   ],
+   "affected": [],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Install the October 2026 Microsoft security updates on Windows, Office, Exchange and SharePoint",
+     "Prioritise CVE-2026-96951, which CISA lists as exploited",
+     "Patch the critical remote code execution flaws in the post first"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict internet access to Exchange, SharePoint and AD FS until patched",
+     "Block untrusted documents from opening in Office where feasible"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run users without local administrator rights to limit elevation of privilege flaws",
+     "Segment domain controllers and certificate services from user networks"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if an unpatched host was reachable and shows unexplained code execution; rebuild it and rotate credentials it held."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

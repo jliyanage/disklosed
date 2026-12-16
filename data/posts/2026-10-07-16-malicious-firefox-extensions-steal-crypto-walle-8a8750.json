@@ -1,0 +1,86 @@
+{
+ "id": "2026-10-07-16-malicious-firefox-extensions-steal-crypto-walle-8a8750",
+ "url": "https://socket.dev/blog/firefox-crypto-wallet-stealers",
+ "title": "16 Malicious Firefox Extensions Steal Cryptocurrency Wallet Credentials",
+ "vendor": "Socket",
+ "published": "2026-10-07T00:00:00Z",
+ "added": "2026-10-07T00:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "16 malicious Firefox extensions steal crypto wallet recovery phrases",
+  "cves": [],
+  "product": "Firefox extensions impersonating Rabby and OKX wallets (16 packages, e.g. view-focus-bright@webtools.co 6.12.2)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Sixteen Firefox extensions posing as Rabby and OKX wallet clones capture recovery phrases and private keys during import and send them to attacker Cloudflare Workers.",
+  "what_to_do": "Remove listed extension IDs, block their XPI hashes, and move assets to a new wallet if any seed phrase was entered.",
+  "categories": [
+   "supply-chain",
+   "browser",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Malicious wallet-stealing browser extensions",
+   "score": "",
+   "cwe": "",
+   "summary": "Lookalike wallet extensions intercept recovery phrases and private keys entered during wallet import and transmit them to attacker-controlled servers."
+  },
+  "vector": {
+   "summary": "A victim installs a lookalike wallet extension. Its injected code hooks wallet import functions and sends the typed secret to attacker Cloudflare Workers.",
+   "conditions": [
+    "User installs extension",
+    "Secret entered in import screen",
+    "Manifest declares no data collection"
+   ],
+   "affected": [
+    "view-focus-bright@webtools.co 6.12.2",
+    "quick-track-nest@tabtools.co 8.1.18",
+    "vibe-kit-tool@fasttools.co 9.21.9",
+    "edge-hub-snap@protools.net 4.12.24"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "User installs a fake Rabby or OKX wallet extension",
+   "User enters a 12- or 24-word phrase or private key during import",
+   "Injected hooks copy the secret inside wallet import functions",
+   "Background script sends the secret to a Cloudflare Worker via GET or POST"
+  ],
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Remove all 16 listed extension IDs from Firefox profiles",
+     "Block listed extension IDs and XPI SHA-256 hashes",
+     "Search extension inventories for the four background.js hashes"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Create new wallets from a clean device with new recovery phrases",
+     "Move assets and revoke token approvals from exposed wallets",
+     "Changing the extension password does not revoke a stolen seed"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "icy-star-f45c[.]workers[.]dev and its subdomains",
+    "Campaign marker EQOx7EIPZSNi in request bodies or code",
+    "Raabby WaIIet string in extension files",
+    "SEED_PHRASE_IMPORT or WALLET_SYNC message types",
+    "GET query parameters w, s, k, a, t sent to workers.dev endpoints"
+   ],
+   "if_compromised": "Assume compromise if a recovery phrase or private key was entered into any listed extension; create a new wallet from a clean device and move assets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}
