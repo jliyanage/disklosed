@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-16-oracle24shell-unauthenticated-rce-via-oracle-xml-d-cc7fc0",
+ "url": "https://www.tenable.com/blog/oracle24shell-cve-2026-127507-frequently-asked-questions-about-remote-code-execution",
+ "title": "Oracle24Shell (CVE-2026-127507): Frequently asked questions about remote code execution vulnerability in Oracle Database",
+ "vendor": "Tenable",
+ "published": "2026-12-16T10:10:14Z",
+ "added": "2026-12-16T11:18:54+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Oracle24Shell: unauthenticated RCE via Oracle XML DB in Oracle Database",
+  "cves": [
+   "CVE-2026-127507",
+   "CVE-2026-127506",
+   "CVE-2026-127508"
+  ],
+  "product": "Oracle Database Server (XML DB/XDB)",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Unauthenticated memory corruption in Oracle XML DB lets remote attackers run OS commands as the database user. Oracle fixed it in its December 2026 CPU.",
+  "what_to_do": "Apply Oracle's December 2026 Critical Patch Update; for 19c use 19.33 or later, for 23ai use 23.26.4 or later.",
+  "key_points": [
+   "CVSSv3.1 score of 9.8; no credentials needed to reach the flaw.",
+   "Affects 19.3 through 19.32, 21.3 through 21.24, 23.4.0 through 23.26.3 per Oracle.",
+   "Xint found it in older releases including 9.2.0.1; not confirmed exploited in the wild."
+  ]
+ },
+ "video": null
+}

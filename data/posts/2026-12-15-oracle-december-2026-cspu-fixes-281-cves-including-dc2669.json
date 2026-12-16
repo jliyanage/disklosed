@@ -1,0 +1,24 @@
+{
+ "id": "2026-12-15-oracle-december-2026-cspu-fixes-281-cves-including-dc2669",
+ "url": "https://www.tenable.com/blog/oracle-december-2026-critical-security-patch-update-addresses-281-cves",
+ "title": "Oracle December 2026 Critical Security Patch Update Addresses 281 CVEs",
+ "vendor": "Tenable",
+ "published": "2026-12-15T21:48:28Z",
+ "added": "2026-12-16T11:18:57+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Oracle December 2026 CSPU fixes 281 CVEs, including critical flaws",
+  "cves": [],
+  "product": "Oracle products (Communications, Fusion Middleware, E-Business Suite and others)",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Oracle's December 2026 Critical Security Patch Update fixes 281 CVEs across 305 patches, including 40 critical patches covering 36 CVEs.",
+  "what_to_do": "Apply all relevant patches in Oracle's December 2026 Critical Security Patch Update, per the December 2026 advisory.",
+  "key_points": [
+   "281 unique CVEs fixed in 305 security updates across 21 product families",
+   "40 critical patches across 36 CVEs; 155 high, 94 medium, 16 low",
+   "Oracle Communications has the most patches at 110, 90 remotely exploitable without auth"
+  ]
+ },
+ "video": null
+}

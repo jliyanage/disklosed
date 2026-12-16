@@ -1,0 +1,27 @@
+{
+ "id": "2026-11-05-barracuda-email-security-gateway-pre-auth-auth-byp-2e711d",
+ "url": "https://labs.watchtowr.com/barracuda-networks-is-your-new-best-friend-barracuda-email-security-gateway-pre-auth-remote-root-rce-cve-2026-116606-cve-2026-111560/",
+ "title": "Barracuda Networks is your new best friend (Barracuda Email Security Gateway Pre-Auth Remote Root RCE CVE-2026-116606 / CVE-2026-111560)",
+ "vendor": "watchTowr Labs",
+ "published": "2026-11-05T21:19:58Z",
+ "added": "2026-12-16T11:19:03+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Barracuda Email Security Gateway: pre-auth auth bypass chained with root command injection",
+  "cves": [
+   "CVE-2026-116606",
+   "CVE-2026-111560"
+  ],
+  "product": "Barracuda Email Security Gateway (ESG), plus Load Balancer ADC, Message Archiver, WAF, Web Security Gateway (CVE-2026-111560)",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Pre-auth password-change bypass and OS command injection in Barracuda ESG chain into root code execution via a crafted backup file restore.",
+  "what_to_do": "Upgrade Barracuda ESG to 9.4.0.029 or later, and apply the vendor patches for the other affected products listed in the advisory.",
+  "key_points": [
+   "CVE-2026-116606 is a pre-auth authorisation bypass, CVSS 9.3 per Barracuda (9.8 in patch comment).",
+   "CVE-2026-111560 is OS command injection, CVSS 8.6, runs as root via sudo fix_tz.pl.",
+   "Fixed in version 9.4.0.029; tested vulnerable version was 9.4.0.027."
+  ]
+ },
+ "video": null
+}
