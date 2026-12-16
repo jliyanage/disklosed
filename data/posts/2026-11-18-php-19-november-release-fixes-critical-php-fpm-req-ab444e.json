@@ -1,0 +1,112 @@
+{
+ "id": "2026-11-18-php-19-november-release-fixes-critical-php-fpm-req-ab444e",
+ "url": "https://www.aikido.dev/blog/php-security-release-19-november-2026-cve-2026-115560",
+ "title": "PHP critical security release, 19 November (CVE-2026-129289, CVE-2026-115560)",
+ "vendor": "Aikido Security",
+ "published": "2026-11-18T19:28:00Z",
+ "added": "2026-11-18T19:28:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP 19 November release fixes critical PHP-FPM request smuggling",
+  "cves": [
+   "CVE-2026-129289",
+   "CVE-2026-115560",
+   "CVE-2026-126714",
+   "CVE-2026-129481",
+   "CVE-2026-129474",
+   "CVE-2026-129182",
+   "CVE-2026-129496",
+   "CVE-2026-129501",
+   "CVE-2026-129538",
+   "CVE-2026-129291",
+   "CVE-2026-129292",
+   "CVE-2026-128090",
+   "CVE-2026-15353",
+   "CVE-2026-129506",
+   "CVE-2026-128064",
+   "CVE-2026-127960",
+   "CVE-2026-129438",
+   "CVE-2026-48841",
+   "CVE-2026-109618",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP 8.2 before 8.2.36, 8.3 before 8.3.37, 8.4 before 8.4.28, 8.5 before 8.5.13 (PHP-FPM, session, core and other components)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "PHP's 19 November release fixes 18 CVEs, including critical PHP-FPM request smuggling CVE-2026-129289 (CVSS 9.2) that can lead to code execution as the worker under specific configurations.",
+  "what_to_do": "Upgrade to PHP 8.5.13, 8.4.28, 8.3.37 or 8.2.36; until then, disable FastCGI backend connection reuse.",
+  "flaw": {
+   "name": "PHP-FPM request smuggling via unread request body",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "An unread php://input request body can leave bytes on a reused PHP-FPM backend connection, letting a single request run PHP code as the worker."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends one request. Exploitation needs a front end that keeps persistent backend connections to PHP-FPM and an application path that opens php://input without reading it fully.",
+   "conditions": [
+    "No authentication",
+    "Single request",
+    "Non-default configuration only"
+   ],
+   "affected": [
+    "PHP 8.2 before 8.2.36",
+    "PHP 8.3 before 8.3.37",
+    "PHP 8.4 before 8.4.28",
+    "PHP 8.5 before 8.5.13"
+   ],
+   "not_affected": [
+    "PHP 8.2.36",
+    "PHP 8.3.37",
+    "PHP 8.4.28",
+    "PHP 8.5.13",
+    "Standard nginx or Apache configs that close FastCGI connections per request"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to PHP 8.5.13, 8.4.28, 8.3.37 or 8.2.36 for your branch",
+     "Restart every PHP worker after upgrading or changing settings",
+     "PHP 8.1 and older have no upstream fix; treat as affected"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Turn off FastCGI backend connection reuse, or close connections after each request",
+     "Set session.upload_progress.enabled=0 in php.ini or FPM pool, then restart workers",
+     "Do not expose PHP-FPM or LSAPI listeners to untrusted networks"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run PHP workers under least-privileged accounts",
+     "Restrict worker filesystem write access and outbound network access",
+     "Alert on unexpected child processes spawned by PHP-FPM workers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "nginx config containing fastcgi_keep_conn on",
+    "Apache mod_proxy_fcgi config with enablereuse=on",
+    "HAProxy FastCGI backends that retain connections",
+    "session.upload_progress.enabled not set to 0 in php.ini, FPM pool or server config",
+    "Runtime ini_set() calls switching session.serialize_handler to php"
+   ],
+   "if_compromised": "Assume compromise if a vulnerable PHP version ran with connection reuse or upload progress enabled while exposed; rotate application secrets and rebuild the affected workers."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

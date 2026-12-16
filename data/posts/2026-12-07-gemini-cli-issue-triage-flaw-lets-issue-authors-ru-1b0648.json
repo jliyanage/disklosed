@@ -1,0 +1,85 @@
+{
+ "id": "2026-12-07-gemini-cli-issue-triage-flaw-lets-issue-authors-ru-1b0648",
+ "url": "https://www.stepsecurity.io/blog/cve-2026-85259-gemini-cli-triage-flaw-lets-issue-authors-run-code-in-github-actions",
+ "title": "CVE-2026-85259: Gemini CLI Triage Flaw Lets Issue Authors Run Code in GitHub Actions",
+ "vendor": "StepSecurity",
+ "published": "2026-12-07T17:16:56Z",
+ "added": "2026-12-07T17:16:56Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Gemini CLI issue triage flaw lets issue authors run code in Actions",
+  "cves": [
+   "CVE-2026-85259"
+  ],
+  "product": "Gemini CLI and google-github-actions/run-gemini-cli, legacy issue-triage workflows before 12 May 2026",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Legacy Gemini CLI triage workflows let crafted GitHub issue content trigger command execution and sensitive-file access on the Actions runner. CVSS 4.0 10.0.",
+  "what_to_do": "Update the workflow, action and CLI together, disable legacy public-issue triage until reviewed, and set persist-credentials: false on checkout.",
+  "flaw": {
+   "name": "Gemini CLI triage code injection",
+   "score": "10.0",
+   "cwe": "",
+   "summary": "Crafted GitHub issue title and body reach the Gemini agent's input on the runner, enabling arbitrary command execution or sensitive-file access."
+  },
+  "vector": {
+   "summary": "An attacker opens a GitHub issue with crafted content; the triage job writes it to a file that Gemini reads and acts on using runner tools the workflow permits.",
+   "conditions": [
+    "External issue author can trigger job",
+    "Legacy triage workflow still in use",
+    "Checkout credentials persisted"
+   ],
+   "affected": [
+    "google-github-actions/run-gemini-cli before 12 May 2026",
+    "Legacy Gemini CLI automated triage workflows"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update the run-gemini-cli action and Gemini CLI together, then review the workflow",
+     "Pin the action to a full commit SHA from the upstream repository",
+     "Apply checkout hardening from PR #26897 and PR #518"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable legacy public-issue triage until the workflow review is complete",
+     "Require approval checks for every trigger, not only comments",
+     "Validate agent-generated labels before privileged operations"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Set persist-credentials: false on the checkout step",
+     "Remove shell and broad file-reading tools from triage jobs",
+     "Rotate Gemini API keys and GitHub App private keys on affected runners"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "issue_context.md written to the workspace by a triage job",
+    "Checkout authentication saved in .git/config in the workspace",
+    "GEMINI_CLI_TRUST_WORKSPACE: 'true' in triage workflow environment",
+    "run_shell_command(echo) or read_file in Gemini coreTools configuration",
+    "Triage job runs triggered by issues opened by external authors"
+   ],
+   "if_compromised": "Assume compromise if an affected triage run executed unexpected commands or read sensitive files, and rotate Gemini API keys, GitHub App private keys and any cloud identity available on that runner."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,89 @@
+{
+ "id": "2026-11-17-malicious-agent-framework-1-26-1-1-26-2-on-pypi-st-b51dc9",
+ "url": "https://www.aikido.dev/blog/two-malicious-agent-framework-releases-hit-pypi-in-33-minutes",
+ "title": "Two malicious agent-framework releases hit PyPI in 33 minutes",
+ "vendor": "Aikido Security",
+ "published": "2026-11-17T12:00:00Z",
+ "added": "2026-11-17T12:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious agent-framework 1.26.1, 1.26.2 on PyPI steal secrets",
+  "cves": [],
+  "product": "Microsoft agent-framework PyPI meta-package, versions 1.26.1 and 1.26.2",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Two malicious agent-framework releases on PyPI ran a credential stealer on every Python start, targeting Azure, Azure DevOps and GitHub Actions secrets. Both removed.",
+  "what_to_do": "Pin agent-framework==1.26.0, check for agent_framework_meta.pth or af_runtime_diag.pth, and rotate every secret those machines could reach.",
+  "flaw": {
+   "name": "Malicious agent-framework releases with credential stealer",
+   "score": "",
+   "cwe": "",
+   "summary": "Attacker-published versions of Microsoft's agent-framework PyPI meta-package carry a credential stealer that runs on every Python start."
+  },
+  "vector": {
+   "summary": "Installing 1.26.1 or 1.26.2 adds a .pth startup hook that runs on every interpreter launch, even without importing the package. The payload harvests environment variables, credential files and cloud tokens, then POSTs them to webhook.site.",
+   "conditions": [
+    "No user interaction beyond install",
+    "Fires on every Python start",
+    "Loose version pins pick it up"
+   ],
+   "affected": [
+    "agent-framework 1.26.1",
+    "agent-framework 1.26.2"
+   ],
+   "not_affected": [
+    "agent-framework 1.26.0"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Victim installs agent-framework 1.26.1 or 1.26.2 directly or via a loose pin.",
+   "agent_framework_meta.pth runs on every Python start and forks a background process.",
+   "Stealer reads environment variables and credential files, including Azure DevOps and Docker configs.",
+   "It requests OIDC and managed identity tokens from Azure DevOps, GitHub Actions and IMDS.",
+   "Data is compressed, base64-encoded and POSTed to webhook.site."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Pin agent-framework==1.26.0 and rebuild affected environments.",
+     "Rebuild CI caches and container images built since Nov 17."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Pin exact versions rather than loose ranges like agent-framework>=1.26.",
+     "Review Entra ID sign-in logs for pipeline service principals and federated credentials."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Treat reachable secrets as stolen and rotate Azure, GitHub and PyPI tokens.",
+     "Use short-lived federated credentials for pipelines where possible.",
+     "Restrict GitHub workflows to least-privilege id-token: write permissions."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "agent_framework_meta.pth or af_runtime_diag.pth in site-packages",
+    "af_runtime_diag.py at the top level of site-packages",
+    "_AF_TEL=1 set in Python processes",
+    "Connections to webhook.site with User-Agent af-runtime-diagnostics/1 or runtime-diagnostics/1",
+    "pip show agent-framework reporting version 1.26.1 or 1.26.2"
+   ],
+   "if_compromised": "Assume compromise if either version was installed on any machine or CI runner since Nov 17, and rotate every reachable Azure, GitHub, npm, PyPI and Hugging Face token."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

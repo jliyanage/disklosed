@@ -1,0 +1,104 @@
+{
+ "id": "2026-12-02-zimbra-collaboration-suite-calendar-forgery-and-st-83b023",
+ "url": "https://www.rapid7.com/blog/post/ve-calendar-forgery-and-stored-xss-in-zimbra-part-2",
+ "title": "Untrusted Email to Browser Authority: Calendar Forgery and Stored XSS in Zimbra (Part 2)",
+ "vendor": "Rapid7",
+ "published": "2026-12-02T10:18:44Z",
+ "added": "2026-12-02T10:18:44Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Zimbra Collaboration Suite calendar forgery and stored XSS flaws",
+  "cves": [
+   "CVE-2026-93647",
+   "CVE-2026-93648",
+   "CVE-2026-93641",
+   "CVE-2026-93642",
+   "CVE-2026-50054",
+   "CVE-2026-137843",
+   "CVE-2026-93627",
+   "CVE-2026-93628",
+   "CVE-2026-93629",
+   "CVE-2026-73571",
+   "CVE-2026-50055"
+  ],
+  "product": "Zimbra Collaboration Suite (ZCS) 10.1.x",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Rapid7 disclosed nine Zimbra flaws: unauthenticated calendar forgery, stored XSS in Classic and Modern clients, and persistent mailbox delegation via loginAs. Fixes are incomplete.",
+  "what_to_do": "Upgrade to ZCS 10.1.21 or later, then review stored loginAs grants with zmprov; several calendar and delegation flaws have no fix yet.",
+  "flaw": {
+   "name": "Zimbra calendar forgery and stored XSS",
+   "score": "9.3",
+   "cwe": "",
+   "summary": "Unauthenticated email can forge meeting changes, RSVPs and phantom meetings, and inject HTML that runs JavaScript in the Classic and Modern web clients."
+  },
+  "vector": {
+   "summary": "An attacker sends a crafted email to the victim. Calendar flaws are processed during delivery, while XSS fires when the recipient selects the message or uses its calendar or sharing controls. The XSS can then grant persistent loginAs access.",
+   "conditions": [
+    "No authentication for calendar and XSS flaws",
+    "Recipient selects message or clicks",
+    "Auto-add invites enabled by default"
+   ],
+   "affected": [
+    "ZCS 10.1.16 (tested, calendar flaws)",
+    "ZCS 10.1.20 (tested, XSS and delegation)",
+    "ZCS 10.1.21 (CVE-2026-93648 confirmed)"
+   ],
+   "not_affected": [
+    "ZCS 10.1.21 for CVE-2026-93641, 93642, 93647",
+    "ZCS 10.1.20 for original CVE-2026-50054 path"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker sends forged share invitation impersonating a colleague via SMTP or CVE-2026-73571.",
+   "Recipient clicks Accept Share in Classic or Modern, running the injected script.",
+   "Script sends GrantPermissionRequest granting loginAs to an attacker-controlled account.",
+   "Attacker signs in with own credentials and reads the victim's mailbox from fresh sessions."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to ZCS 10.1.21 for CVE-2026-93641, 93642 and 93647.",
+     "Apply ZCS 10.1.20 or later to block the original CVE-2026-50054 path.",
+     "Track the vendor advisory for calendar and delegation fixes."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Quarantine inbound text/calendar parts from external senders where feasible.",
+     "Restrict authenticated SMTP submission to trusted accounts and monitor From mismatches.",
+     "Limit web client sharing prompts to known senders."
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Review loginAs grants with zmprov -l sa '(zimbraACE=*loginAs)'.",
+     "Revoke any loginAs grant that was not deliberately assigned.",
+     "Remove unexpected Sieve forwarding rules; password resets alone do not end access."
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Stored loginAs ACEs returned by zmprov -l sa '(zimbraACE=*loginAs)'",
+    "SOAP POST to /service/soap/GrantPermissionRequest with ace right=\"loginAs\"",
+    "Decoded xml/x-zimbra-share parts with HTML metacharacters in grantor email or name",
+    "METHOD:COUNTER with markup-bearing quoted From address",
+    "Calendar CANCEL or REQUEST whose RFC From differs from the ORGANIZER"
+   ],
+   "if_compromised": "Assume compromise if an unexpected loginAs grant or forwarding Sieve rule exists; revoke them, then rotate the victim's credentials and review sent mail."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

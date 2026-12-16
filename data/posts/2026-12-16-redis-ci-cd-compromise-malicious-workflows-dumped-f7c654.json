@@ -1,0 +1,93 @@
+{
+ "id": "2026-12-16-redis-ci-cd-compromise-malicious-workflows-dumped-f7c654",
+ "url": "https://www.aikido.dev/blog/redis-github-accounts-compromised",
+ "title": "Compromised Redis CI/CD environment puts Redis Stack users at risk",
+ "vendor": "Aikido Security",
+ "published": "2026-12-16T04:21:00Z",
+ "added": "2026-12-16T04:21:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Redis CI/CD compromise: malicious workflows dumped secrets from repos",
+  "cves": [],
+  "product": "RediSearch, RedisJSON, RedisTimeSeries, jsonpath_rs crate; Redis Cloud Terraform provider repo (branch creation only)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Two compromised Redis engineer accounts pushed malicious workflows that dumped CI/CD secrets from at least nine Redis repos.",
+  "what_to_do": "Suspend automatic Redis upgrades and pin to versions released before 14 December until Redis confirms secret rotation.",
+  "flaw": {
+   "name": "Compromised Redis CI/CD workflows leaking secrets",
+   "score": "",
+   "cwe": "",
+   "summary": "Compromised Redis developer accounts were used to push workflows that dump every CI/CD secret available to the job."
+  },
+  "vector": {
+   "summary": "An attacker with two stolen Redis engineer GitHub accounts pushed workflows using toJSON(secrets) to branches in Redis repos. The workflows printed secrets to public job logs, then attempted to commit them back to the branch.",
+   "conditions": [
+    "Compromised engineer accounts",
+    "Workflow runs on branch push",
+    "Repo settings can't block new workflows"
+   ],
+   "affected": [
+    "RediSearch",
+    "RedisJSON",
+    "RedisTimeSeries",
+    "jsonpath_rs crate"
+   ],
+   "not_affected": [
+    "No malicious release found yet",
+    "Terraform provider v2.21.0 reviewed, no malicious commits found",
+    "Terraform provider repo: no workflow pushed"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker uses two compromised Redis engineer GitHub accounts",
+   "Pushes branch i27620-secret-audit-20261215 with a secret-dumping workflow",
+   "Workflow prints toJSON(secrets) to the public job log",
+   "Later version commits base64-encoded secrets to the branch",
+   "Branch deleted after each push, removing evidence"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Pin Redis packages and images to versions before 14 December",
+     "Suspend automatic upgrades until Redis confirms secret rotation",
+     "Check new releases' commits against tags and changelogs"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Inventory Redis-related installs and updates since 14 December",
+     "Preserve deployment artefacts, logs and test backup restores"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Scope CI/CD secrets to specific workflows and branches",
+     "Require approval for workflows triggered by new branches"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Branch i27620-secret-audit-20261215 in Redis repos",
+    "Files named i27620-secret-dump-<run_id>-<job>.txt on branches",
+    "Workflow text containing toJSON(secrets) and i27620-secret-audit",
+    "Pushes by GitHub accounts fcostaoliveira or reouvensmadja on 14 December, 18:45 to 19:00 UTC",
+    "Commit with GitHub Actions check conclusion action_required in RediSearch/RediSearch"
+   ],
+   "if_compromised": "Assume compromise if a Redis release published after 14 December reached your systems; rebuild from pre-14 December artefacts and rotate any credentials the affected workflows could read."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

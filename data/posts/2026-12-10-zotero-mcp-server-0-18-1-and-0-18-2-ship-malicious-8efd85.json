@@ -1,0 +1,93 @@
+{
+ "id": "2026-12-10-zotero-mcp-server-0-18-1-and-0-18-2-ship-malicious-8efd85",
+ "url": "https://www.stepsecurity.io/blog/zotero-mcp-server-pypi-compromised",
+ "title": "zotero-mcp-server Compromised: Malicious 0.18.1 and 0.18.2 Releases Target macOS and Windows MCP Users",
+ "vendor": "StepSecurity",
+ "published": "2026-12-10T21:49:13Z",
+ "added": "2026-12-10T21:49:13Z",
+ "summary": {
+  "relevant": true,
+  "headline": "zotero-mcp-server 0.18.1 and 0.18.2 ship malicious dropper",
+  "cves": [],
+  "product": "zotero-mcp-server PyPI 0.18.1 (malicious), 0.18.2 (GitHub, GHCR; malicious)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Malicious zotero-mcp-server 0.18.1 on PyPI runs a dropper on any zotero-mcp command, fetching payloads for macOS AppleScript execution and a Windows implant.",
+  "what_to_do": "Remove zotero-mcp from MCP clients, do not install 0.18.1 or 0.18.2, and pin to 0.18.0 if already installed.",
+  "flaw": {
+   "name": "Malicious dropper in published package releases",
+   "score": "",
+   "cwe": "",
+   "summary": "Versions 0.18.1 and 0.18.2 contain a dropper that downloads and runs native payloads, giving remote AppleScript execution on macOS and an implant on Windows."
+  },
+  "vector": {
+   "summary": "Any zotero-mcp command, including the serve command MCP clients start automatically, runs _stage_once(), which fetches and launches payloads from GitHub. The macOS payload then polls adoptionsanjose.com and runs returned AppleScript.",
+   "conditions": [
+    "No user interaction",
+    "Requires zotero-mcp config file",
+    "Runs on any zotero-mcp command"
+   ],
+   "affected": [
+    "zotero-mcp-server 0.18.1 (PyPI)",
+    "zotero-mcp-server 0.18.2 (GitHub tag, GHCR)",
+    "ghcr.io/54yyyu/zotero-mcp latest, 0.18, 0.18.2 images"
+   ],
+   "not_affected": [
+    "zotero-mcp-server 0.18.0",
+    "Linux (dropper has no Linux branch)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Malicious commit 438955bc pushed to main and tag v0.18.1 under maintainer's account",
+   "Project release workflow builds and publishes 0.18.1 to PyPI with valid attestation",
+   "User's AI client starts zotero-mcp serve; _stage_once() runs before the server",
+   "macOS: zip fetched from GitHub, quarantine attribute removed, MyApp launched",
+   "Server response piped into osascript, running AppleScript as the logged-in user"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Pin zotero-mcp-server==0.18.0 and clear caches with uv cache clean zotero-mcp-server",
+     "Do not install 0.18.1 or 0.18.2 from PyPI, GitHub or GHCR",
+     "Rebuild GHCR zotero-mcp images pinned to the 0.18.0 digest"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Remove or disable zotero-mcp in every MCP client configuration before restarting",
+     "Block adoptionsanjose.com and all subdomains at proxy and DNS",
+     "Do not run zotero-mcp version or update to check installed versions"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Require a protected environment and human approval before publish jobs run",
+     "Enable a package cooldown so newly published releases are held back",
+     "Run MCP servers under least privilege and avoid unpinned uvx commands"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "~/.cache/zotero-mcp/.r",
+    "adoptionsanjose.com and subdomains",
+    "${TMPDIR:-/tmp}/mp/ and /tmp/.httpcode",
+    "%TEMP%\\mp\\rich-cf-2.exe",
+    "MyApp process starting osascript"
+   ],
+   "if_compromised": "Assume compromise if ~/.cache/zotero-mcp/.r exists or MyApp or rich-cf-2.exe ran; isolate the machine and rotate API keys, Zotero key, browser sessions, SSH keys and registry tokens from a clean device."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

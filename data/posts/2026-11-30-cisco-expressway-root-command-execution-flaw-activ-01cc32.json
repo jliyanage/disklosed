@@ -1,0 +1,71 @@
+{
+ "id": "2026-11-30-cisco-expressway-root-command-execution-flaw-activ-01cc32",
+ "url": "https://research.checkpoint.com/2026/30th-november-threat-intelligence-report/",
+ "title": "30th November – Threat Intelligence Report",
+ "vendor": "Check Point Research",
+ "published": "2026-11-30T14:54:33Z",
+ "added": "2026-11-30T14:54:33Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Cisco Expressway root command execution flaw, actively exploited",
+  "cves": [
+   "CVE-2026-76466",
+   "CVE-2026-120705",
+   "CVE-2026-129243",
+   "CVE-2026-123903",
+   "CVE-2026-134624"
+  ],
+  "product": "Cisco Expressway; GeoServer; VMware vCenter and ESX; N-able Mail Assure",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Weekly roundup flags Cisco Expressway CVE-2026-76466 (CVSS 9.8, actively exploited), plus GeoServer, VMware and N-able flaws.",
+  "what_to_do": "Apply vendor updates for Cisco Expressway, GeoServer, VMware and N-able Mail Assure; prioritise the actively exploited Cisco and GeoServer flaws.",
+  "flaw": {
+   "name": "Cisco Expressway OS command execution",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "A critical Cisco Expressway flaw lets remote attackers execute operating system commands with root privileges."
+  },
+  "vector": {
+   "summary": "A remote attacker reaches clustered Expressway Core and Edge deployments and runs OS commands as root. The post says active exploitation has been confirmed.",
+   "conditions": [
+    "Remote attacker",
+    "Clustered deployments",
+    "Active exploitation confirmed"
+   ],
+   "affected": [
+    "Clustered Expressway Core and Edge deployments (physical and virtual)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply Cisco's security updates to clustered Expressway Core and Edge nodes",
+     "Patch GeoServer, VMware and N-able Mail Assure per their vendor advisories"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict Expressway administrative and edge interfaces to trusted networks",
+     "Block inbound access to Expressway from untrusted networks until patched"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if an unpatched Expressway node was internet-reachable while exploitation was active; rebuild it and rotate credentials stored on it."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

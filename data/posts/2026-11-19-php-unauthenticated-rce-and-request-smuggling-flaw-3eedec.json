@@ -1,0 +1,109 @@
+{
+ "id": "2026-11-19-php-unauthenticated-rce-and-request-smuggling-flaw-3eedec",
+ "url": "https://www.wiz.io/blog/phpaftershell-critical-php-rce-vulnerabilities-cve-2026-126714",
+ "title": "phpAfterShell and Critical PHP RCE Vulnerabilities: Everything You Need To Know",
+ "vendor": "Wiz",
+ "published": "2026-11-19T21:46:23Z",
+ "added": "2026-11-19T21:46:23Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP unauthenticated RCE and request smuggling flaws (phpAfterShell)",
+  "cves": [
+   "CVE-2026-126714",
+   "CVE-2026-129289",
+   "CVE-2026-115560",
+   "CVE-2026-129496",
+   "CVE-2026-129481",
+   "CVE-2026-129474",
+   "CVE-2026-129182",
+   "CVE-2026-129291",
+   "CVE-2026-127960",
+   "CVE-2026-128064",
+   "CVE-2026-128090",
+   "CVE-2026-129538",
+   "CVE-2026-129501",
+   "CVE-2026-15353",
+   "CVE-2026-129506",
+   "CVE-2026-129438",
+   "CVE-2026-129292",
+   "CVE-2026-109619"
+  ],
+  "product": "PHP 8.2 before 8.2.36, 8.3 before 8.3.37, 8.4 before 8.4.28, 8.5 before 8.5.13",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "PHP's November 2026 releases fix seven critical flaws enabling unauthenticated remote code execution under specific configurations, including phpAfterShell (CVE-2026-126714) and PHP-FPM request smuggling.",
+  "what_to_do": "Upgrade to PHP 8.5.13, 8.4.28, 8.3.37 or 8.2.36, then restart PHP-FPM; if delayed, set session.upload_progress.enabled = 0.",
+  "flaw": {
+   "name": "phpAfterShell: non-atomic session file write leading to deserialisation",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "An interrupted write to PHP's default file-based session file leaves malformed data, which PHP later deserialises on session_start(), enabling code execution."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker interrupts a session write during upload progress tracking, so a worker is stopped mid-write. A later request calling session_start() then deserialises the malformed file; PHP-FPM request smuggling is reached by appending a hidden FastCGI request in a request body over a reused connection.",
+   "conditions": [
+    "No authentication",
+    "Gadget chain required",
+    "Mostly non-default configs"
+   ],
+   "affected": [
+    "PHP 8.5 before 8.5.13",
+    "PHP 8.4 before 8.4.28",
+    "PHP 8.3 before 8.3.37",
+    "PHP 8.2 before 8.2.36"
+   ],
+   "not_affected": [
+    "PHP 8.5.13 and later",
+    "PHP 8.4.28 and later",
+    "PHP 8.3.37 and later",
+    "PHP 8.2.36 and later"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Upgrade to PHP 8.5.13, 8.4.28, 8.3.37 or 8.2.36",
+     "Rebuild container images and restart PHP-FPM or the web server",
+     "PHP 8.1 and earlier have no fix (end-of-life)"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Set session.upload_progress.enabled = 0 if upload progress is unused",
+     "Set fastcgi_keep_conn off (Nginx) or enablereuse=off (Apache)",
+     "On PHP 8.5, set zend.exception_ignore_args = 1"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Run PHP-FPM pools under dedicated low-privilege users",
+     "Restrict write access to session save paths",
+     "Limit which local users can reach FPM worker sockets"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "session.save_handler = files with session.upload_progress.enabled set",
+    "Truncated or malformed files in the PHP session save path",
+    "fastcgi_keep_conn set to on in Nginx configuration",
+    "enablereuse not set to off in Apache FastCGI configuration",
+    "zend.exception_ignore_args = 0 on PHP 8.5"
+   ],
+   "if_compromised": "Assume compromise if a PHP-FPM worker shows unexpected code execution or a malformed session file was deserialised; rotate application and database credentials and rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

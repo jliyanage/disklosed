@@ -1,0 +1,89 @@
+{
+ "id": "2026-11-21-optimizely-web-projects-injected-with-card-skimmer-fb598d",
+ "url": "https://www.stepsecurity.io/blog/optimjack-optimizely-hosted-scripts-crypto-clipper-card-skimmer",
+ "title": "OPTIMJACK: Optimizely-Hosted Scripts Loaded a Crypto Clipper and Card Skimmer on 178 Organizations",
+ "vendor": "StepSecurity",
+ "published": "2026-11-21T00:10:43Z",
+ "added": "2026-11-21T00:10:43Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Optimizely Web projects injected with card skimmer and crypto clipper",
+  "cves": [],
+  "product": "Optimizely Web (Web Experimentation) customer projects, Project JavaScript field",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Attacker injected a card skimmer and crypto address swapper into Optimizely Web customer projects, loaded from Optimizely's CDN to visitors of 178 organisations.",
+  "what_to_do": "Read the Project JavaScript field of every Optimizely Web project, remove injected loader code, and block 1688360[.]cc and webshell[.]lol.",
+  "flaw": {
+   "name": "Optimizely Web project JavaScript injection",
+   "score": "",
+   "cwe": "",
+   "summary": "Attacker-injected code in the Project JavaScript field of Optimizely Web projects loads a crypto clipper and card skimmer onto customer sites."
+  },
+  "vector": {
+   "summary": "The attacker exploited a flaw in the account signup flow to impersonate users on targeted customer accounts, then inserted JavaScript into their projects. Visitors load that code from Optimizely's CDN on every page.",
+   "conditions": [
+    "Account impersonation needed",
+    "No visitor interaction needed",
+    "Affects every page load"
+   ],
+   "affected": [
+    "Optimizely Web (Web Experimentation) customer projects",
+    "Snippets served from customer domains, e.g. opt.scheels.com"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker exploits account signup flaw to impersonate customer users.",
+   "Loader is inserted into the Project JavaScript field of customer projects.",
+   "Optimizely CDN serves the snippet to every visitor of the site.",
+   "Loader fetches track.js, which swaps wallet addresses and skims card numbers.",
+   "iOS visitors also receive boot.js exploit-kit stages from .icu hosts."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Confirm with Optimizely that the account signup flaw is closed",
+     "Read the Project JavaScript field of every Optimizely Web project",
+     "Remove the injected loader code from each affected project"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Block 1688360[.]cc, webshell[.]lol and the listed .icu hosts",
+     "Check snippets served from your own domain, not just Optimizely's",
+     "Search for atob() and inline payloads, not only 1688360"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": false,
+    "items": [
+     "Remove third-party tags from checkout where you can",
+     "Use payment provider hosted fields in a cross-origin iframe",
+     "Verify wallet addresses on a hardware-wallet screen, not copied text"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Project JavaScript containing a script tag for 1688360[.]cc/track.js",
+    "Project JavaScript containing an atob() call that decodes to 1688360[.]cc/track.js",
+    "Requests to /hit.php or /card.php with text/plain POST or navigator.sendBeacon",
+    "Requests to webshell[.]lol/get.js or /JIUJIU888/weifile.html on .icu hosts",
+    "sessionStorage keys starting cc_ and window._k7, window._cc, window._qxc, window._shot"
+   ],
+   "if_compromised": "Assume compromise if an affected Optimizely Web page loaded 1688360[.]cc or left cc_ keys in sessionStorage between 04:00 and 21:00 UTC on 16 November; replace exposed cards, remove unrecognised Optimizely users and API tokens, and rebuild affected projects."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,102 @@
+{
+ "id": "2026-12-09-nemesiis-unauthenticated-code-injection-in-asp-net-f0362d",
+ "url": "https://www.tenable.com/blog/cve-2026-142748-nemesiis-faq-remote-code-execution-in-microsoft-iis-asp-net-framework",
+ "title": "CVE-2026-142748 (NemesIIS): Frequently Asked Questions About Remote Code Execution in Microsoft IIS and ASP.NET Framework",
+ "vendor": "Tenable",
+ "published": "2026-12-09T12:04:16Z",
+ "added": "2026-12-09T12:04:16Z",
+ "summary": {
+  "relevant": true,
+  "headline": "NemesIIS: unauthenticated code injection in ASP.NET on .NET Framework",
+  "cves": [
+   "CVE-2026-142748",
+   "CVE-2026-105519",
+   "CVE-2026-145705"
+  ],
+  "product": "Microsoft .NET Framework (ASP.NET) on IIS, Windows 10, 11 and Windows Server 2012 to 2025",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Unauthenticated remote code execution in ASP.NET on .NET Framework, triggered by one crafted HTTP request to default IIS installations. Exploited in the wild, with ransomware reported.",
+  "what_to_do": "Install the December 8 .NET Framework update for your version and fully reboot; replace ASP.NET machine keys if exploitation is suspected.",
+  "flaw": {
+   "name": "NemesIIS: ASP.NET code injection",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "ASP.NET on .NET Framework can be made to compile attacker-supplied code through a single unauthenticated HTTP request."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends one crafted HTTP request to an IIS endpoint running ASP.NET, causing the server to compile and run attacker code. Default installations are exploitable, including servers with no custom ASP.NET site.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Default install exploitable"
+   ],
+   "affected": [
+    "Windows 10 and 11 (.NET Framework)",
+    "Windows Server 2016 through Windows Server 2025 (.NET Framework)",
+    "Windows Server 2012 and 2012 R2 (no fix listed)"
+   ],
+   "not_affected": [
+    ".NET Core",
+    ".NET 5 and later",
+    ".NET Framework 4.8 at 4.8.4813.0 or later"
+   ]
+  },
+  "speed": {
+   "summary": "Public proof-of-concept code and in-the-wild exploitation were reported within a day of the December 8 patch release.",
+   "facts": [
+    "PoC published 8 December",
+    "In-the-wild exploitation reported 9 December",
+    "Ransomware about 22 hours after first exploit request"
+   ]
+  },
+  "chain": [
+   "Attacker sends one crafted HTTP request to a default IIS ASP.NET path",
+   "ASP.NET runtime compiles the attacker's code on the server",
+   "Commands run through IIS worker processes",
+   "Web shells, GodPotato privilege escalation and machine key theft follow",
+   "Ransomware such as Weaxor or Sorry encrypts files"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Install the 8 December 2026 .NET Framework update for each installed version.",
+     "Fully reboot the server; recycling IIS or app pools is insufficient.",
+     "Verify every .NET Framework update package is installed, per Sophos."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict internet access to affected applications while unpatched.",
+     "Set targetFramework to 4.6.2 or later where possible.",
+     "Disable legacy path handling where targetFramework cannot be raised."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Isolate or decommission Windows Server 2012 and 2012 R2 hosts.",
+     "Run IIS application pools under least-privilege accounts.",
+     "Replace ASP.NET machine keys if exploitation is suspected."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Requests to /default.aspx paths with unusual parameters",
+    "Commands spawned from IIS worker processes",
+    "GodPotato or PrintSpoofer execution on IIS servers",
+    "Searches for ASP.NET machine keys or application secrets",
+    "Encrypted files with the .sorry extension"
+   ],
+   "if_compromised": "Assume compromise if an unpatched IIS server was exposed to the internet after 8 December or shows these indicators, then rebuild it and rotate ASP.NET machine keys and application secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

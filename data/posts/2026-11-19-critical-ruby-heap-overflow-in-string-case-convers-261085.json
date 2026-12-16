@@ -1,0 +1,92 @@
+{
+ "id": "2026-11-19-critical-ruby-heap-overflow-in-string-case-convers-261085",
+ "url": "https://www.aikido.dev/blog/ruby2shell",
+ "title": "Ruby2Shell: critical Ruby RCE, affected versions and how to fix it (CVE-2026-132825)",
+ "vendor": "Aikido Security",
+ "published": "2026-11-19T09:42:00Z",
+ "added": "2026-11-19T09:42:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Critical Ruby heap overflow in string case conversion",
+  "cves": [
+   "CVE-2026-132825"
+  ],
+  "product": "Ruby 2.4.0 to 3.3.13, 3.4.0 to 3.4.12, 4.0.0 to 4.0.9; also bundled in GitLab, Mastodon, Discourse and others",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Critical Ruby heap overflow in case conversion of legacy single-byte encodings lets unauthenticated attackers run code; Rails and classic Sinatra default setups are exposed.",
+  "what_to_do": "Upgrade Ruby to 3.3.14, 3.4.13 or 4.0.10, restart app servers and rebuild images; Ruby 3.2 and older have no fix.",
+  "flaw": {
+   "name": "Ruby2Shell one-byte heap overflow in string case conversion",
+   "score": "",
+   "cwe": "",
+   "summary": "A one-byte heap overflow in how Ruby changes the case of strings in legacy single-byte encodings such as ISO-8859-1."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker supplies untrusted strings in ISO-8859-x or Windows-125x encodings that the application case-changes, such as with upcase, capitalize or swapcase. Rails and classic-style Sinatra do this by default.",
+   "conditions": [
+    "No authentication",
+    "Untrusted legacy-encoding input",
+    "Default Rails or Sinatra setup"
+   ],
+   "affected": [
+    "Ruby 2.4.0 to 3.3.13",
+    "Ruby 3.4.0 to 3.4.12",
+    "Ruby 4.0.0 to 4.0.9"
+   ],
+   "not_affected": [
+    "Ruby 3.3.14",
+    "Ruby 3.4.13",
+    "Ruby 4.0.10",
+    "UTF-8 strings"
+   ]
+  },
+  "speed": {
+   "summary": "No attacks have been reported yet, but Ruby's maintainers know of proof-of-concept exploits.",
+   "facts": [
+    "No attacks reported yet",
+    "Researchers plan to publish PoC in about a week"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Ruby to 3.3.14, 3.4.13 or 4.0.10",
+     "Restart app servers and rebuild container images",
+     "Move Ruby 3.2 and older to a supported series"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Make self-hosted servers private until the vendor ships a fix",
+     "Use a VPN or IP allowlist for affected self-hosted software"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run application processes with least privilege",
+     "Restrict outbound network access from app servers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Ruby version output within 2.4.0 to 3.3.13, 3.4.0 to 3.4.12 or 4.0.0 to 4.0.9",
+    "Dockerfiles and .ruby-version files pinning an affected Ruby",
+    "upcase, capitalize or swapcase applied to untrusted ISO-8859-x or Windows-125x strings",
+    "Advisory GHSA-34m4-m9fh-gqp5 or Aikido Intel ID AIKIDO-2026-151885 in scanner output",
+    "Self-hosted GitLab, GitHub Enterprise Server, Mastodon, OpenProject, Discourse or Chatwoot bundling an affected Ruby"
+   ],
+   "if_compromised": "Assume compromise if an affected Ruby server accepted untrusted legacy-encoding input before upgrading; rotate its secrets and rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

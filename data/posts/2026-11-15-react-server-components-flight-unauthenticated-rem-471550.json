@@ -1,0 +1,95 @@
+{
+ "id": "2026-11-15-react-server-components-flight-unauthenticated-rem-471550",
+ "url": "https://www.stepsecurity.io/blog/cve-2026-126187-react-flight-rce",
+ "title": "CVE-2026-126187: React Server Components Flaw Lets Attackers Execute Code Through Smuggled Flight Rows",
+ "vendor": "StepSecurity",
+ "published": "2026-11-15T20:06:43Z",
+ "added": "2026-11-15T20:06:43Z",
+ "summary": {
+  "relevant": true,
+  "headline": "React Server Components Flight unauthenticated remote code execution",
+  "cves": [
+   "CVE-2026-126187",
+   "CVE-2025-55182"
+  ],
+  "product": "react-server-dom-webpack, react-server-dom-parcel, react-server-dom-turbopack: 19.0.0-19.0.8, 19.1.0-19.1.9, 19.2.0-19.2.8, 19.3.0",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Unauthenticated remote code execution in React Server Components' Flight protocol, triggered by a corrupted response with multiple typed arrays over one shared buffer.",
+  "what_to_do": "Upgrade react-server-dom-webpack, -parcel and -turbopack to 19.0.9, 19.1.10, 19.2.9 or 19.3.1, or upgrade the framework and confirm the resolved version.",
+  "flaw": {
+   "name": "Flight protocol framing flaw leading to module execution",
+   "score": "9.5",
+   "cwe": "CWE-502 deserialization of untrusted data",
+   "summary": "The vulnerable writer silently drops a typed-array payload while keeping its header, so the Flight parser misframes the stream and executes an attacker-planted module row."
+  },
+  "vector": {
+   "summary": "An attacker supplies bytes inside one typed array in a response where several views share one ArrayBuffer and a consumer transfers the backing store. The resulting misframed stream makes the client load an attacker-chosen module.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Specific response shape required"
+   ],
+   "affected": [
+    "19.0.0 to 19.0.8",
+    "19.1.0 to 19.1.9",
+    "19.2.0 to 19.2.8",
+    "19.3.0"
+   ],
+   "not_affected": [
+    "Client-only React apps with no server",
+    "Apps with no RSC-capable framework or bundler plugin"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker controls bytes inside one typed array sharing an ArrayBuffer with siblings.",
+   "Consumer detaches the backing store; writer emits a binary row with no bytes.",
+   "Starved header swallows following rows; parser resynchronises inside attacker bytes.",
+   "Smuggled module row claims the swallowed row's id.",
+   "Application reads the chunk, and the bundler loads the attacker's module."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade react-server-dom-webpack, -parcel and -turbopack to fixed versions",
+     "Upgrade the RSC framework and confirm the resolved version",
+     "Rebuild and redeploy applications after upgrading"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Never transport multiple views of one ArrayBuffer in RSC payloads",
+     "Copy before rendering, for example sharedView.slice()",
+     "Monitor Flight responses for length and byte-count mismatches"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Keep runtime egress control enabled for SSR and edge workloads",
+     "Run SSR and edge renderers with minimal privileges and filesystem access"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Binary Flight row id:o<len> whose declared length exceeds the bytes following it in a response",
+    "Clients logging \"Connection closed\" after responses carrying large typed arrays",
+    "package-lock.json entries for react-server-dom-(webpack|parcel|turbopack) below fixed versions",
+    "npm ls output showing react-server-dom-webpack, -parcel or -turbopack in affected ranges"
+   ],
+   "if_compromised": "Assume compromise if a vulnerable build served responses with byte-count mismatches, then rotate secrets available to the SSR or edge runtime and rebuild from patched packages."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

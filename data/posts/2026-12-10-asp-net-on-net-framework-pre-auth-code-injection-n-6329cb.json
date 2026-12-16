@@ -1,0 +1,97 @@
+{
+ "id": "2026-12-10-asp-net-on-net-framework-pre-auth-code-injection-n-6329cb",
+ "url": "https://blog.talosintelligence.com/cve-2026-142748-nemesiis-exploitation/",
+ "title": "CVE-2026-142748 (NemesIIS) and CVE-2026-145705 (IIS2Bleed)",
+ "vendor": "Cisco Talos",
+ "published": "2026-12-10T00:22:19Z",
+ "added": "2026-12-10T00:22:19Z",
+ "summary": {
+  "relevant": true,
+  "headline": "ASP.NET on .NET Framework pre-auth code injection (NemesIIS)",
+  "cves": [
+   "CVE-2026-142748",
+   "CVE-2026-145705"
+  ],
+  "product": "ASP.NET on .NET Framework (NemesIIS); Windows HTTP.sys (IIS2Bleed)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Unauthenticated code execution in ASP.NET on .NET Framework (NemesIIS, CVE-2026-142748) is being actively exploited; the HTTP.sys leak IIS2Bleed (CVE-2026-145705) can aid it.",
+  "what_to_do": "Install Microsoft's .NET Framework update for NemesIIS and the Windows update for IIS2Bleed on internet-facing IIS servers now.",
+  "flaw": {
+   "name": "NemesIIS",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "A critical pre-authentication code-injection flaw in ASP.NET's dynamic compilation pipeline on .NET Framework lets an unauthenticated attacker run code via a crafted HTTP request."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends a crafted HTTP request to an affected ASP.NET application, executing code with the application pool's permissions. IIS2Bleed separately uses crafted multipart byte-range requests over HTTP/2 or HTTP/3 to leak heap memory from HTTP.sys.",
+   "conditions": [
+    "No authentication",
+    "Crafted HTTP request",
+    "Internet-facing IIS"
+   ],
+   "affected": [
+    "ASP.NET on .NET Framework",
+    "Windows HTTP.sys (IIS2Bleed)"
+   ],
+   "not_affected": [
+    ".NET Core",
+    ".NET 5 or later"
+   ]
+  },
+  "speed": {
+   "summary": "Active exploitation was reported within a day of Microsoft's disclosure, after public proof-of-concept code appeared.",
+   "facts": [
+    "Patched 8 Dec 2026",
+    "Exploitation reported 9 Dec 2026"
+   ]
+  },
+  "chain": [
+   "Attacker sends crafted HTTP request to vulnerable ASP.NET application",
+   "Code runs with the application pool's permissions",
+   "PowerShell downloads GodPotato or a coinminer installer",
+   "Webshell is decoded and written under C:\\inetpub\\wwwroot",
+   "Attacker exfiltrates machineKeys and secrets, and runs reconnaissance"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Install Microsoft's .NET Framework update for NemesIIS",
+     "Install the Windows update for IIS2Bleed; one does not fix the other",
+     "Apply vendor updates for third-party ASP.NET applications"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict direct internet access to IIS where possible",
+     "Disable HTTP/2 and HTTP/3 in HTTP.sys as a temporary IIS2Bleed mitigation",
+     "WAF rules for known exploit patterns may not cover variants"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run application pools with least privilege",
+     "Rotate machine keys and web.config secrets if IIS2Bleed exposure is not ruled out"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "w3wp.exe child processes, particularly vbc.exe, cmd.exe, whoami.exe or HOSTNAME.EXE",
+    "Unexpected .aspx files under C:\\inetpub\\wwwroot",
+    "Paths leading to Windows/WinSxS/.../default.aspx",
+    "404 responses to 8.3 short names such as WEB~1.CON, followed by 206 responses from the same client",
+    "Connections to 149[.]104[.]83[.]63 or 182[.]255[.]88[.]100"
+   ],
+   "if_compromised": "Assume compromise if w3wp.exe spawned cmd.exe or an unexpected webshell exists; rebuild the host and rotate machine keys, web.config secrets and connection-string passwords."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

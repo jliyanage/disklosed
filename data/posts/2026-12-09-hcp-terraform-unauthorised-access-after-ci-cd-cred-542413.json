@@ -1,0 +1,83 @@
+{
+ "id": "2026-12-09-hcp-terraform-unauthorised-access-after-ci-cd-cred-542413",
+ "url": "https://www.aikido.dev/blog/hcp-terraform-unauthorized-access",
+ "title": "HashiCorp suspends HCP Terraform after finding unauthorized access",
+ "vendor": "Aikido Security",
+ "published": "2026-12-09T18:36:00Z",
+ "added": "2026-12-09T18:36:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "HCP Terraform unauthorised access after CI/CD credential theft",
+  "cves": [],
+  "product": "HCP Terraform (HashiCorp hosted service); HashiCorp CI/CD repositories",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "HashiCorp suspended HCP Terraform after finding unauthorised access, four days after attackers stole CI/CD credentials. Customer secret exposure is unconfirmed.",
+  "what_to_do": "Inventory HCP Terraform credentials, state secrets and tokens now, so you can rotate them quickly if HashiCorp confirms customer secrets were taken.",
+  "flaw": {
+   "name": "HCP Terraform unauthorised access",
+   "score": "",
+   "cwe": "",
+   "summary": "HashiCorp reported unauthorised access inside its hosted HCP Terraform service and suspended the service while it investigates; the method of entry has not been disclosed."
+  },
+  "vector": {
+   "summary": "HashiCorp has not said how the attacker got into HCP Terraform. The access followed attackers using stolen HashiCorp bot-account credentials to push secret-stealing CI/CD workflows.",
+   "conditions": [],
+   "affected": [
+    "HCP Terraform"
+   ],
+   "not_affected": [
+    "Self-managed Vault",
+    "Self-managed Terraform",
+    "Self-managed Packer",
+    "Self-managed Consul"
+   ]
+  },
+  "speed": {
+   "summary": "Unauthorised HCP Terraform access was reported four days after attackers stole CI/CD credentials.",
+   "facts": [
+    "5 December: malicious branch pushed to hashicorp/vault",
+    "9 December: HCP Terraform access reported and service suspended",
+    "Four days between credential theft and report"
+   ]
+  },
+  "chain": [
+   "Attackers used two HashiCorp bot accounts to push secret-stealing workflows to 12 repositories on 5 December.",
+   "Malicious workflows leaked credentials from the CI/CD environment of at least six repositories.",
+   "Stolen secrets reportedly included release keys, signing service credentials and registry sync tokens.",
+   "HashiCorp reports unauthorised HCP Terraform access; link to the CI/CD theft is unconfirmed."
+  ],
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Pin Terraform dependencies with a lock file and commit .terraform.lock.hcl.",
+     "Get Terraform providers through official channels such as the Terraform Registry.",
+     "Hold automatic upgrades of Terraform, providers and other HashiCorp software."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "If secrets are confirmed stolen, rotate cloud credentials that can change infrastructure first.",
+     "Then rotate tokens and secrets held in Terraform state.",
+     "Keep watching cloud audit logs for use of old credentials after rotation."
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "154.192.25[.]245",
+    "32.197.127[.]15",
+    "84.75.40[.]249",
+    "euploading[.]com",
+    "app.lhr[.]life"
+   ],
+   "if_compromised": "Assume compromise if cloud audit logs show Terraform-credential actions that don't match your own runs, or traffic to the listed indicators; rotate cloud credentials, variable set secrets and state secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

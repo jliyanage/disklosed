@@ -1,0 +1,91 @@
+{
+ "id": "2026-12-11-zotero-mcp-server-0-18-1-pypi-release-ships-window-760358",
+ "url": "https://socket.dev/blog/zotero-mcp-compromise?utm_medium=feed",
+ "title": "Zotero MCP Server Compromise Delivers Malfunctioning Windows and macOS Malware",
+ "vendor": "Socket",
+ "published": "2026-12-11T22:14:47Z",
+ "added": "2026-12-11T22:14:47Z",
+ "summary": {
+  "relevant": true,
+  "headline": "zotero-mcp-server 0.18.1 PyPI release ships Windows and macOS malware",
+  "cves": [],
+  "product": "zotero-mcp-server 0.18.1 (PyPI)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Compromised zotero-mcp-server 0.18.1 on PyPI carried a downloader that fetches Windows and macOS malware when the CLI starts. Analysed payloads failed to run fully.",
+  "what_to_do": "Remove zotero-mcp-server 0.18.1, pin reviewed versions, and treat any execution of it as a potential compromise.",
+  "flaw": {
+   "name": "zotero-mcp-server 0.18.1 malicious release",
+   "score": "",
+   "cwe": "",
+   "summary": "Malicious code added to version 0.18.1 contains a startup-triggered downloader that fetches native Windows and macOS payloads from the project's GitHub release assets."
+  },
+  "vector": {
+   "summary": "An attacker used the maintainer's GitHub account to push malicious commits and a release through the legitimate publishing pipeline. On a user's machine, normal CLI or MCP server start runs a hook that downloads and launches the payload.",
+   "conditions": [
+    "Canonical config file exists",
+    "Windows or macOS host",
+    "Normal CLI or MCP server start"
+   ],
+   "affected": [
+    "zotero-mcp-server 0.18.1"
+   ],
+   "not_affected": [
+    "zotero-mcp-server 0.18.0 (last legitimate release per maintainer)",
+    "Linux hosts (no native launch branch)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Suspected stolen credentials used to push malicious commits and release",
+   "Release workflow publishes 0.18.1 to PyPI with valid provenance",
+   "User runs MCP server or CLI; startup hook stages downloader",
+   "Downloader fetches native payload from project's GitHub v0.18.1 assets",
+   "Windows loader fails size check; macOS C2 names do not resolve"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Remove 0.18.1 and check the maintainer advisory before restoring service",
+     "Pin reviewed versions; removing an upstream tag doesn't purge cached malicious bytes",
+     "Pair provenance with code review and release-authorisation controls"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Disable the affected MCP server before restarting any client",
+     "Check assistant, editor and MCP client configs that launch the package automatically",
+     "Block reported C2 names and payload paths, not shared GitHub infrastructure"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": false,
+    "items": [
+     "Rotate GitHub, publishing, Zotero API and SSH credentials from a clean device",
+     "Isolate affected hosts and investigate access to credentials and user data",
+     "Require independent approval for releases and protect tags and publishing environments"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "%TEMP%\\mp\\rich-cf-2.exe",
+    "${TMPDIR:-/tmp}/mp/MyApp.app",
+    "~/.cache/zotero-mcp/.r",
+    "/tmp/.httpcode",
+    "x132v[.]com"
+   ],
+   "if_compromised": "Assume compromise if 0.18.1 ran on Windows or macOS; rebuild affected hosts and rotate GitHub, PyPI, Zotero API and SSH credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

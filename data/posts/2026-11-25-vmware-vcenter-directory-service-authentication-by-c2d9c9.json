@@ -1,0 +1,94 @@
+{
+ "id": "2026-11-25-vmware-vcenter-directory-service-authentication-by-c2d9c9",
+ "url": "https://www.rapid7.com/blog/post/etr-cve-2026-123903-critical-vmware-directory-service-authentication-bypass-affects-vcenter",
+ "title": "CVE-2026-123903: Critical VMware Directory Service Authentication Bypass affects vCenter",
+ "vendor": "Rapid7",
+ "published": "2026-11-25T12:19:20Z",
+ "added": "2026-11-25T12:19:20Z",
+ "summary": {
+  "relevant": true,
+  "headline": "VMware vCenter directory service authentication bypass",
+  "cves": [
+   "CVE-2026-123903",
+   "CVE-2026-123890",
+   "CVE-2026-123904",
+   "CVE-2026-123905",
+   "CVE-2026-123906",
+   "CVE-2026-123907",
+   "CVE-2026-123908",
+   "CVE-2026-123909"
+  ],
+  "product": "VMware vCenter Server (VMware Directory Service, vmdir), VMware Cloud Foundation, vSphere Foundation",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Critical unauthenticated authentication bypass in the VMware Directory Service of vCenter, reachable over LDAP. A public proof-of-concept exists and Rapid7 validated it.",
+  "what_to_do": "Update vCenter to 8.0 U3m, 9.0.2.0300 or 9.1.2 urgently, outside normal patch cycles. No workaround exists.",
+  "flaw": {
+   "name": "VMware Directory Service authentication bypass",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "A critical authentication bypass in the VMware Directory Service (vmdir) component of vCenter that lets an attacker gain access without credentials."
+  },
+  "vector": {
+   "summary": "An attacker who can reach the vCenter's VMware Directory Service over the network, via LDAP, can gain access without authenticating. A public proof-of-concept exploit has been validated.",
+   "conditions": [
+    "No authentication",
+    "Network reachable over LDAP",
+    "Public proof-of-concept"
+   ],
+   "affected": [
+    "vCenter 8.0 before 8.0 U3m",
+    "VCF / vSphere Foundation 9.0.x before 9.0.2.0300",
+    "VCF / vSphere Foundation 9.1.x before 9.1.2",
+    "vCenter 7.0 (contact Broadcom Support)"
+   ],
+   "not_affected": [
+    "vCenter 8.0 U3m",
+    "VCF / vSphere Foundation 9.0.2.0300",
+    "VCF / vSphere Foundation 9.1.2",
+    "VCF 5.2.5"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update vCenter to 8.0 U3m, 9.0.2.0300 or 9.1.2 outside normal patch cycles",
+     "Quick Patch is not eligible; use the standard update mechanism",
+     "vCenter 7.0 customers: contact Broadcom Support"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict network access to vCenter LDAP and directory service ports",
+     "Keep vCenter management interfaces off untrusted networks"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Segment vCenter from general user and internet-facing networks",
+     "Rotate vCenter administrator credentials after patching"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Unexpected LDAP requests to the vCenter VMware Directory Service (vmdir)",
+    "Unexpected authentication events on vCenter from unknown or external sources"
+   ],
+   "if_compromised": "Assume compromise if an unpatched vCenter was reachable over LDAP from untrusted networks, and rebuild it and rotate all vCenter and connected credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

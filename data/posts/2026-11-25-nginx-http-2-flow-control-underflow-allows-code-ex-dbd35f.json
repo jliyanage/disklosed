@@ -1,0 +1,93 @@
+{
+ "id": "2026-11-25-nginx-http-2-flow-control-underflow-allows-code-ex-dbd35f",
+ "url": "https://www.stepsecurity.io/blog/cve-2026-123007-nginx-http2-rce",
+ "title": "nginx2root (CVE-2026-123007): HTTP/2 Flaw Lets Attackers Run Code on Unpatched nginx Servers",
+ "vendor": "StepSecurity",
+ "published": "2026-11-25T21:52:14Z",
+ "added": "2026-11-25T21:52:14Z",
+ "summary": {
+  "relevant": true,
+  "headline": "nginx HTTP/2 flow-control underflow allows code execution",
+  "cves": [
+   "CVE-2026-123007",
+   "CVE-2026-123633",
+   "CVE-2026-132779"
+  ],
+  "product": "nginx 1.9.5 to 1.31.8 with HTTP/2 enabled (nginx2root); distribution packages vary",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "An integer underflow in nginx's HTTP/2 flow-control code lets an unauthenticated remote client run code as the worker user. A public exploit exists; patch to 1.31.9 or 1.30.7.",
+  "what_to_do": "Upgrade to nginx 1.31.10 or 1.30.8, or your distribution's fixed package, then restart nginx; if you cannot patch, turn off HTTP/2.",
+  "flaw": {
+   "name": "nginx2root HTTP/2 flow-control integer underflow (CVE-2026-123007)",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "A double refund of connection send-window credit lets the window exceed the protocol maximum, so a later WINDOW_UPDATE wraps and triggers a memory-corrupting copy in nginx's HTTP/2 module."
+  },
+  "vector": {
+   "summary": "A remote client opens an HTTP/2 connection, lets the server queue response data, grants WINDOW_UPDATE credit, then cancels the streams. The cleanup refunds queued data on top of that credit, and the resulting unsigned wrap leads to a corrupting memcpy.",
+   "conditions": [
+    "No authentication",
+    "HTTP/2 enabled",
+    "Direct connection to nginx"
+   ],
+   "affected": [
+    "nginx 1.9.5 through 1.31.8, when HTTP/2 is enabled",
+    "Distribution packages earlier than vendor fixes"
+   ],
+   "not_affected": [
+    "nginx 1.31.9 (mainline)",
+    "nginx 1.30.7 (stable)",
+    "HTTP/2 disabled (http2 off)"
+   ]
+  },
+  "speed": {
+   "summary": "No in-the-wild exploitation was reported in the first week after disclosure, though a public exploit was available.",
+   "facts": [
+    "Disclosed 18 November 2026",
+    "None reported as of 24 November 2026"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to nginx 1.31.9 or 1.30.7, or later fixed release",
+     "Confirm distribution packages by package version, not nginx -v",
+     "Restart nginx after upgrade; reload does not load the new binary"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Set http2 off if you cannot patch yet",
+     "Confirm with openssl s_client that ALPN reports http/1.1",
+     "Note that disabling HTTP/2 breaks gRPC through nginx"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run the nginx worker as a least-privilege user",
+     "Restrict what the worker user can write and execute",
+     "Audit programs started by the worker user"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "grep -E 'exited on signal (6|11)' /var/log/nginx/error.log",
+    "ss -tin state established '( sport = :443 )' showing one client with very large bytes_received (60 GiB or more)",
+    "Bursts of HEAD requests from a single address, up to 350 a minute",
+    "Programs started under the nginx worker user ID (auditd execve rule, nginx_worker_exec)"
+   ],
+   "if_compromised": "Assume compromise if an nginx worker exits on signal 6 after a burst of heavy HTTP/2 traffic; rebuild the host and rotate any secrets it could read."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

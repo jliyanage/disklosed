@@ -1,0 +1,83 @@
+{
+ "id": "2026-11-18-openjdk-base64-decoder-memory-corruption-java4shel-adb060",
+ "url": "https://www.aikido.dev/blog/deep-review-finds-java4shell-in-pr",
+ "title": "Aikido's Deep Review finds Java4Shell in the PR that introduced it",
+ "vendor": "Aikido Security",
+ "published": "2026-11-18T19:04:00Z",
+ "added": "2026-11-18T19:04:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "OpenJDK Base64 decoder memory corruption (Java4Shell)",
+  "cves": [
+   "CVE-2026-114938"
+  ],
+  "product": "OpenJDK Base64 decoder (AVX-512 path), Java runtimes built from the June 2021 change",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "OpenJDK's AVX-512 Base64 decoder has a memory corruption flaw that can lead to remote code execution on x86-64 CPUs with AVX-512 VBMI.",
+  "what_to_do": "Upgrade to Oracle's fixed releases 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1; if you cannot, use patched images or check exposure.",
+  "flaw": {
+   "name": "Java4Shell",
+   "score": "",
+   "cwe": "",
+   "summary": "An integer underflow in the AVX-512 Base64 decoding path produces a bad output mask, letting the decoder write past its destination buffer and corrupt Java heap memory."
+  },
+  "vector": {
+   "summary": "An attacker supplies non-MIME Base64 input ending in invalid padding, which triggers the underflow during decoding. The post says this can lead to remote code execution.",
+   "conditions": [
+    "x86-64 CPU with AVX-512 VBMI",
+    "Non-MIME Base64 input with invalid padding"
+   ],
+   "affected": [
+    "OpenJDK builds containing the June 2021 AVX-512 Base64 change (commit c37988d)"
+   ],
+   "not_affected": [
+    "Oracle releases 17.0.21.1, 21.0.13.1, 25.0.5.1, 27.0.1.1 and later",
+    "ARM systems"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to Oracle's fixed Java release for your line",
+     "Fixed versions: 17.0.21.1, 21.0.13.1, 25.0.5.1, 27.0.1.1",
+     "Confirm the patched runtime is what production actually runs"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Inventory Java runtimes across hosts, images and containers",
+     "Restrict untrusted input reaching Base64 decoding paths",
+     "Prioritise AVX-512 VBMI x86-64 hosts for patching"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run Java services with least privilege",
+     "Isolate services that decode untrusted input from sensitive data"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "java -version output showing builds older than 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1",
+    "x86-64 hosts with AVX-512 VBMI running OpenJDK-based Java services",
+    "Non-MIME Base64 input with = padding after complete 4-character groups, e.g. 128 valid characters then a single ="
+   ],
+   "if_compromised": "Assume compromise if an unpatched Java process decoded untrusted Base64 input on an AVX-512 VBMI x86-64 host, then rebuild that host and rotate any secrets the process could access."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

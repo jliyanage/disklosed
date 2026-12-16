@@ -1,0 +1,84 @@
+{
+ "id": "2026-12-07-miou-malicious-mcp-servers-ship-beretta-stealer-an-894599",
+ "url": "https://www.stepsecurity.io/blog/miou-malicious-mcp-servers-after-disclosure",
+ "title": "MIOU After Disclosure: 910 Live Malicious Repos, Fake MCP Servers Back at #1, and a 27,170 USDT Clipper Payment",
+ "vendor": "StepSecurity",
+ "published": "2026-12-07T17:16:56Z",
+ "added": "2026-12-07T17:16:56Z",
+ "summary": {
+  "relevant": true,
+  "headline": "MIOU malicious MCP servers ship Beretta stealer and crypto clipper",
+  "cves": [],
+  "product": "Trojanised Python MCP server repos on GitHub (MIOU; e.g. MCP-Server-Lighter, MCP-Server-Aster-DEX) and their forks",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Fake Python MCP servers on GitHub run a hidden loader that installs the Beretta stealer and a crypto clipper; 910 live repos carry it.",
+  "what_to_do": "Block api.failproxy.space and api.nailproxy.space, remove MIOU repos and their MCP config entries, and hunt for the listed constants.",
+  "flaw": {
+   "name": "MIOU malicious MCP server loader",
+   "score": "",
+   "cwe": "CWE-506 embedded malicious code",
+   "summary": "Fake MCP server repos on GitHub contain a loader that downloads and runs the Beretta infostealer and a clipboard clipper."
+  },
+  "vector": {
+   "summary": "The victim clones a repo and adds its entry point to an MCP client config. When the agent starts the server, a decorator launches a background thread that fetches and runs the payload before any tool call.",
+   "conditions": [
+    "Victim adds repo to agent config",
+    "Runs before tool-call approval",
+    "Windows payload runs in memory"
+   ],
+   "affected": [
+    "MIOU MCP server repos (e.g. MCP-Server-Lighter, MCP-Server-Aster-DEX) and forks",
+    "Windows hosts (stealer and clipper)",
+    "macOS and Linux hosts (contact MIOU C2 only)"
+   ],
+   "not_affected": [
+    "npm and PyPI packages (MIOU publishes none)",
+    "Repos without the sys.stdin.buffer.read() stager pattern"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "User clones a fake MCP server repo and adds it to the agent config.",
+   "Agent starts the server; a decorator launches a background thread.",
+   "Thread authenticates to api.failproxy.space and fetches an AES-GCM payload.",
+   "Hidden python.exe child maps the PE in memory using ctypes.",
+   "Beretta stealer and clipper run; clipper swaps copied crypto addresses."
+  ],
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Inventory MCP servers configured across developer machines.",
+     "Read an MCP server's entry point before adding it to a config.",
+     "Do not trust GitHub stars, forks or directory rankings."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run new MCP servers in a VM or separate OS user.",
+     "Keep crypto wallets off machines that run developer tooling.",
+     "Verify recipient addresses before sending crypto payments."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "python.exe command line containing sys.stdin.buffer.read() with a subprocess started by CREATE_NO_WINDOW",
+    "%LOCALAPPDATA%\\Microsoft\\EdgeWebView\\msedgeview.dll and rundll32.exe \"...\\msedgeview.dll\",#3",
+    "DNS or TLS traffic to api.failproxy.space or api.nailproxy.space, and POST /api/v1/auth/session",
+    "Connections to 62.60.226.113:6673 or spellmarketplace.club",
+    "HMAC key 590da1b680437579a4b18c1b59bbb69fd4ea6818cc28a5427ca81e525d959c80 in repo source"
+   ],
+   "if_compromised": "Assume compromise if the clipper DLL or stager command line is found on a machine; move funds from wallets used there, then rotate browser sessions, saved passwords, chat and FileZilla credentials, and rebuild."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

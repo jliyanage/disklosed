@@ -1,0 +1,96 @@
+{
+ "id": "2026-12-10-zimbra-onlyoffice-flaws-allow-ssrf-and-command-exe-533495",
+ "url": "https://www.rapid7.com/blog/post/ve-zimbra-document-service-ssrf-and-rce-part-3",
+ "title": "Breaking the Document-Service Boundary: SSRF and Remote Code Execution in Zimbra (Part 3)",
+ "vendor": "Rapid7",
+ "published": "2026-12-10T13:13:46Z",
+ "added": "2026-12-10T13:13:46Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Zimbra OnlyOffice flaws allow SSRF and command execution as zimbra",
+  "cves": [
+   "CVE-2026-93643",
+   "CVE-2026-93646",
+   "CVE-2026-93644",
+   "CVE-2026-93632"
+  ],
+  "product": "Zimbra Collaboration Suite (ZCS) Network Edition 10.1.22 and earlier, with bundled OnlyOffice DocumentServer",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Four Zimbra flaws in its document and external-account services allow SSRF, arbitrary file writes and command execution as zimbra. Public PoCs are published.",
+  "what_to_do": "Upgrade to ZCS 10.1.22, verify the OnlyOffice program tree is root-owned, and disable Document Editing where unused.",
+  "flaw": {
+   "name": "Editor token abuse in OnlyOffice DownloadAs and DocBuilder",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "Unsigned command fields and a shared JWT secret let a Zimbra editor token drive SSRF, arbitrary file writes and command execution as zimbra."
+  },
+  "vector": {
+   "summary": "An anonymous visitor with a public Briefcase document's guest token, or any ordinary mailbox user, sends crafted /downloadas or /docbuilder requests through the document proxy. Stored XSS can supply an editor token from a recipient's browser.",
+   "conditions": [
+    "No authentication via public Briefcase document",
+    "Ordinary mailbox account also works",
+    "Document Editing enabled"
+   ],
+   "affected": [
+    "ZCS 10.1.16 Network Edition",
+    "ZCS 10.1.22 Network Edition"
+   ],
+   "not_affected": [
+    "ZCS 10.1.21 public DocBuilder proxy route (CVE-2026-93646)",
+    "ZCS 10.1.21 root-owned OnlyOffice program tree (CVE-2026-93643 write blocked)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Crafted share email delivered over SMTP; victim clicks Accept Share",
+   "Stored XSS creates a private Briefcase document in the victim's browser",
+   "Browser opens the editor page and extracts the editor JWT",
+   "Unsigned save requests plant libpthread.so.0 in the FileConverter bin directory",
+   "Next DOCX conversion loads the planted library, running commands as zimbra"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "SSRF findings have no public fix through ZCS 10.1.22.",
+     "After zmfixperms -e, confirm OnlyOffice program tree stays root-owned.",
+     "Follow the tracker for corrected releases as they become available."
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": true,
+    "items": [
+     "Disable Document Editing where it is not required.",
+     "Block public access to /zdocument/<server-id>/docbuilder requests.",
+     "Limit public Briefcase sharing to documents that genuinely need it."
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Keep the OnlyOffice converter directory non-writable by the zimbra account.",
+     "Restrict outbound connections from the mailbox server to internal services."
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/zdocument/<server-id>/downloadas requests with savefromorigin, or complete saves",
+    "Traversal-bearing format values such as /../ in downloadas commands",
+    "Requests to /zdocument/<server-id>/docbuilder where that service is not deliberately exposed",
+    "Unexpected libpthread.so.0 in FileConverter/bin under the OnlyOffice program tree",
+    "/printfile retrieval correlated with conversion jobs"
+   ],
+   "if_compromised": "Assume compromise if unexpected downloadas or docbuilder requests or a stray libpthread.so.0 appear; rebuild the host and rotate the shared Zimbra-OnlyOffice JWT secret and host credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

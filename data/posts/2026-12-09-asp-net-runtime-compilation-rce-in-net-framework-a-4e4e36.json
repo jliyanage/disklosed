@@ -1,0 +1,100 @@
+{
+ "id": "2026-12-09-asp-net-runtime-compilation-rce-in-net-framework-a-4e4e36",
+ "url": "https://www.wiz.io/blog/cve-2026-142748-asp-net-framework-remote-code-execution-vulnerability",
+ "title": "NemesIIS and IIS2Bleed - IIS and ASP.NET Vulnerabilities Targeted in the Wild: Everything you need to know",
+ "vendor": "Wiz",
+ "published": "2026-12-09T11:55:05Z",
+ "added": "2026-12-09T11:55:05Z",
+ "summary": {
+  "relevant": true,
+  "headline": "ASP.NET runtime compilation RCE in .NET Framework and IIS",
+  "cves": [
+   "CVE-2026-142748",
+   "CVE-2026-105519",
+   "CVE-2026-145705"
+  ],
+  "product": ".NET Framework 3.5 to 4.8.1 with ASP.NET on IIS; IIS (CVE-2026-105519); HTTP.sys (CVE-2026-145705)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Unauthenticated remote code execution via crafted URL paths in ASP.NET runtime compilation, actively exploited within hours of disclosure. Related IIS flaws leak web.config and machineKeys.",
+  "what_to_do": "Install the 8 December 2026 .NET Framework updates, the 8 December Windows update and the 10 December IIS update, then rotate machineKeys after patching.",
+  "flaw": {
+   "name": "ASP.NET runtime compilation code injection",
+   "score": "",
+   "cwe": "CWE-94 code injection",
+   "summary": "Crafted characters in a request URL path break out of compiler directives in generated ASP.NET source code, allowing arbitrary code execution."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends a request whose URL path contains encoded quotation marks or line separators. These characters escape compiler directives, so attacker code runs with the permissions of the hosting web application process.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "ASP.NET enabled"
+   ],
+   "affected": [
+    "NET Framework 3.5 before 2.0.50727.9192",
+    "NET Framework 4.6.2 to 4.7.2 before 4.7.4152.0",
+    "NET Framework 4.8 before 4.8.4813.0",
+    "NET Framework 4.8.1 before 4.8.9366.0"
+   ],
+   "not_affected": [
+    "IIS without ASP.NET enabled"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation attempts began within hours of disclosure, with a broader wave after the public proof of concept.",
+   "facts": [
+    "First attempts at 23:22 UTC, 8 December",
+    "Cloud secret replay as quickly as 15 minutes after exploitation",
+    "Broader wave around 07:00 UTC, 9 December"
+   ]
+  },
+  "chain": [
+   "Attacker sends request with encoded quotes into an ASP.NET URL path",
+   "Injected code runs under the IIS worker process (w3wp.exe)",
+   "Attacker steals cloud secrets or ASP.NET machineKey values",
+   "Stolen cloud keys replayed into AWS or Azure tenants, as quickly as 15 minutes later"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply 8 December 2026 .NET Framework security updates to affected systems",
+     "Install 8 December Windows update to fix HTTP.sys (CVE-2026-145705)",
+     "Install 10 December out-of-band IIS update (CVE-2026-105519)"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block encoded quotes and line separators in request URIs using WAF rules",
+     "Set EnableHttp2Tls, EnableHttp2Cleartext and EnableHttp3 to 0 if unpatched",
+     "Limit internet exposure of IIS servers with ASP.NET enabled"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Replace machineKeys on any machine that was vulnerable, after patching",
+     "Restart the app pool or server after rotating machineKeys",
+     "Run application pools with least-privilege identities"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "w3wp.exe spawning vbc.exe to compile pages under Temporary ASP.NET Files",
+    "w3wp.exe launching cmd.exe, powershell.exe or whoami",
+    "cs-uri-stem containing a quotation mark followed by ,1) and HttpContext",
+    "404 to WEB~1.CON followed by 206 Partial Content responses from the same client",
+    "/(X(A))/ together with .. or \\..\\ in cs-uri-stem"
+   ],
+   "if_compromised": "Assume compromise if w3wp.exe spawned shells or vbc.exe on a vulnerable host, and rotate cloud credentials and machineKeys and rebuild the host."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

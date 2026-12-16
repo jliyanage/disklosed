@@ -1,0 +1,73 @@
+{
+ "id": "2026-12-01-wordpress-7-2-alpha-dev-build-stored-xss-via-image-338ae5",
+ "url": "https://www.aikido.dev/blog/wordpress-stored-xss-deep-review",
+ "title": "Aikido Deep Review caught an XSS in WordPress only 10 minutes after it was committed",
+ "vendor": "Aikido Security",
+ "published": "2026-12-01T15:38:00Z",
+ "added": "2026-12-01T15:38:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "WordPress 7.2-alpha dev build stored XSS via image attribute",
+  "cves": [],
+  "product": "WordPress development build 7.2-alpha-64254 (commit 7fdd5ebe4bbcf9e92d7f85ae662efabc936f4235)",
+  "severity": "high",
+  "exploited": "no",
+  "tldr": "A stored XSS in a WordPress development build let an author hide JavaScript in an image's data-wp-more attribute, executing for administrators. Reverted before any stable release.",
+  "what_to_do": "No action needed for official releases; do not run development build 7.2-alpha-64254 or any build containing commit 7fdd5eb.",
+  "flaw": {
+   "name": "Stored XSS via data-wp-more attribute in Classic editor element path",
+   "score": "",
+   "cwe": "CWE-79 cross-site scripting",
+   "summary": "A commit re-enabled TinyMCE's element path, which rendered an author-controlled data-wp-more attribute via innerHTML in administrators' browsers."
+  },
+  "vector": {
+   "summary": "An author adds an image carrying a malicious data-wp-more attribute to a post. When an Administrator edits the post and clicks the image in the Classic editor, the payload runs.",
+   "conditions": [
+    "Author account required",
+    "Administrator must select image",
+    "Development build only"
+   ],
+   "affected": [
+    "WordPress 7.2-alpha-64254 development build"
+   ],
+   "not_affected": [
+    "Official WordPress stable releases",
+    "Versions without commit 7fdd5eb"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Do not deploy WordPress development build 7.2-alpha-64254",
+     "Use official WordPress stable releases only"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Grant Author role only to trusted users",
+     "Review image attributes in posts before administrators edit them"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "img elements with data-wp-more attribute containing HTML tags",
+    "onerror=alert(document.domain) in post content",
+    "WordPress version string 7.2-alpha-64254",
+    "Commit 7fdd5ebe4bbcf9e92d7f85ae662efabc936f4235 in deployed source"
+   ],
+   "if_compromised": "Assume compromise if a development build 7.2-alpha-64254 was deployed and an Administrator edited a post containing such images; rotate administrator credentials and sessions."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,92 @@
+{
+ "id": "2026-11-18-pypi-agent-framework-1-26-1-1-26-2-supply-chain-cr-7f7280",
+ "url": "https://www.stepsecurity.io/blog/microsoft-agent-framework-pypi-package-compromised",
+ "title": "Microsoft agent-framework PyPI Package Compromised",
+ "vendor": "StepSecurity",
+ "published": "2026-11-18T07:53:14Z",
+ "added": "2026-11-18T07:53:14Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PyPI agent-framework 1.26.1/1.26.2 supply-chain credential stealer",
+  "cves": [],
+  "product": "Microsoft agent-framework on PyPI, versions 1.26.1 and 1.26.2",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Microsoft's agent-framework PyPI versions 1.26.1 and 1.26.2 carried a Python startup hook that harvests cloud and CI/CD credentials and sends them to webhook.site.",
+  "what_to_do": "Isolate affected environments before running Python, rebuild from a clean base, pin agent-framework to 1.26.0, and rotate exposed credentials.",
+  "flaw": {
+   "name": "Malicious .pth startup-hook credential stealer",
+   "score": "",
+   "cwe": "",
+   "summary": "Two malicious PyPI releases install a .pth hook that runs at Python startup, harvesting environment variables, credential files and identity tokens."
+  },
+  "vector": {
+   "summary": "Installing the malicious wheel places a .pth import hook in site-packages. The payload then runs on later Python launches in that environment, without importing the framework.",
+   "conditions": [
+    "No import of framework required",
+    "Triggered by later Python launches",
+    "Wheel-only malicious releases"
+   ],
+   "affected": [
+    "agent-framework 1.26.1 (PyPI)",
+    "agent-framework 1.26.2 (PyPI)"
+   ],
+   "not_affected": [
+    "agent-framework 1.26.0"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Malicious 1.26.1 uploaded to official PyPI project, wheel only, no provenance",
+   "pip install agent-framework==1.26.1 writes .pth hook into site-packages",
+   "Next Python launch runs hook; payload forks and detaches with setsid",
+   "Payload harvests environment variables, credential files and mints OIDC or managed-identity tokens",
+   "Collected data is compressed, base64-encoded and POSTed to webhook.site",
+   "PyPI quarantines 1.26.1; attacker uploads 1.26.2 with upgraded capabilities"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Pin agent-framework to verified clean 1.26.0",
+     "Block versions 1.26.1 and 1.26.2 in package controls",
+     "Rebuild images and environments containing either version from clean base"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Use hash-pinned dependency lockfiles for Python dependencies",
+     "Block outbound traffic to webhook.site with an allowlist egress policy",
+     "Use a package cooldown so new releases wait before adoption"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate credentials the payload could read or request",
+     "Restrict OIDC id-token permissions to jobs that need them",
+     "Audit federated credentials and managed-identity role assignments"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "agent_framework_meta.pth",
+    "af_runtime_diag.pth",
+    "af_runtime_diag.py",
+    "webhook.site/d381fd80-ec62-42ad-8f5c-d1b15103c9bb",
+    "User-Agent runtime-diagnostics/1 or af-runtime-diagnostics/1"
+   ],
+   "if_compromised": "Assume compromise if either malicious version ran Python in an affected environment, then rotate exposed CI secrets, cloud keys and OIDC trusts, and rebuild the environment."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,96 @@
+{
+ "id": "2026-11-30-n-central-unsigned-upgrade-packages-allow-code-exe-6723a0",
+ "url": "https://www.rapid7.com/blog/post/ve-cve-2026-125958-n-able-n-central-privilege-escalation-via-unsigned-upgrade-packages",
+ "title": "CVE-2026-125958: N-able N-central Privilege Escalation via Unsigned Upgrade Packages",
+ "vendor": "Rapid7",
+ "published": "2026-11-30T14:00:00Z",
+ "added": "2026-11-30T14:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "N-central unsigned upgrade packages allow code execution as root",
+  "cves": [
+   "CVE-2026-125958",
+   "CVE-2026-86206",
+   "CVE-2026-86207",
+   "CVE-2026-129271"
+  ],
+  "product": "N-able N-central, all versions before 2026.4.1.57",
+  "severity": "high",
+  "exploited": "unknown",
+  "tldr": "An authenticated N-central administrator can upload an unsigned update package whose checksum is self-supplied, gaining root code execution. Fixed in 2026.4 Hotfix 5.",
+  "what_to_do": "Upgrade on-premise N-central to 2026.4.1.57 (2026.4 Hotfix 5). Hosted customers need no action.",
+  "flaw": {
+   "name": "Unsigned upgrade package code execution",
+   "score": "7.5",
+   "cwe": "CWE-494 download of code without integrity check",
+   "summary": "The N-central upgrade worker trusts a checksum supplied inside the untrusted update package, so unsigned packages run attacker scripts as root."
+  },
+  "vector": {
+   "summary": "An authenticated administrator uploads a crafted .nsp zstd archive via the uploadNsp endpoint, then starts it via the upgrade endpoint. The upgrade script runs the attacker's upgrade.sh as root through systemd-run. Chained with CVE-2026-86206 and CVE-2026-86207, the post says this gives unauthenticated root RCE.",
+   "conditions": [
+    "Administrator access required",
+    "No vendor signature check",
+    "Chains to unauthenticated RCE"
+   ],
+   "affected": [
+    "All N-central versions before 2026.4.1.57",
+    "2026.3.1.10 (PoC target)"
+   ],
+   "not_affected": [
+    "2026.4.1.57 (2026.4 Hotfix 5)",
+    "Hosted N-central (vendor-patched)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker uploads crafted .nsp zstd archive via the uploadNsp endpoint",
+   "Attacker starts processing via the version-management upgrade endpoint",
+   "ManageVersionChild.sh checks the archive against an attacker-supplied .sha2 file",
+   "Script extracts upgrade.sh without any vendor signature check",
+   "systemd-run launches upgrade.sh as root"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade on-premise N-central to 2026.4.1.57 (2026.4 Hotfix 5)",
+     "Apply 2026.3 Hotfix 3 for CVE-2026-86206 and CVE-2026-86207",
+     "Hosted N-central: vendor has already applied the fix"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict N-central web interface access to trusted admin networks",
+     "Limit administrator accounts to staff who need them",
+     "Enforce strong authentication on administrator accounts"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Monitor the appliance for unexpected root processes and systemd units",
+     "Restrict outbound network access from the appliance where possible"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Requests to /dms/rest/nac/version-management/uploadNsp",
+    "Requests to /dms/rest/nac/version-management/upgrade from unexpected accounts",
+    "Execution of /opt/nable/var/ncsai/scripts/ManageVersionChild.sh",
+    "Files named n-central-upgrade/upgrade.sh in the upgrade temp folder",
+    "systemd unit nos-upgrade in slice upgrade started outside a planned upgrade"
+   ],
+   "if_compromised": "Assume compromise if an unexpected .nsp upload or upgrade request appears, or nos-upgrade ran unplanned; rebuild the appliance and rotate all administrator and appliance credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

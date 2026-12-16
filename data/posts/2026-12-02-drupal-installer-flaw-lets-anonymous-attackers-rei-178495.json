@@ -1,0 +1,102 @@
+{
+ "id": "2026-12-02-drupal-installer-flaw-lets-anonymous-attackers-rei-178495",
+ "url": "https://www.stepsecurity.io/blog/fail2install-cve-2026-132165",
+ "title": "Fail2Install (CVE-2026-132165): Drupal Installer Flaw Lets Attackers Take Over Sites and Run Code",
+ "vendor": "StepSecurity",
+ "published": "2026-12-02T18:57:39Z",
+ "added": "2026-12-02T18:57:39Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Drupal installer flaw lets anonymous attackers reinstall live sites",
+  "cves": [
+   "CVE-2026-132165"
+  ],
+  "product": "Drupal core installer (core/install.php): 10.x before 10.6.22, 11.0.0 to 11.4.12",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Drupal's installer can reopen on a live site when the database briefly refuses connections, letting anonymous attackers take over the site and run code.",
+  "what_to_do": "Upgrade Drupal core to 10.6.22, 11.3.22 or 11.4.13, and block /core/install.php in the web server config.",
+  "flaw": {
+   "name": "Fail2Install installer re-entry",
+   "score": "",
+   "cwe": "CWE-306 missing authentication for critical function",
+   "summary": "The installer treats a database error as an empty database, so an attacker who forces brief database failures can reopen the installer on a live site."
+  },
+  "vector": {
+   "summary": "An anonymous attacker floods the site so the database refuses connections during one installer request, then submits the installer's database form to point the site at a database they control. They then create an administrator account, and can run code via a planted PHP file.",
+   "conditions": [
+    "No account needed",
+    "Reachable /core/install.php",
+    "Default Docker settings exploitable"
+   ],
+   "affected": [
+    "Drupal 10 before 10.6.22",
+    "Drupal 11.0.0 to 11.3.21",
+    "Drupal 11.4.0 to 11.4.12",
+    "Drupal 8.9 and 9 (per public write-up)"
+   ],
+   "not_affected": [
+    "Drupal 10.6.22",
+    "Drupal 11.3.22",
+    "Drupal 11.4.13",
+    "Drupal 7 and 8 before 8.9"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation on live sites was reported about a day after the fix, five days before the public write-up.",
+   "facts": [
+    "Fix released 18 Nov 2026",
+    "Exploitation first reported 19 Nov 2026 19:00 UTC",
+    "Added to CISA KEV 24 Nov 2026"
+   ]
+  },
+  "chain": [
+   "Flood site so the database refuses the installer's early connections",
+   "Installer treats the database error as an empty site, shows setup forms",
+   "Attacker submits database form, pointing the live site at their database",
+   "Attacker creates an administrator account on the reinstalled site",
+   "Optional: SQLite file saved as .php in web/modules, with PHP as site name",
+   "Request /modules/x.php/core/x.php so Apache runs the planted file"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to Drupal 10.6.22, 11.3.22 or 11.4.13",
+     "Sites on 11.2, 10.5, 9 or 8 have no fix; migrate",
+     "Rebuild containers from a fixed image and redeploy"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block /core/install.php in the virtual host, not .htaccess",
+     "Verify installer paths return 403 or 404",
+     "Cap concurrent connections per source address"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Make settings.php read-only for the web server user",
+     "Stop the web server writing to web/modules and web/themes"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "FATAL:  sorry, too many clients already (PostgreSQL log)",
+    "SQLSTATE[HY000] [1040] Too many connections (PHP or web server log)",
+    "GET or POST /core/install.php requests to an installed site",
+    "Files under web/ beginning with the text 'SQLite format 3' and a .php name",
+    "URLs containing .php/core/ in the access log"
+   ],
+   "if_compromised": "Assume compromise if installer re-entry, a settings.php 'driver' of sqlite, or a changed install time appears; restore from a pre-attack backup, rotate database credentials and site keys, and review user 1 and all administrators."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

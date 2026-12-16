@@ -1,0 +1,85 @@
+{
+ "id": "2026-12-07-pipedream-breach-workspace-invitation-flaw-leaked-f6af93",
+ "url": "https://www.stepsecurity.io/blog/pipedream-security-incident",
+ "title": "Pipedream Security Incident: Development Environment Breach, Stolen API Keys, and a Full Platform Shutdown",
+ "vendor": "StepSecurity",
+ "published": "2026-12-07T04:22:23Z",
+ "added": "2026-12-07T04:22:23Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Pipedream breach: workspace invitation flaw leaked static API keys",
+  "cves": [],
+  "product": "Pipedream platform (workspaces storing static API keys; @pipedream npm packages; pd CLI)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Attacker breached Pipedream's development environment, then exploited a workspace invitation flaw to steal customers' static API keys; platform offline since 4 December.",
+  "what_to_do": "Rotate every static API key stored in Pipedream at the issuing service, then review those services' logs from 2 December onward.",
+  "flaw": {
+   "name": "Pipedream Workspace Invitation flaw",
+   "score": "",
+   "cwe": "",
+   "summary": "An unnamed flaw in Pipedream's Workspace Invitation system let an attacker join customer workspaces and read the static API keys stored in them. No CVE or advisory has been published."
+  },
+  "vector": {
+   "summary": "The attacker exploited the Workspace Invitation system to join a limited number of customer workspaces. From there they exfiltrated static API keys and called third-party systems on behalf of end users.",
+   "conditions": [],
+   "affected": [
+    "Pipedream workspaces holding static API keys",
+    "Pipedream Connect end-user keys"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "2 December: attacker exploits a vulnerability and reaches Pipedream's development environment",
+   "Attacker copies some of Pipedream's code",
+   "3 December: attacker exploits the Workspace Invitation flaw and joins customer workspaces",
+   "Attacker exfiltrates static API keys and calls third-party services as end users",
+   "Perplexity detects misuse of the stolen keys and notifies Pipedream"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Confirm Pipedream has fixed the invitation flaw and perimeter issues before re-enabling",
+     "Pin exact @pipedream package versions and keep lockfiles committed",
+     "Reissue Slack tokens used for v2 Download File on external files"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": true,
+    "items": [
+     "Treat endpoint URLs of event sources as secrets and avoid logging them",
+     "Use OAuth short-lived tokens, scoped keys, or IP allowlists where offered",
+     "Keep development environments separate from production credentials"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": false,
+    "items": [
+     "Rotate every static API key stored in Pipedream, not waiting for notification",
+     "Audit workspace members, pending invitations and workflow code before re-enabling",
+     "Revoke and reissue OAuth grants to Pipedream as a precaution"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Reads, exports, new credentials, new webhooks or permission changes at services with Pipedream-stored keys, from 2 December onward",
+    "New API keys, OAuth apps, service accounts or users created at affected services during the window",
+    "Slack file downloads sending the bot token to hosts outside slack.com or slack-gov.com",
+    "Logged or shared endpoint URLs for ShipStation, Eventbrite, ShipEngine, ProWorkflow or Productboard event sources",
+    "Unexpected Pipedream workspace members, pending invitations or workflow code changes"
+   ],
+   "if_compromised": "Assume compromise if any static key stored in Pipedream was reachable from 2 December; rotate those keys and rebuild any pipeline or build system that shared them."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

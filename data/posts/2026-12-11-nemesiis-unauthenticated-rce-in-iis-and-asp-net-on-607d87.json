@@ -1,0 +1,98 @@
+{
+ "id": "2026-12-11-nemesiis-unauthenticated-rce-in-iis-and-asp-net-on-607d87",
+ "url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
+ "title": "NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 12)",
+ "vendor": "Unit 42 (Palo Alto Networks)",
+ "published": "2026-12-11T18:38:29Z",
+ "added": "2026-12-11T18:38:29Z",
+ "summary": {
+  "relevant": true,
+  "headline": "NemesIIS: unauthenticated RCE in IIS and ASP.NET on .NET Framework",
+  "cves": [
+   "CVE-2026-142748",
+   "CVE-2026-105519",
+   "CVE-2026-145705"
+  ],
+  "product": "Microsoft IIS and ASP.NET on .NET Framework 3.5, 4.6.2–4.7.2, 4.8 and 4.8.1; Windows http.sys (CVE-2026-145705)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "An unauthenticated crafted HTTP GET gives code execution in IIS and ASP.NET on .NET Framework. Public proofs-of-concept exist and in-the-wild exploitation, including Sorry ransomware, has been observed.",
+  "what_to_do": "Apply Microsoft's 8 December 2026 .NET Framework updates and the 10 December IIS update for CVE-2026-105519, reboot, then rotate ASP.NET machineKeys.",
+  "flaw": {
+   "name": "NemesIIS",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "A pre-authentication code-injection flaw in classic ASP.NET on .NET Framework that lets one crafted HTTP GET run code inside the IIS worker process."
+  },
+  "vector": {
+   "summary": "An attacker sends one crafted HTTP GET with an overlong multi-dot path and a cookieless session token, desynchronising IIS path parsing so VB.NET code is injected. The injected code runs inside w3wp.exe with Application Pool privileges.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Default install exploitable"
+   ],
+   "affected": [
+    ".NET Framework 3.5",
+    ".NET Framework 4.6.2–4.7.2",
+    ".NET Framework 4.8",
+    ".NET Framework 4.8.1"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "Exploitation started within hours of Microsoft's 8 December 2026 disclosure, with public proofs-of-concept already available.",
+   "facts": [
+    "Within hours of disclosure",
+    "Tracked from 9 December",
+    "Encryption within seconds of exploitation"
+   ]
+  },
+  "chain": [
+   "Exploit request with a cookieless /(X(A))/ segment injects VB.NET into an ASP.NET page",
+   "Injected code downloads a .NET assembly from a header-supplied URL and runs it in memory",
+   "Loader starts MSBuild.exe with an inline C# task that loads the encryptor in memory",
+   "Ransomware stops SQL Server and MySQL, then renames encrypted files with .sorry extension"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Apply Microsoft's 8 December 2026 .NET Framework security updates and reboot",
+     "Apply the 10 December 2026 IIS out-of-band update for CVE-2026-105519",
+     "Rotate ASP.NET machineKey values, synchronising across load-balanced IIS servers"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Use edge WAF rules as temporary cover against alternate URL encodings",
+     "Disable legacy path handling only as a temporary measure",
+     "Inventory internet-facing IIS and classic ASP.NET servers, including Exchange and SharePoint"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Run application pools with least-privilege accounts, not LocalSystem",
+     "Restrict web server access to databases, file shares and stored secrets",
+     "Block w3wp.exe from launching MSBuild.exe as a child process"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Overlong URIs containing multi-dot segments such as /.../",
+    "Cookieless session tokens such as /(X(A))/ in web logs",
+    "w3wp.exe starting MSBuild.exe, vbc.exe, cmd.exe or powershell.exe",
+    "HTTP header X-ATOUXL (variants X-BEEWOS, X-XPRKPD, X-JBWHIR)",
+    ".sorry file extension with README.md ransom note"
+   ],
+   "if_compromised": "Assume compromise if w3wp.exe spawned MSBuild.exe or shells, or machineKey theft is seen; rebuild affected servers and rotate machineKeys and any credentials in web.config."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

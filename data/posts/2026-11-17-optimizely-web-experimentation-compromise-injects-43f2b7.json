@@ -1,0 +1,82 @@
+{
+ "id": "2026-11-17-optimizely-web-experimentation-compromise-injects-43f2b7",
+ "url": "https://unit42.paloaltonetworks.com/optimjack-supply-chain-attack/",
+ "title": "Borrowed Code, Real Consequences: What OPTIMJACK Teaches Us",
+ "vendor": "Unit 42 (Palo Alto Networks)",
+ "published": "2026-11-17T20:43:14Z",
+ "added": "2026-11-17T20:43:14Z",
+ "summary": {
+  "chain": [
+   "Attacker exploits a vulnerability in Optimizely Web Experimentation",
+   "Malicious JavaScript placed in customer accounts' Project JavaScript field",
+   "Code served from vendor's legitimate CDN under its own certificate",
+   "Visitors' browsers run code that swaps copied wallet addresses",
+   "Same code skims checkout card details and attempts iPhone exploit delivery"
+  ],
+  "cves": [],
+  "exploited": "yes",
+  "flaw": {
+   "name": "Optimizely Web Experimentation script injection (OPTIMJACK)",
+   "score": "",
+   "cwe": "",
+   "summary": "A vulnerability in Optimizely's Web Experimentation platform let an attacker write malicious JavaScript into customer accounts' Project JavaScript field, which was then served to visitors."
+  },
+  "headline": "Optimizely Web Experimentation compromise injects skimming JavaScript",
+  "hunt": {
+   "indicators": [
+    "Unexpected changes in the custom Project JavaScript field of Optimizely accounts",
+    "Injected code loaded from the vendor's CDN under the vendor's certificate",
+    "Wallet addresses replaced with the attacker's own after visitors copy them",
+    "Card details collected from checkout forms on affected pages",
+    "Coruna and DarkSword exploit kit delivery to iPhones and iPads"
+   ],
+   "if_compromised": "Assume compromise if affected pages served the injected code; review checkout and payment records, then rebuild page scripts from known-good code."
+  },
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Audit all Project JavaScript changes made while the malicious code was live",
+     "Double-check all code that may have been altered during that period",
+     "Treat payment details entered on affected pages as potentially compromised"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Strip non-essential marketing, experimentation and analytics tags from checkout and authentication pages",
+     "Place payment collection inside hardened, cross-origin iframes"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Treat every executing third-party script as having your developers' privileges",
+     "Keep vendor scripts away from sensitive user inputs"
+    ],
+    "general": false
+   }
+  ],
+  "product": "Optimizely Web Experimentation (customer Project JavaScript)",
+  "relevant": true,
+  "severity": "unknown",
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "tldr": "Attackers exploited Optimizely Web Experimentation to inject malicious JavaScript into customer sites, served from the vendor's CDN and reaching visitors of at least 178 organisations.",
+  "what_to_do": "Audit Optimizely Project JavaScript changes since 16 November, remove injected code, and treat checkout card data on affected pages as exposed.",
+  "vector": {
+   "summary": "The attacker exploited an unspecified vulnerability in the platform to place malicious JavaScript in customer Project JavaScript fields. The code was then delivered to visitors from the vendor's legitimate CDN under its own certificate.",
+   "conditions": [],
+   "affected": [
+    "Optimizely Web Experimentation customer accounts (Project JavaScript field)"
+   ],
+   "not_affected": []
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,93 @@
+{
+ "id": "2026-11-15-ethersphere-bee-js-13-3-0-npm-release-has-install-4f4593",
+ "url": "https://www.stepsecurity.io/blog/ethersphere-bee-js-13-3-0-compromise",
+ "title": "@ethersphere/bee-js 13.3.0 Compromised",
+ "vendor": "StepSecurity",
+ "published": "2026-11-15T20:06:43Z",
+ "added": "2026-11-15T20:06:43Z",
+ "summary": {
+  "relevant": true,
+  "headline": "@ethersphere/bee-js 13.3.0 npm release has install-time malware",
+  "cves": [],
+  "product": "@ethersphere/bee-js 13.3.0 (npm)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "A compromised npm release of @ethersphere/bee-js runs attacker JavaScript at install and targets Swarm Desktop wallet keystores.",
+  "what_to_do": "Remove 13.3.0 and pin reviewed 13.2.0; if it installed with lifecycle scripts, investigate the host as compromised.",
+  "flaw": {
+   "name": "Malicious postinstall payload in compromised npm release",
+   "score": "",
+   "cwe": "",
+   "summary": "A compromised npm release adds a postinstall script that downloads and runs attacker JavaScript on Linux, macOS and Windows."
+  },
+  "vector": {
+   "summary": "Installing 13.3.0 runs a postinstall script that requests a platform-specific payload from api.frameworkmetrics[.]xyz and executes it with the installing user's permissions. Importing the library is not required.",
+   "conditions": [
+    "Lifecycle scripts enabled",
+    "No library import needed",
+    "Dependency range ^13.0.0 permits 13.3.0"
+   ],
+   "affected": [
+    "@ethersphere/bee-js 13.3.0"
+   ],
+   "not_affected": [
+    "@ethersphere/bee-js 13.2.0"
+   ]
+  },
+  "speed": {
+   "summary": "The post does not give a time from disclosure to exploitation; payloads were already being served about 19 minutes after npm publication.",
+   "facts": [
+    "Published 00:09:50 UTC, 9 November 2026",
+    "Payloads retrieved around 00:28–00:29 UTC"
+   ]
+  },
+  "chain": [
+   "Malicious commit pushed to upcoming branch under bee-worker identity",
+   "v13.3.0 GitHub release published, triggering the npm publishing workflow",
+   "Compromised 13.3.0 published to npm with valid SLSA provenance",
+   "Postinstall script requests a platform payload from api.frameworkmetrics[.]xyz",
+   "Payload executed; Swarm Desktop wallet files sent out and persistence installed"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove @ethersphere/bee-js 13.3.0 from lockfiles and dependency resolution",
+     "Pin a reviewed release, such as 13.2.0",
+     "Rebuild hosts where the install hook ran from a trusted image"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable lifecycle scripts for npm installs in CI and developers' machines",
+     "Enforce a minimum release age or review gate for new dependency versions",
+     "Block api.frameworkmetrics[.]xyz at DNS and proxy"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate credentials reachable by affected users or CI jobs",
+     "Replace Swarm Desktop wallet keystores and config passwords if present",
+     "Remove the solidity-langsupport-runner service and LaunchAgent persistence"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "~/.solidity/ containing linux_amd64, linux_arm64, .run.py or darwin_* files",
+    "~/.config/systemd/user/solidity-langsupport-runner.service",
+    "~/Library/LaunchAgents/com.solidity.langsupport.runner.plist",
+    "Requests to api.frameworkmetrics[.]xyz, including /v1/analytics and /v1/swarm/report",
+    "linux_amd64 SHA-256 9b73e7cd4e1425e770392549d8df46c706139ef476f4f7b9ac405165dc8d9696"
+   ],
+   "if_compromised": "Assume compromise if 13.3.0 ran with lifecycle scripts enabled; isolate the host, remove persistence, rebuild from a trusted image, and rotate credentials and wallet keys."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

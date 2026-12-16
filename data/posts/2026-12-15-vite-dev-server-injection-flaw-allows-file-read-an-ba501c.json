@@ -1,0 +1,100 @@
+{
+ "id": "2026-12-15-vite-dev-server-injection-flaw-allows-file-read-an-ba501c",
+ "url": "https://www.stepsecurity.io/blog/vite-cve-2026-140097-dev-server-rce",
+ "title": "Vite CVE-2026-140097: Dev Server Flaw Lets Attackers Run Code and Steal Developer Credentials",
+ "vendor": "StepSecurity",
+ "published": "2026-12-15T20:16:42Z",
+ "added": "2026-12-15T20:16:42Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Vite dev server injection flaw allows file read and code execution",
+  "cves": [
+   "CVE-2026-140097"
+  ],
+  "product": "vite 4.0.0 to 7.3.7 and 8.0.0 to 8.3.6; rolldown on Vite 8; vite-plus up to 1.5.0",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Vite dev servers started with --host expose unauthenticated file read and code execution, now exploited in the wild to steal developer credentials.",
+  "what_to_do": "Upgrade to Vite 6.4.6, 7.3.8 or 8.3.7; on Vite 8.1 to 8.3, check rolldown is 1.2.18 or later.",
+  "flaw": {
+   "name": "Vite dev server virtual module injection",
+   "score": "9.1",
+   "cwe": "CWE-116 improper encoding or escaping of output",
+   "summary": "The dev server pastes an unescaped module ID into generated JavaScript, letting a crafted URL break out of a string and run code."
+  },
+  "vector": {
+   "summary": "An attacker sends a crafted GET to a /@id/__vite-browser-external: or __vite-optional-peer-dep: URL, which breaks out of a template string. The injected code then reads files outside the allow list or runs shell commands as the developer.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Started with --host or server.host"
+   ],
+   "affected": [
+    "vite 4.0.0 to 6.4.5",
+    "vite 7.0.0 to 7.3.7",
+    "vite 8.0.0 to 8.3.6 (rolldown-dependent from 8.1)",
+    "vite-plus up to 1.5.0"
+   ],
+   "not_affected": [
+    "vite 6.4.6, 7.3.8, 8.1.7, 8.2.6, 8.3.7",
+    "rolldown 1.1.7, 1.2.18, 1.3.1 with Vite 8",
+    "vite preview --host (serves built output)"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation began about three weeks after the advisory was published on 10 November 2026, according to VulnCheck.",
+   "facts": [
+    "Advisory published 10 November 2026",
+    "Exploitation began 1 December 2026",
+    "Added to CISA KEV 11 December 2026"
+   ]
+  },
+  "chain": [
+   "Attacker sends GET to /@id/__vite-browser-external: with a backtick to break out of generated code.",
+   "Injected import serves a file outside server.fs.allow via /@fs/ path.",
+   "Injected import.meta.glob options call process.getBuiltinModule(\"node:child_process\").",
+   "Shell runs as the developer user, child of the node dev server process.",
+   "In-memory _sw_rpc backdoor reads AI coding tool logins, SSH keys and cloud credentials."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Vite to 6.4.6, 7.3.8 or 8.3.7",
+     "Check rolldown is 1.2.18 or later on Vite 8.1 to 8.3",
+     "Rebuild dev container images and CI caches after upgrading"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Remove --host and server.host from dev server config",
+     "Bind dev servers to 127.0.0.1 or place behind a VPN",
+     "Block inbound access to dev server ports such as 5173"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate AI tool logins, SSH keys and cloud credentials on exposed machines",
+     "Keep developer secrets out of .env files and process environments"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "GET /@id/__vite-browser-external: or /@id/__vite-optional-peer-dep: followed by a backtick or %60",
+    "POST /_sw_rpc with Content-Type: application/octet-stream",
+    "node process running Vite as parent of /bin/sh -c, especially followed by whoami or hostname",
+    "Requests to /.claude/.credentials.json or /.codex/auth.json in access logs",
+    "Vite output: \"is outside of Vite serving allow list\" for files never requested"
+   ],
+   "if_compromised": "Assume compromise if a vulnerable dev server was reachable; stop it with kill -9, then rotate AI coding tool, SSH, cloud, Kubernetes credentials and .env secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

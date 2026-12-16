@@ -1,0 +1,87 @@
+{
+ "id": "2026-11-19-vmware-vcenter-authentication-bypass-via-alternate-71189a",
+ "url": "https://www.rapid7.com/blog/post/etr-cve-2026-123890-critical-authentication-bypass-vmware-vcenter",
+ "title": "CVE-2026-123890: Critical Authentication Bypass in VMware vCenter",
+ "vendor": "Rapid7",
+ "published": "2026-11-19T21:06:24Z",
+ "added": "2026-11-19T21:06:24Z",
+ "summary": {
+  "relevant": true,
+  "headline": "VMware vCenter authentication bypass via alternate path (CVE-2026-123890)",
+  "cves": [
+   "CVE-2026-123890",
+   "CVE-2026-59309"
+  ],
+  "product": "VMware vCenter Server 8.0, 9.0.x, 9.1.x; VMware Cloud Foundation and vSphere Foundation",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Unauthenticated attackers with network access can bypass authentication in vCenter's Directory Service and gain Administrator access. CISA lists it as exploited.",
+  "what_to_do": "Upgrade vCenter to 8.0 U3m, 9.0.2.0200 or 9.1.1.0200 on an emergency basis; Quick Patch cannot apply this fix.",
+  "flaw": {
+   "name": "vCenter Directory Service authentication bypass",
+   "score": "9.8",
+   "cwe": "CWE-288 authentication bypass using an alternate path or channel",
+   "summary": "A flaw in the VMware Directory Service component of vCenter lets an attacker bypass authentication and reach the system as Administrator."
+  },
+  "vector": {
+   "summary": "An attacker with network access to an affected vCenter deployment sends requests through an alternate authentication path, without credentials, to gain Administrator access.",
+   "conditions": [
+    "No authentication",
+    "Network access to vCenter"
+   ],
+   "affected": [
+    "VMware vCenter 8.0 before 8.0 U3m",
+    "VMware vCenter 9.0.x before 9.0.2.0200",
+    "VMware vCenter 9.1.x before 9.1.1.0200",
+    "VMware Cloud Foundation 5.x before 5.2.5"
+   ],
+   "not_affected": [
+    "VMware vCenter 8.0 U3m",
+    "VMware vCenter 9.0.2.0200",
+    "VMware vCenter 9.1.1.0200"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation began before the advisory: in-the-wild use was seen as early as September 2026, ahead of the 19 November 2026 disclosure.",
+   "facts": [
+    "Exploited as early as September 2026",
+    "Advisory published 19 November 2026",
+    "CISA KEV addition 20 November 2026"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade vCenter to the fixed build for your deployment",
+     "Use the standard update mechanism; Quick Patch cannot apply this fix",
+     "Broadcom lists no workaround, so patching is the only fix"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict vCenter management interfaces to trusted administrative networks",
+     "Do not expose vCenter directly to the internet"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate Administrator and privileged service credentials after patching",
+     "Review vCenter administrator access and audit logs for unexpected sessions"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if an unpatched vCenter was reachable from untrusted networks after September 2026; rebuild it and rotate Administrator and service account credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

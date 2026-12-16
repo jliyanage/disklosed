@@ -1,0 +1,86 @@
+{
+ "id": "2026-11-20-zimbra-authorisation-bypass-allows-sending-mail-as-d7d104",
+ "url": "https://www.rapid7.com/blog/post/pt-metasploit-wrap-up-breaking-zimbra-s-identity-boundaries",
+ "title": "Metasploit Wrap Up: Breaking Zimbra's Identity Boundaries",
+ "vendor": "Rapid7",
+ "published": "2026-11-20T10:30:36Z",
+ "added": "2026-11-20T10:30:36Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Zimbra authorisation bypass allows sending mail as other mailboxes",
+  "cves": [
+   "CVE-2026-73571",
+   "CVE-2026-93637",
+   "CVE-2026-76519",
+   "CVE-2026-76461",
+   "CVE-2026-102764",
+   "CVE-2024-25420"
+  ],
+  "product": "Zimbra Network Edition (10.1.16 validated); also Cisco Secure Email Gateway, BeyondTrust Remote Support, Openfire",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Metasploit adds Zimbra auth-bypass modules; Cisco Secure Email Gateway flaws CVE-2026-76519 and CVE-2026-76461 are reported exploited in the wild.",
+  "what_to_do": "Apply vendor fixes for Zimbra and Cisco Secure Email Gateway; the post names no fixed versions.",
+  "flaw": {
+   "name": "SaveDraftRequest authorisation bypass (email impersonation)",
+   "score": "",
+   "cwe": "",
+   "summary": "An authenticated user can send mail as another local mailbox through SaveDraftRequest without a delegation grant, placing the message in the victim's Sent folder."
+  },
+  "vector": {
+   "summary": "An ordinary authenticated user sends a crafted SaveDraftRequest to act as another local mailbox. The post also describes a GraphQL authentication endpoint that skips the source-IP lockout counter.",
+   "conditions": [
+    "Authenticated user required",
+    "No delegation grant needed"
+   ],
+   "affected": [
+    "Zimbra Network Edition 10.1.16 (validated)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply vendor fixes for CVE-2026-73571 and CVE-2026-93637",
+     "Apply vendor fixes for CVE-2026-76519 and CVE-2026-76461",
+     "Check fixed versions in Zimbra and Cisco advisories; post names none"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict Zimbra SOAP and GraphQL endpoints to trusted networks",
+     "Alert on credential-stuffing spikes; IP lockout alone may not stop it"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Review mailbox delegation settings and audit unexpected Sent folder messages",
+     "Restrict write access to Cisco appliance scripts and cron-executed files"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Unexpected messages in users' Sent folders on Zimbra, sent without a delegation grant",
+    "Bursts of GraphQL authentication batches against Zimbra Network Edition",
+    "Modified /data/bin/core_watch.sh on Cisco Secure Email Gateway",
+    "Cron-driven execution of core_watch.sh every 5 minutes",
+    "Repeated failed logins from one source IP that bypass lockout"
+   ],
+   "if_compromised": "Assume compromise if core_watch.sh has changed or unexpected mail appears in Sent folders; rotate affected mailbox and admin credentials and rebuild the appliances."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

@@ -1,0 +1,83 @@
+{
+ "id": "2026-12-14-malicious-firefox-add-ons-steal-banco-do-brasil-ba-9c0258",
+ "url": "https://socket.dev/blog/malicious-firefox-add-ons-banco-do-brasil?utm_medium=feed",
+ "title": "19 Malicious Firefox Add-ons Steal Banking Credentials From Banco do Brasil Corporate Customers",
+ "vendor": "Socket",
+ "published": "2026-12-14T18:54:50Z",
+ "added": "2026-12-14T18:54:50Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious Firefox add-ons steal Banco do Brasil banking credentials",
+  "cves": [],
+  "product": "Firefox add-ons on AMO impersonating Banco do Brasil, e.g. gestor@bb[.]com[.]br 1.0.5 (19 listings)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "19 malicious Firefox add-ons posing as bank diagnostic tools steal corporate banking passwords, session cookies and one-time codes, and all remain live on AMO.",
+  "what_to_do": "Remove the listed add-on IDs from Firefox, block them by enterprise policy, and rotate banking and site passwords wherever they were installed.",
+  "flaw": {
+   "name": "Malicious Firefox add-ons for banking credential theft",
+   "score": "",
+   "cwe": "",
+   "summary": "Nineteen Firefox add-ons on Mozilla's AMO pose as bank diagnostic tools and evolve into remote-controlled trojans that harvest credentials, cookies and one-time codes."
+  },
+  "vector": {
+   "summary": "A fake bank support contact asks the victim to install a diagnostic add-on from AMO. Later updates give the add-on content scripts on every site and a command channel that the threat actor controls.",
+   "conditions": [
+    "User installs on request of fake support",
+    "Activation code lure in early builds",
+    "Later updates widen collection"
+   ],
+   "affected": [
+    "gestor@bb[.]com[.]br 1.0.5",
+    "auditoria@bb[.]com[.]br 1.0.6",
+    "seg@bb[.]com[.]br 1.0.6",
+    "diagnostico-usuarios@websessiondiagnostic[.]com 6.3.6"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Victim contacted by fake bank support and told to install a diagnostic add-on",
+   "Victim enters activation code; add-on captures Banco do Brasil login requests",
+   "Fake account-password dialog collects branch, account and 8-digit password",
+   "Later builds log keystrokes and upload cookies and storage for every site",
+   "Threat actor pushes overlays asking for one-time codes",
+   "Remote command attempts to uninstall the add-on"
+  ],
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Remove add-on IDs listed in the IOC section via about:addons",
+     "Block the listed IDs with Firefox ExtensionSettings installation_mode blocked",
+     "Refuse add-ons requested by callers posing as bank support"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Change passwords for sites used while the add-on was installed",
+     "Use a clean device to change chave J and account passwords",
+     "Sign out all sessions and have the bank end active ones"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Add-on IDs such as gestor@bb[.]com[.]br, auditoria@bb[.]com[.]br and verificacao-chavej@chavejverificacao[.]com in extensions.json",
+    "Requests to /api/*.php with X-Transport-Enc: v1 or X-Cache-Tag: v1",
+    "Client polling remote-commands.php or nx06.php every 6, 2 or 1.5 seconds",
+    "Strings div-senha-conta and /cfe-acesso/api/v2/token/ in extension code",
+    "Page with SHA-256 3fb63f17bf5581f478b90588c2d01823a6b1e104dda4c5fa3c82340a587e68f3 on NameCheap domains"
+   ],
+   "if_compromised": "Assume compromise if any listed add-on was installed; rotate Banco do Brasil chave J and account passwords, end all sessions, and rebuild the browser profile."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

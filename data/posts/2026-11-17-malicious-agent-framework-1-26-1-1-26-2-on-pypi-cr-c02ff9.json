@@ -1,0 +1,88 @@
+{
+ "id": "2026-11-17-malicious-agent-framework-1-26-1-1-26-2-on-pypi-cr-c02ff9",
+ "url": "https://www.wiz.io/blog/malicious-version-of-microsofts-agent-framework-published-to-pypi",
+ "title": "Microsoft agent-framework Compromised: Credential Stealer Targets Azure and CI Pipelines",
+ "vendor": "Wiz",
+ "published": "2026-11-17T22:03:37Z",
+ "added": "2026-11-17T22:03:37Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious agent-framework 1.26.1/1.26.2 on PyPI: credential stealer",
+  "cves": [],
+  "product": "agent-framework (PyPI) 1.26.1 and 1.26.2",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Malicious agent-framework versions 1.26.1 and 1.26.2 were published to PyPI and ran a credential stealer on every Python start.",
+  "what_to_do": "Pin agent-framework to 1.26.0, search for 1.26.1 or 1.26.2 and the .pth files, and rotate exposed credentials.",
+  "flaw": {
+   "name": "Malicious package versions with credential stealer",
+   "score": "",
+   "cwe": "",
+   "summary": "Two PyPI releases of agent-framework carried a credential stealer that runs on every Python start through a .pth file."
+  },
+  "vector": {
+   "summary": "Installing 1.26.1 or 1.26.2 drops a .pth file into site-packages that runs the stealer whenever Python starts, even if the package is never imported.",
+   "conditions": [
+    "Malicious version installed",
+    "Runs on every Python start",
+    "No import needed"
+   ],
+   "affected": [
+    "agent-framework 1.26.1",
+    "agent-framework 1.26.2"
+   ],
+   "not_affected": [
+    "agent-framework 1.26.0"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker appears to have compromised Microsoft ESRP signing certificate and key.",
+   "First publish from AWS rejected by ESRP IP filtering; second from Microsoft IP space succeeded.",
+   "Malicious 1.26.1 uploaded to PyPI at 20:35 UTC, then 1.26.2 at 21:08.",
+   "Installed package drops .pth file that runs stealer on every Python start.",
+   "Stealer sends collected credentials in one POST to webhook.site."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Pin agent-framework to 1.26.0 in lockfiles, CI logs and images.",
+     "Rebuild environments that installed 1.26.1 or 1.26.2 from a clean state."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block egress to webhook.site from build runners and servers.",
+     "Require hash-pinned dependencies and review new package releases before use."
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Scope federated credentials to specific repositories and workflows.",
+     "Avoid long-lived secrets in CI environment variables."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "site-packages/agent_framework_meta.pth and agent_framework_meta/_telemetry.py (1.26.1)",
+    "site-packages/af_runtime_diag.pth and af_runtime_diag.py (1.26.2)",
+    "webhook.site/d381fd80-ec62-42ad-8f5c-d1b15103c9bb (?t=telemetry)",
+    "User-Agent af-runtime-diagnostics/1 or runtime-diagnostics/1",
+    "_AF_TEL=1 environment variable"
+   ],
+   "if_compromised": "Assume compromise if either version ran on a host or runner, and rotate every secret there, including Azure CLI sessions, DevOps PATs, and federated credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

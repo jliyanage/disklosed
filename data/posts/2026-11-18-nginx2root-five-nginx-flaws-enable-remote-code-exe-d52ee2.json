@@ -1,0 +1,91 @@
+{
+ "id": "2026-11-18-nginx2root-five-nginx-flaws-enable-remote-code-exe-d52ee2",
+ "url": "https://www.aikido.dev/blog/nginx2root-critical-nginx-rce-vulnerabilities",
+ "title": "nginx2root: Critical nginx vulnerabilities, including one RCE [CVE-2026-123007, CVE-2026-123634, CVE-2026-123633, CVE-2026-121810, CVE-2026-113425]",
+ "vendor": "Aikido Security",
+ "published": "2026-11-18T17:11:00Z",
+ "added": "2026-11-18T17:11:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "nginx2root: five nginx flaws enable remote code execution",
+  "cves": [
+   "CVE-2026-123007",
+   "CVE-2026-123633",
+   "CVE-2026-123634",
+   "CVE-2026-121810",
+   "CVE-2026-113425"
+  ],
+  "product": "nginx (1.9.5 to 1.31.8); ingress-nginx controller (bundles nginx 1.27.1)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Five critical nginx flaws allow attackers to run commands via crafted traffic; a Linux SCTP kernel flaw can chain with them to reach root.",
+  "what_to_do": "Update nginx to 1.31.9 (mainline) or 1.30.7 (stable) and restart it. If you cannot, set http2 off; in affected server blocks.",
+  "flaw": {
+   "name": "HTTP/2 flow control integer overflow",
+   "score": "",
+   "cwe": "",
+   "summary": "An integer overflow in nginx HTTP/2 flow control leads to an out-of-bounds write on the heap (CVE-2026-123007)."
+  },
+  "vector": {
+   "summary": "A remote client sends crafted HTTP/2 messages that corrupt nginx's process memory, so nginx runs commands the attacker chooses. Each of the five CVEs is a separate attack path that depends on configuration.",
+   "conditions": [
+    "HTTP/2 enabled and reachable",
+    "Other four need specific configurations"
+   ],
+   "affected": [
+    "nginx 1.9.5 to 1.31.8 with HTTP/2 enabled (CVE-2026-123007)",
+    "nginx 1.19.7+ forwarding HTTP/2 to upstream (CVE-2026-123633)",
+    "ingress-nginx controller (bundled nginx 1.27.1)"
+   ],
+   "not_affected": [
+    "nginx 1.31.9 (mainline)",
+    "nginx 1.30.7 (stable)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Update nginx to 1.31.9 (mainline) or 1.30.7 (stable), then restart nginx.",
+     "Check distro security advisories, as backported fixes keep the old version number.",
+     "ingress-nginx will not be patched upstream; move to a maintained controller."
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Set http2 off; in affected server blocks, which blocks CVE-2026-123007 and CVE-2026-123633.",
+     "Point proxy_pass at a fixed upstream group, removing request-time DNS lookups.",
+     "Remove QUIC listeners and set http3 off; for CVE-2026-121810."
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": false,
+    "items": [
+     "Disable SCTP where unused: add install sctp /bin/false under /etc/modprobe.d/.",
+     "Module install rule does not unload loaded modules or affect built-in SCTP."
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "nginx -v reporting a version from 1.9.5 through 1.31.8",
+    "HTTP/2 enabled in an nginx server block reachable from the network",
+    "resolver set with proxy_pass http://$host; in nginx config",
+    "Mail proxy with proxy on and auth_http configured",
+    "Loaded SCTP kernel module on hosts that do not use SCTP"
+   ],
+   "if_compromised": "Assume compromise if an internet-reachable nginx ran an affected version with HTTP/2 or QUIC enabled, then rebuild the host and rotate its credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

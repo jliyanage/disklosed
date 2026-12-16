@@ -1,0 +1,85 @@
+{
+ "id": "2026-11-18-openjdk-java-unauthenticated-rce-via-malformed-bas-a3b0a6",
+ "url": "https://blog.talosintelligence.com/java4shell/",
+ "title": "CVE-2026-114938: Critical vulnerability in OpenJDK Java",
+ "vendor": "Cisco Talos",
+ "published": "2026-11-18T01:53:03Z",
+ "added": "2026-11-18T01:53:03Z",
+ "summary": {
+  "relevant": true,
+  "headline": "OpenJDK Java unauthenticated RCE via malformed Base64 (CVE-2026-114938)",
+  "cves": [
+   "CVE-2026-114938"
+  ],
+  "product": "OpenJDK Java 17.0.6 and later on x86-64 CPUs with AVX-512 VBMI enabled",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Critical OpenJDK flaw, dubbed Java4Shell, lets unauthenticated attackers run code via malformed Base64 input on AVX-512 VBMI x86-64 JVMs.",
+  "what_to_do": "Apply the OpenJDK update for CVE-2026-114938. If patching is delayed, start JVMs on x86-64 with -XX:UseAVX=2.",
+  "flaw": {
+   "name": "Java4Shell",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "Malformed Base64 input sent to an affected OpenJDK JVM can trigger remote code execution."
+  },
+  "vector": {
+   "summary": "An attacker sends malformed Base64 data in specific HTTP request fields to an affected JVM, which triggers code execution. Exposure depends on which application fields handle Base64 input.",
+   "conditions": [
+    "No authentication",
+    "AVX-512 VBMI CPU required",
+    "Implementation-specific inputs"
+   ],
+   "affected": [
+    "OpenJDK Java 17.0.6 and later",
+    "x86-64 CPUs with AVX-512 VBMI enabled"
+   ],
+   "not_affected": [
+    "x86-64 CPUs without AVX-512 VBMI",
+    "ARM-based processors"
+   ]
+  },
+  "speed": {
+   "summary": "No in-the-wild exploitation has been observed yet; Talos expects probing may begin soon after public disclosure.",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply the OpenJDK software update that fixes CVE-2026-114938",
+     "Prioritise JVMs on x86-64 hosts with AVX-512 VBMI"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Interim: start affected JVMs with -XX:UseAVX=2 on x86-64",
+     "Inspect HTTP request fields for malformed Base64 data"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run Java services with least privilege",
+     "Restrict outbound network access from application servers",
+     "Alert on application servers spawning shells"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Malformed Base64 data in specific HTTP request fields",
+    "Heavily encoded content in web requests",
+    "Web or application servers spawning shells",
+    "Arbitrary command execution from Java processes"
+   ],
+   "if_compromised": "Assume compromise if a Java application server spawned a shell or ran unexpected commands; rebuild the host and rotate any credentials it could reach."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

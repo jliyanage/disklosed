@@ -1,0 +1,91 @@
+{
+ "id": "2026-11-17-java4shell-openjdk-base64-decoder-memory-corruptio-c7ee78",
+ "url": "https://www.aikido.dev/blog/java-17-rce-vulnerability-cve-2026-114938",
+ "title": "Java4Shell: RCE flaw in OpenJDK's Base64 decoder, with affected versions and fix (CVE-2026-114938)",
+ "vendor": "Aikido Security",
+ "published": "2026-11-17T13:10:00Z",
+ "added": "2026-11-17T13:10:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Java4Shell: OpenJDK Base64 decoder memory corruption leads to RCE",
+  "cves": [
+   "CVE-2026-114938"
+  ],
+  "product": "OpenJDK Java 17, 21, 25, 27 builds before fixed versions (x86-64 with AVX-512 VBMI)",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Java4Shell (CVE-2026-114938) is a memory corruption flaw in OpenJDK's Base64 decoder that can lead to remote code execution, sometimes without authentication.",
+  "what_to_do": "Patch to Oracle 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1, or your vendor's fixed build, including JDKs bundled in applications and containers.",
+  "flaw": {
+   "name": "Java4Shell",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "A memory corruption flaw in the x86-64 Base64 decoder of OpenJDK's HotSpot runtime: an miscalculated store mask lets the optimised decoder write past the end of its output buffer."
+  },
+  "vector": {
+   "summary": "Any application that decodes attacker-controlled Base64, such as login headers or file uploads, reaches the flaw in the JIT-compiled fast path behind java.util.Base64.Decoder. Calif reports remote code execution against several default products without authentication, and others after authentication.",
+   "conditions": [
+    "Attacker-controlled Base64 input",
+    "x86-64 CPU with AVX-512 VBMI",
+    "Sometimes no authentication"
+   ],
+   "affected": [
+    "Oracle Java SE 17 before 17.0.21.1",
+    "Oracle Java SE 21 before 21.0.13.1",
+    "Oracle Java SE 25 before 25.0.5.1",
+    "Oracle Java SE 27 before 27.0.1.1"
+   ],
+   "not_affected": [
+    "Standard Java 8",
+    "Standard Java 11",
+    "ARM64 CPUs",
+    "x86-64 CPUs without AVX-512 VBMI"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Upgrade to Oracle Java 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1",
+     "Use your vendor's fixed build, e.g. Temurin 21.0.13.1+2 or Corretto 21.0.13.1.2",
+     "Patch JDKs bundled in applications and container base images"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Start affected JVMs with -XX:-UseBASE64Intrinsics as an interim workaround",
+     "Expect slower Base64 decoding; this does not replace patching",
+     "Prioritise internet-facing services that accept Base64 input"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Run Java services under least-privilege accounts",
+     "Segment internet-facing Java hosts from internal networks",
+     "Restrict egress from Java services to required destinations"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Java runtimes before 17.0.21.1, 21.0.13.1, 25.0.5.1 or 27.0.1.1 on x86-64 hosts",
+    "JVM crashes or memory leaks on Base64-decoding services, as reproduced by other researchers",
+    "JDKs bundled inside applications and container images",
+    "Linux distribution packages such as openjdk-17"
+   ],
+   "if_compromised": "Assume compromise if an internet-facing Java service on an affected build crashed or ran unexpected code, then rebuild the host and rotate its credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

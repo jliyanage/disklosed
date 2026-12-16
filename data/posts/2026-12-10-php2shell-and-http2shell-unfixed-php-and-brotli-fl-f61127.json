@@ -1,0 +1,86 @@
+{
+ "id": "2026-12-10-php2shell-and-http2shell-unfixed-php-and-brotli-fl-f61127",
+ "url": "https://www.tenable.com/blog/log4shell-5-years-later-what-we-learned-and-what-were-still-getting-wrong",
+ "title": "Log4Shell 5 years later: What we learned, and what we’re still getting wrong",
+ "vendor": "Tenable",
+ "published": "2026-12-10T14:00:00Z",
+ "added": "2026-12-10T14:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "PHP2Shell and HTTP2Shell: unfixed PHP and Brotli flaws persist",
+  "cves": [],
+  "product": "PHP (PHP2Shell); Brotli library (HTTP2Shell), bundled in Node.js, .NET, Envoy, Istio, Python clients; Log4j (Log4Shell)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Five years after Log4Shell, PHP2Shell and HTTP2Shell show shared-component flaws are still slow to fix; about half of detected assets were still detected after 30 days.",
+  "what_to_do": "Inventory bundled copies of Log4j, PHP and Brotli, patch them, restart or rebuild, then rescan to confirm the fix runs.",
+  "flaw": {
+   "name": "PHP2Shell and HTTP2Shell (Brotli2Shell)",
+   "score": "",
+   "cwe": "",
+   "summary": "Two 2026 flaws, one in PHP and one in the Brotli library, hidden inside shared components in the same way Log4Shell was."
+  },
+  "vector": {
+   "summary": "Attackers probe internet-facing PHP paths. Attacks on the 2026 flaws must be tailored to each target and usually give only limited access.",
+   "conditions": [
+    "Tailored to each target",
+    "Usually limited access",
+    "Internet-facing assets targeted"
+   ],
+   "affected": [
+    "PHP 5.4 to 7.3 (no official fix)",
+    "PHP 7.4 to 8.1 (backports only)",
+    "Brotli bundled in Node.js, .NET, Envoy, Istio, Python clients, PHP for Windows"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "Exploitation attempts appeared before patches, and CISA added both flaws to its KEV catalog within days of patches shipping.",
+   "facts": [
+    "PHP2Shell attempt seen Oct. 17, four days before patches",
+    "PHP2Shell added to KEV Oct. 26",
+    "HTTP2Shell added to KEV Oct. 27"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Restart services or rebuild containers after updating, then rescan.",
+     "Fix CISA KEV-listed flaws and internet-reachable assets first.",
+     "Patch each application that carries its own Brotli copy separately."
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": false,
+    "items": [
+     "Build an inventory of shared components, including bundled copies.",
+     "Assign a named owner to every internet-facing asset.",
+     "Retire end-of-life PHP versions before a crisis forces it."
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": false,
+    "items": [
+     "Shield internet-facing PHP assets with WAF rules while patching.",
+     "Use endpoint detection and network isolation to buy time."
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Malicious probes aimed at PHP paths in web application firewall logs",
+    "Assets still reporting PHP2Shell or HTTP2Shell findings after patching",
+    "Brotli copies bundled inside Node.js, .NET, Envoy, Istio, Python clients, PHP for Windows",
+    "Log4Shell findings reappearing on assets previously cleared"
+   ],
+   "if_compromised": "Assume compromise if an unpatched internet-facing PHP or Brotli-bundling asset was reachable during the disclosure window, and rotate its credentials and rebuild it."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

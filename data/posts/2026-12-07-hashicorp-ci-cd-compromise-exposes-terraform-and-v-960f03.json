@@ -1,0 +1,97 @@
+{
+ "id": "2026-12-07-hashicorp-ci-cd-compromise-exposes-terraform-and-v-960f03",
+ "url": "https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk",
+ "title": "Stolen HashiCorp release keys put Terraform and Vault users at risk",
+ "vendor": "Aikido Security",
+ "published": "2026-12-07T08:00:00Z",
+ "added": "2026-12-07T08:00:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "HashiCorp CI/CD compromise exposes Terraform and Vault release keys",
+  "cves": [],
+  "product": "HashiCorp Vault, Packer, dev-portal and Terraform providers (AWS, Google, Azure, HCP)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Malicious bot-pushed workflows stole HashiCorp CI/CD secrets, including release signing keys, from at least six repos including Vault and Terraform providers.",
+  "what_to_do": "Pin exact versions and commit .terraform.lock.hcl; hold automatic upgrades; use only releases published before 5 December until HashiCorp confirms rotation.",
+  "flaw": {
+   "name": "HashiCorp CI/CD secret theft via malicious workflows",
+   "score": "",
+   "cwe": "",
+   "summary": "Malicious workflows pushed by two compromised HashiCorp bot accounts stole CI/CD secrets, including release signing credentials."
+  },
+  "vector": {
+   "summary": "The attacker pushed branches and pull requests containing workflows and Go test files that run inside HashiCorp's CI and send environment secrets to external servers. Some payloads also printed secrets to public job logs.",
+   "conditions": [
+    "Bot account access",
+    "Push-triggered workflows run payloads",
+    "Pull request test jobs run payloads"
+   ],
+   "affected": [
+    "hashicorp/vault",
+    "hashicorp/packer",
+    "hashicorp/dev-portal",
+    "terraform-provider-aws, -google, -azurerm, -hcp"
+   ],
+   "not_affected": [
+    "Releases published before 5 December",
+    "Default and release branches of dev-portal (no malicious code found)"
+   ]
+  },
+  "speed": {
+   "summary": "Malicious pushes began at 13:59 UTC on 5 December; the post gives no disclosure time to measure against.",
+   "facts": [
+    "First probe push: 13:59 UTC, 5 December",
+    "Fan-out across repos over the next three hours"
+   ]
+  },
+  "chain": [
+   "Bot account pushes probe branch with workflow to hashicorp/vault",
+   "Push-triggered workflow posts repository secrets to an external tunnel",
+   "Pull request adds Go test file that collects the job environment",
+   "Second bot account edits dev-portal to dump Vercel token",
+   "Secrets sent to webhook and IP endpoints; some printed in public logs"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Pin exact provider and Vault versions, and commit .terraform.lock.hcl",
+     "Hold automatic upgrades such as Dependabot, Renovate and terraform init -upgrade",
+     "Use only HashiCorp packages published before 5 December until remediation is confirmed"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": true,
+    "items": [
+     "Verify install commands and download links against a second source",
+     "Treat releases with unusual timing, account or missing tag as suspect",
+     "Review new branches and pull requests that add workflows before CI runs them"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Rotate CI secrets, signing credentials and cloud tokens after any exposure",
+     "Use short-lived OIDC credentials scoped to a single repository",
+     "Avoid printing secrets in logs, including encoded forms"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Branches matching probe-[0-9]{4}-* or ci/envprobe-* in HashiCorp repos",
+    "Files zz_probe_6404_test.go and zz_probe_6582_test.go, or .github/workflows/zz-probe-*.yml",
+    "Accounts hc-github-team-secure-vault-core and hashibot-web",
+    "Outbound connections to 32.197.127[.]15 or 82.47.0[.]124, or lhr.life and webhook[.]site domains",
+    "Log marker PROBE6404B"
+   ],
+   "if_compromised": "Assume compromise if your CI ran any affected HashiCorp repo or provider workflow since 5 December, and rotate CI secrets, signing keys and cloud tokens."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

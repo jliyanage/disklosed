@@ -1,0 +1,61 @@
+{
+ "id": "2026-12-03-softwareok-updater-supply-chain-attack-delivers-py-c6c24f",
+ "url": "https://www.microsoft.com/en-us/security/blog/2026/12/02/unpacking-the-softwareok-attack-chain-a-python-rat-and-native-backdoor/",
+ "title": "Unpacking the SoftwareOK attack chain: A Python RAT and native backdoor",
+ "vendor": "Microsoft Security",
+ "published": "2026-12-03T02:34:26Z",
+ "added": "2026-12-03T02:34:26Z",
+ "summary": {
+  "chain": [],
+  "cves": [],
+  "exploited": "yes",
+  "flaw": {
+   "name": "Trojanised SoftwareOK diagnostic updater",
+   "score": "",
+   "cwe": "",
+   "summary": "A trusted diagnostic software updater was used as a supply-chain delivery route for a credential stealer, a Python RAT and a native backdoor."
+  },
+  "headline": "SoftwareOK updater supply-chain attack delivers Python RAT, stealer",
+  "hunt": {
+   "indicators": [],
+   "if_compromised": "Assume compromise if the SoftwareOK updater ran on a host; rotate credentials used there and rebuild the host."
+  },
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Allow updates only from verified, signed sources",
+     "Block outbound connections from updater processes not on an allowlist",
+     "Remove unneeded diagnostic utilities from endpoints"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run updater tools without administrator rights",
+     "Do not store privileged credentials on machines running updaters",
+     "Rotate exposed credentials after any suspected installation"
+    ],
+    "general": true
+   }
+  ],
+  "product": "SoftwareOK diagnostic software updater (affected versions not stated in post)",
+  "relevant": true,
+  "severity": "unknown",
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "tldr": "A trusted SoftwareOK diagnostic updater delivered a Python RAT, native backdoor and credential stealer in a supply-chain attack affecting hundreds.",
+  "what_to_do": "Block or uninstall the SoftwareOK updater until a clean version is confirmed; rotate credentials on hosts that ran it.",
+  "vector": {
+   "summary": "The malicious payload reaches machines through the software's trusted updater, so hosts that install its updates are exposed. The excerpt gives no further detail on the trigger.",
+   "conditions": [],
+   "affected": [],
+   "not_affected": []
+  }
+ },
+ "video": null,
+ "backfill": true
+}

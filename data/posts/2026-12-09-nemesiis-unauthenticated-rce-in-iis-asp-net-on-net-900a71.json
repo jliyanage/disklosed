@@ -1,0 +1,102 @@
+{
+ "id": "2026-12-09-nemesiis-unauthenticated-rce-in-iis-asp-net-on-net-900a71",
+ "url": "https://www.aikido.dev/blog/nemesiis",
+ "title": "NemesIIS: Actively exploited IIS and ASP.NET RCE, affected versions and how to fix it (CVE-2026-142748)",
+ "vendor": "Aikido Security",
+ "published": "2026-12-09T02:09:00Z",
+ "added": "2026-12-09T02:09:00Z",
+ "summary": {
+  "relevant": true,
+  "headline": "NemesIIS: unauthenticated RCE in IIS ASP.NET on .NET Framework",
+  "cves": [
+   "CVE-2026-142748",
+   "CVE-2026-105519",
+   "CVE-2026-145705"
+  ],
+  "product": "IIS and classic ASP.NET on .NET Framework 3.5 and 4.x (System.Web.dll)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Unauthenticated remote code execution in classic ASP.NET on .NET Framework, shipped with Windows IIS. CVSS 9.8. Default installs are exposed and attacks began on 9 December 2026.",
+  "what_to_do": "Install the 8 December 2026 .NET Framework update and the 10 December 2026 out-of-band IIS update for your Windows version, then restart.",
+  "flaw": {
+   "name": "NemesIIS",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "A logic flaw in the ASP.NET runtime compilation pipeline that lets a crafted request run code with the application pool's permissions, without memory corruption."
+  },
+  "vector": {
+   "summary": "An unauthenticated attacker sends a crafted HTTP request to an .aspx path using dot-only segments and IIS query rewriting. ASP.NET then compiles an attacker-chosen page, and unescaped filename characters inject VB.NET code.",
+   "conditions": [
+    "No authentication",
+    "Default install exploitable",
+    "Classic ASP.NET enabled"
+   ],
+   "affected": [
+    "ASP.NET on .NET Framework 3.5",
+    "ASP.NET on .NET Framework 4.x",
+    "Windows with IIS ASP.NET feature installed"
+   ],
+   "not_affected": [
+    "ASP.NET Core",
+    ".NET 5 and later",
+    "Machines without IIS ASP.NET feature"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation attempts were recorded the day after the flaw was disclosed.",
+   "facts": [
+    "Disclosed 8 December 2026",
+    "First attempts around 07:00 UTC, 9 December 2026",
+    "Added to CISA KEV on 9 December 2026"
+   ]
+  },
+  "chain": [
+   "Unauthenticated crafted request triggers ASP.NET compilation of a targeted page.",
+   "Injected code runs inside the IIS worker process under the app pool identity.",
+   "Attackers search configuration files for machineKey settings.",
+   "In one case, the Exchange Server Auth Certificate and private key were exported.",
+   "Attackers ran discovery commands such as whoami, hostname, ipconfig and tasklist."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Install the 8 December 2026 .NET Framework update for your Windows version.",
+     "Install the 10 December 2026 out-of-band IIS update for CVE-2026-105519.",
+     "Restart after both updates and confirm each is installed."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Use a WAF in front of internet-facing IIS if patching is delayed.",
+     "Set Switch.System.IO.UseLegacyPathHandling to false for .NET 4.x apps.",
+     "Remove Server 2012 and 2012 R2 machines from public access."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate ASP.NET machine keys if a compromise is suspected.",
+     "Isolate any server suspected of compromise.",
+     "Run application pools with least-privilege identities."
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "w3wp.exe launching vbc.exe",
+    "App_Web_*.dll assembly named after the targeted page, such as App_Web_default.aspx.*.dll",
+    "w3wp.exe child processes running whoami, hostname, ipconfig or tasklist",
+    "Cookieless (X( tokens, ... segments and /..? traversal in request logs",
+    "%E2%80%9D or %E2%80%A8 encoded in request paths"
+   ],
+   "if_compromised": "Assume compromise if an internet-facing unpatched server shows w3wp.exe compiling or spawning processes; isolate it, rotate ASP.NET machine keys and rebuild."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

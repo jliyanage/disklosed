@@ -1,0 +1,103 @@
+{
+ "id": "2026-11-18-nginx-http-2-memory-flaws-allow-unauthenticated-re-ff0c2d",
+ "url": "https://www.wiz.io/blog/nginx-http2-rce-vulnerabilities",
+ "title": "Unauthenticated Remote Code Execution in NGINX: CVE-2026-123633 and CVE-2026-123007",
+ "vendor": "Wiz",
+ "published": "2026-11-18T15:13:20Z",
+ "added": "2026-11-18T15:13:20Z",
+ "summary": {
+  "relevant": true,
+  "headline": "NGINX HTTP/2 memory flaws allow unauthenticated remote code execution",
+  "cves": [
+   "CVE-2026-123633",
+   "CVE-2026-123007",
+   "CVE-2026-121810",
+   "CVE-2026-123634",
+   "CVE-2026-113425",
+   "CVE-2026-118899",
+   "CVE-2026-120993",
+   "CVE-2026-125283",
+   "CVE-2026-123640",
+   "CVE-2026-120967"
+  ],
+  "product": "NGINX OSS and NGINX Plus (HTTP/2 enabled)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Critical unauthenticated remote code execution flaws in NGINX with HTTP/2 enabled, affecting servers even when application code is secure.",
+  "what_to_do": "Upgrade NGINX OSS to 1.30.7 stable or 1.31.9 mainline, or NGINX Plus to 37.0.8.1 or 37.3.0.1; if unable, set http2 off.",
+  "flaw": {
+   "name": "HTTP/2 use-after-free and send_window integer underflow",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "A use-after-free in HTTP/2 connection handling and an integer underflow in HTTP/2 flow control each let an unauthenticated attacker execute code on the NGINX server."
+  },
+  "vector": {
+   "summary": "An attacker who can reach the NGINX server directly sends crafted HTTP/2 traffic to trigger memory corruption and run code. The post describes no user interaction.",
+   "conditions": [
+    "No authentication",
+    "HTTP/2 enabled",
+    "Direct access to NGINX"
+   ],
+   "affected": [
+    "NGINX OSS 1.9.5 to 1.31.8 (CVE-2026-123007)",
+    "NGINX OSS 1.19.7 to 1.31.8 (CVE-2026-123633)",
+    "NGINX Plus R33 and 37.0.0 before the fixed builds"
+   ],
+   "not_affected": [
+    "NGINX OSS 1.30.7 stable or 1.31.9 mainline and later",
+    "NGINX Plus 37.0.8.1, 37.3.0.1 and later",
+    "Servers with HTTP/2 disabled"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Send a partial HEADERS frame so the HTTP/2 connection is marked reusable.",
+   "Complete the frame to start a request while the connection stays on the reusable list.",
+   "Force upstream connections when free connection slots run low.",
+   "NGINX closes the reusable connection, freeing memory the request still uses.",
+   "Request processing reuses the freed memory, leading to code execution."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade NGINX OSS to 1.30.7 stable or 1.31.9 mainline.",
+     "Upgrade NGINX Plus to 37.0.8.1 or 37.3.0.1.",
+     "Re-enable HTTP/2 only after upgrading."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Set http2 off in affected server blocks if upgrade is not immediate.",
+     "Remove the http2 parameter from listen directives, then reload NGINX.",
+     "Test application compatibility and confirm old workers have exited."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run NGINX workers with least privilege and restricted filesystem access.",
+     "Segment networks so NGINX servers reach only the backends they need."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Unexpected NGINX worker crashes",
+    "Commands launched by NGINX processes",
+    "Long-standing HTTP/2 connections sending large amounts of data",
+    "Large numbers of WINDOW_UPDATE frames from a single client"
+   ],
+   "if_compromised": "Assume compromise if NGINX workers crash unexpectedly or spawn commands, then rebuild the host and rotate any secrets and credentials it handled."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

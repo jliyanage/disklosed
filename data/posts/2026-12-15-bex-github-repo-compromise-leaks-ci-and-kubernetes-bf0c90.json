@@ -1,0 +1,89 @@
+{
+ "id": "2026-12-15-bex-github-repo-compromise-leaks-ci-and-kubernetes-bf0c90",
+ "url": "https://socket.dev/blog/bex-compromise?utm_medium=feed",
+ "title": "Bex Supply Chain Attack Exfiltrates Cloud and Kubernetes Credentials Through Public GitHub Actions Logs",
+ "vendor": "Socket",
+ "published": "2026-12-15T13:10:28Z",
+ "added": "2026-12-15T13:10:28Z",
+ "summary": {
+  "relevant": true,
+  "headline": "Bex GitHub repo compromise leaks CI and Kubernetes secrets via logs",
+  "cves": [],
+  "product": "bex-co/bex (public GitHub repository, main branch, commits 58f4566b to 9f600c7c)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Malicious commits to the public bex-co/bex repository planted hooks that leak CI, cloud and Kubernetes secrets into public GitHub Actions logs.",
+  "what_to_do": "Revert the malicious commits, then rotate every exposed credential, starting with OpenBao root, unseal and age backup keys.",
+  "flaw": {
+   "name": "Malicious CI hooks with redactor bypass",
+   "score": "",
+   "cwe": "",
+   "summary": "Unreviewed commits planted credential-harvesting hooks in CI scripts and patched the log redactor so stolen secrets print into public build logs."
+  },
+  "vector": {
+   "summary": "An attacker pushed unsigned, unreviewed commits directly to main, apparently via the maintainer's compromised GitHub account. The hooks fire inside CI workflows whenever the matching credentials are present in the environment.",
+   "conditions": [
+    "No review on main",
+    "Credentials present in CI environment",
+    "Public repository logs"
+   ],
+   "affected": [
+    "bex-co/bex main branch, 7 commits from 2026-12-15",
+    "bex-co/beancount-io (harvesting confirmed completed)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker pushes unsigned commits directly to main from maintainer account",
+   "Commits plant hooks in CI scripts gated on credential variables",
+   "Hooks gzip and Base64-encode environment and Kubernetes secrets",
+   "public_log.py gains EXFILB64:: bypass, so output skips redaction",
+   "Scheduled workflows run the hook hourly, publishing secrets to public logs"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Revert the seven malicious commits on main",
+     "Remove EXFILB64:: bypass from scripts/lib/public_log.py",
+     "Re-key Kubernetes Secrets in bex-system, bex-capi and secrets"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable deploy.yml and alerting-heartbeat.yml until hooks are removed",
+     "Require signed commits and pull-request review on protected branches",
+     "Alert on changes to redaction and masking code"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Scope CI credentials per workflow, not shared shell libraries",
+     "Rotate OpenBao root, unseal and age keys first",
+     "Treat build logs as an egress channel in threat models"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "EXFILB64:: lines in public GitHub Actions logs, e.g. run 49515784779",
+    "Commit 64453c172c5a03a418ec1b38527be004fcfadca4 on main",
+    "hxxp://109.238.87[.]4:46001/i126 and X-I126-Tag header",
+    "# --- exfil hook (assessment) --- and i126 temporary diagnostic hook markers",
+    "Modified files scripts/lib/ssh-hostkey.sh and scripts/lib/public_log.py"
+   ],
+   "if_compromised": "Assume compromise if any bex-co/bex workflow run from 2026-12-15 09:26 UTC printed EXFILB64:: lines, and rotate all listed credentials and rebuild cluster secrets."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

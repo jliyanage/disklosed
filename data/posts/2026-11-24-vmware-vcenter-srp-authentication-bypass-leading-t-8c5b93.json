@@ -1,0 +1,91 @@
+{
+ "id": "2026-11-24-vmware-vcenter-srp-authentication-bypass-leading-t-8c5b93",
+ "url": "https://www.rapid7.com/blog/post/ra-rapid7-analysis-vmware-vcenter-srp-authentication-bypass-to-root-cve-2026-123890",
+ "title": "Rapid7 Analysis: VMware vCenter SRP Authentication Bypass to Root (CVE-2026-123890)",
+ "vendor": "Rapid7",
+ "published": "2026-11-24T13:01:25Z",
+ "added": "2026-11-24T13:01:25Z",
+ "summary": {
+  "relevant": true,
+  "headline": "VMware vCenter SRP authentication bypass leading to root",
+  "cves": [
+   "CVE-2026-123890"
+  ],
+  "product": "VMware vCenter Server Appliance 8.0.2.00400 (build 23929136), tested",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Unauthenticated attacker on TCP 2012 can steal an in-progress admin SRP session key, log in as SSO administrator without a password, and reach root on vCenter Server Appliance.",
+  "what_to_do": "Upgrade vCenter 8.0 to 8.0 U3m per VMSA-2026-0009, and restrict TCP 2012 to systems that need directory-service access.",
+  "flaw": {
+   "name": "SRP session-key disclosure and authentication bypass",
+   "score": "",
+   "cwe": "",
+   "summary": "A pre-authentication RPC call returns the SRP session key for a pending login, and predictable context handles let an attacker retrieve that key."
+  },
+  "vector": {
+   "summary": "An attacker with network access to TCP 2012 creates reference SRP verifiers on anonymous RPC connections, then searches predictable UUIDv1 handles to retrieve a pending administrator login's session key.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Needs SSO principal name"
+   ],
+   "affected": [
+    "vCenter Server Appliance 8.0.2.00400, build 23929136 (tested)"
+   ],
+   "not_affected": [
+    "vCenter 8.0 U3m (fixed release for 8.0 branch)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Create reference SRP verifiers on anonymous RPC connections around a pending admin login.",
+   "Search predictable UUIDv1 context handles to recover the pending login's session key.",
+   "Complete SRP with the key to authenticate as the SSO administrator without a password.",
+   "Export the directory database via vmdirdbcp and extract the STS signing key.",
+   "Forge an administrator SAML assertion and create a local superAdmin account.",
+   "Enable SSH and Bash, then log in over SSH and escalate to root via sudo."
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade vCenter 8.0 branch to 8.0 U3m per VMSA-2026-0009.",
+     "Apply the vendor's supported update for other release branches."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Keep directory-service management interfaces reachable only by systems that need them.",
+     "Restrict TCP 2012 access to directory-service clients."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Keep SSH and Bash disabled unless needed for administration.",
+     "Monitor for unexpected local superAdmin account creation.",
+     "Rotate STS signing credentials after any suspected database export."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Repeated calls to operation 1 on SRP helper interface c7e94609-6ab0-4767-8e92-b6485bff1649 with no RPC authentication verifier",
+    "vmdird-syslog.log: \"Remote DB transfer (/storage/db/vmware-vmdir/data.mdb) granted.\"",
+    "endpoint-access.log: POST /rest/appliance/local-accounts/<username> followed by PUT /rest/appliance/access/ssh",
+    "audit.log: EXECVE /usr/sbin/useradd -m -G superAdmin",
+    "sshinfo.log: sudo entry with COMMAND=/bin/bash -i for a newly created account"
+   ],
+   "if_compromised": "Assume compromise if a data.mdb database-copy grant is followed by a new superAdmin account or SSH enablement; rotate the STS signing credential and SSO administrator credentials, then rebuild."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

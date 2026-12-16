@@ -1,0 +1,99 @@
+{
+ "id": "2026-12-11-nemesiis-unauthenticated-rce-in-net-framework-asp-db730f",
+ "url": "https://www.wiz.io/blog/blocking-active-nemesiis-exploitation-with-the-wiz-sensor",
+ "title": "Preventing Active NemesIIS (CVE-2026-142748) Exploitation with the Wiz Runtime Sensor",
+ "vendor": "Wiz",
+ "published": "2026-12-11T16:13:38Z",
+ "added": "2026-12-11T16:13:38Z",
+ "summary": {
+  "relevant": true,
+  "headline": "NemesIIS: unauthenticated RCE in .NET Framework ASP.NET",
+  "cves": [
+   "CVE-2026-142748"
+  ],
+  "product": "Microsoft .NET Framework 3.5 and 4.6.2 to 4.8.1 (ASP.NET on IIS)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Unauthenticated RCE in classic ASP.NET compilation on .NET Framework 3.5 and 4.6.2 to 4.8.1 is being actively exploited against default IIS servers.",
+  "what_to_do": "Apply Microsoft's December 8, 2026 .NET Framework security updates, restart each affected server, and rotate ASP.NET machineKey values on exposed hosts.",
+  "flaw": {
+   "name": "NemesIIS",
+   "score": "9.8",
+   "cwe": "CWE-94 code injection",
+   "summary": "A pre-authentication remote code execution flaw in the classic ASP.NET runtime compilation pipeline of .NET Framework, letting injected code run inside IIS."
+  },
+  "vector": {
+   "summary": "A single crafted HTTP request breaks out of ASP.NET runtime compilation and injects code into IIS, which runs it with the hosting web application's permissions. No custom pages are needed.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "Default install exploitable"
+   ],
+   "affected": [
+    ".NET Framework 3.5",
+    ".NET Framework 4.6.2 to 4.8.1"
+   ],
+   "not_affected": [
+    "ASP.NET Core",
+    ".NET 5+"
+   ]
+  },
+  "speed": {
+   "summary": "Scanning and exploitation began within hours of Microsoft's disclosure.",
+   "facts": [
+    "Within hours of disclosure",
+    "Dozens of exploitation clusters in first 24 hours",
+    "As little as 15 minutes from HTTP request to cloud pivot"
+   ]
+  },
+  "chain": [
+   "Path traversal and VB.NET URL injection probes against default.aspx pages",
+   "Code execution confirmed with a marker response",
+   "Windows Defender real-time protection disabled and web root excluded",
+   "Webshell iisstart.aspx planted with SYSTEM task IISCacheMaintenance for persistence",
+   "Environment secrets, IMDS role credentials and DPAPI keys harvested and exfiltrated",
+   "Encoded PowerShell loader fetches a disguised second-stage implant"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Apply Microsoft's December 8, 2026 .NET Framework security updates",
+     "Restart each affected server so IIS loads the patched runtime",
+     "Rotate ASP.NET machineKey values on hosts exposed after disclosure"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": true,
+    "items": [
+     "Remove internet exposure from unpatched IIS hosts where possible",
+     "Block NemesIIS path traversal and URL injection requests at the WAF",
+     "Inventory Windows servers running ASP.NET on .NET Framework 3.5 or 4.6.2 to 4.8.1"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Run application pools with least-privilege accounts",
+     "Restrict cloud role permissions attached to IIS hosts",
+     "Alert on Defender exclusion or real-time protection changes"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "C:\\inetpub\\wwwroot\\iisstart.aspx",
+    "C:\\ProgramData\\Microsoft\\Windows\\Caches (hidden backup webshell copy)",
+    "Scheduled task IISCacheMaintenance running as SYSTEM",
+    "%TEMP%\\CSFalconService.exe",
+    "Defender exclusion on C:\\inetpub\\wwwroot"
+   ],
+   "if_compromised": "Assume compromise if iisstart.aspx, the IISCacheMaintenance task or CSFalconService.exe appears on an internet-facing IIS host; rebuild the host and rotate machineKey, cloud, IMDS and API credentials."
+  }
+ },
+ "video": null,
+ "backfill": true
+}

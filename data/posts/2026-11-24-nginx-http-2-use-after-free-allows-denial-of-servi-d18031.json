@@ -1,0 +1,92 @@
+{
+ "id": "2026-11-24-nginx-http-2-use-after-free-allows-denial-of-servi-d18031",
+ "url": "https://unit42.paloaltonetworks.com/cve-2026-123633-nginx-http2-vulnerability/",
+ "title": "NGINX HTTP/2 Use-After-Free: CVE-2026-123633",
+ "vendor": "Unit 42 (Palo Alto Networks)",
+ "published": "2026-11-24T23:00:14Z",
+ "added": "2026-11-24T23:00:14Z",
+ "summary": {
+  "relevant": true,
+  "headline": "NGINX HTTP/2 use-after-free allows denial of service, possibly RCE",
+  "cves": [
+   "CVE-2026-123633",
+   "CVE-2026-123634"
+  ],
+  "product": "NGINX (HTTP/2) 1.19.7 to 1.30.6 and 1.31.0 to 1.31.8; NGINX Plus releases also listed by F5",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "NGINX HTTP/2 flaw lets unauthenticated clients trigger a use-after-free on proxies under connection pressure, causing denial of service; F5 says code execution may be possible if ASLR is bypassed.",
+  "what_to_do": "Upgrade to NGINX 1.30.7 (stable) or 1.31.9 (mainline), then fully restart workers; a reload keeps the old binary running.",
+  "flaw": {
+   "name": "HTTP/2 connection-state use-after-free",
+   "score": "9.2",
+   "cwe": "",
+   "summary": "An HTTP/2 connection stays marked reusable after a request starts, so NGINX can reclaim it under connection pressure and free memory the request still uses."
+  },
+  "vector": {
+   "summary": "An unauthenticated client splits an HTTP/2 HEADERS frame header, then closes abortively. When the worker runs low on connection slots, a request-time DNS socket allocation drains the connection and frees resolver state still in use.",
+   "conditions": [
+    "No authentication",
+    "Worker connections nearly exhausted",
+    "HTTP/2 enabled listener"
+   ],
+   "affected": [
+    "1.19.7 through 1.30.6",
+    "1.31.0 through 1.31.8"
+   ],
+   "not_affected": [
+    "1.30.7",
+    "1.31.9"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Send part of an HTTP/2 HEADERS frame header, then the remaining bytes",
+   "Reset the client socket abortively after the frame completes",
+   "Request-time DNS lookup opens a UDP socket, triggering a connection drain under pressure",
+   "Drain closes the live connection and frees resolver context still in use, causing use-after-free"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to NGINX 1.30.7 (stable) or 1.31.9 (mainline)",
+     "Install vendor packages that contain the CVE-2026-123633 fix",
+     "Fully restart workers after upgrade; reload keeps old binary"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable HTTP/2 on exposed listeners where the service allows it",
+     "Review variable proxy_pass, grpc_pass, fastcgi_pass, uwsgi_pass, scgi_pass targets",
+     "Raising worker_connections adds headroom but does not fix the bug"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run NGINX workers as a non-root account with minimal privileges",
+     "Enable ASLR on hosts running NGINX",
+     "Restrict outbound UDP DNS from proxy workers to known resolvers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "worker_connections are not enough, reusing connections (warn level)",
+    "Unexpected shell processes running as the NGINX worker account",
+    "Unexpected NGINX process termination near HTTP/2 traffic and connection pressure"
+   ],
+   "if_compromised": "Assume compromise if unexpected shells run as the NGINX worker account (www-data in the demo); rotate credentials and rebuild the host from a fixed NGINX build."
+  }
+ },
+ "video": null,
+ "backfill": true
+}
