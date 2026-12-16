@@ -12,6 +12,7 @@ import yaml
 
 from common import ROOT, SEEN, load_json, norm_url, save_json
 from poll_feeds import KEYWORDS, entry_date, fetch_feed, process_entry
+from sitemap_archive import archive_entries
 
 DONE = {"skipped", "irrelevant", "declined"}
 
@@ -60,6 +61,12 @@ def main():
     todo, total_kw = [], 0
     for f in cfg["feeds"]:
         entries, reached = collect(f["url"], a.since, a.max_pages)
+        if f.get("archive") and (not reached or reached[:10] > a.since):
+            have = {norm_url(e["link"]) for e in entries}
+            extra = [e for e in archive_entries(f["archive"], a.since) if norm_url(e["link"]) not in have]
+            print(f"  {f['name']}: sitemap added {len(extra)} older posts")
+            entries += extra
+            reached = min([reached] + [entry_date(e) for e in extra]) if extra else reached
         pending = [e for e in entries if seen["urls"].get(norm_url(e["link"]), "backlog") == "backlog"]
         likely = [e for e in pending if KEYWORDS.search(f"{e.get('title', '')} {e.get('summary', '')}")]
         total_kw += len(likely)

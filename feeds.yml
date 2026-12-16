@@ -17,22 +17,27 @@ feeds:
     url: https://www.microsoft.com/en-us/security/blog/feed/
   - name: Rapid7
     url: https://www.rapid7.com/blog/rss/
+    archive: https://www.rapid7.com/blog/post/   # sitemap prefix for backfilling past what the feed holds
   - name: Tenable
     url: https://www.tenable.com/blog/feed
+    archive: https://www.tenable.com/blog/   # sitemap prefix for backfilling past what the feed holds
   - name: watchTowr Labs
     url: https://labs.watchtowr.com/rss/
   # Horizon3.ai (https://horizon3.ai/feed/) blocks automated requests with a 403, so it is left out.
   - name: Cisco Talos
     url: https://blog.talosintelligence.com/rss/
+    archive: https://blog.talosintelligence.com/   # sitemap prefix for backfilling past what the feed holds
   - name: Check Point Research
     url: https://research.checkpoint.com/feed/
   - name: Qualys Threat Research
     url: https://blog.qualys.com/feed
+    archive: https://blog.qualys.com/   # sitemap prefix for backfilling past what the feed holds
   - name: Wiz
     url: https://www.wiz.io/feed/rss.xml
   - name: Aikido Security
     url: https://www.aikido.dev/blog/rss.xml
   - name: Socket
     url: https://socket.dev/api/blog/feed.atom
+    archive: https://socket.dev/blog/   # sitemap prefix for backfilling past what the feed holds
   - name: StepSecurity
     url: https://www.stepsecurity.io/blog/rss.xml
