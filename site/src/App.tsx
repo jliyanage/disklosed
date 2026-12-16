@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { StarsBackground } from './vendor/stars-background';
-import { ShimmeringText } from '@animate-ui/react/primitives/texts/shimmering';
+import { SwappingText } from '@animate-ui/react/primitives/texts/swapping';
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
 import { Fade } from '@animate-ui/react/primitives/effects/fade';
 import { Highlight, HighlightItem } from '@animate-ui/react/primitives/effects/highlight';
@@ -96,7 +96,13 @@ function Header({ base }: { base: string }) {
     <header className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-5">
       <a href={`${base}index.html`} className="no-underline">
         <h1 className="m-0 text-3xl font-bold tracking-tight">
-          <ShimmeringText text="disklosed" color="#cbd2e6" shimmeringColor="#ff4d5e" duration={1.4} />
+          {/* "disklosed" is listed twice so it lingers before swapping to the alternates */}
+          <SwappingText
+            text={['disklosed', 'disklosed', 'disklockd', 'discovrd', 'disclosed']}
+            duration={1800}
+            stagger={0.05}
+            className="brand-shimmer"
+          />
         </h1>
       </a>
       <p className="m-0 text-sm text-neutral-400">Vendor vulnerability write-ups, boiled down</p>
