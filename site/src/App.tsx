@@ -253,6 +253,92 @@ function Topics({ labels, counts, value, onChange }: {
 
 const topicFromHash = () => decodeURIComponent(window.location.hash.slice(1)) || 'any';
 
+// ---------------------------------------------------------------- weeks, search, compact rows
+const DAY = 864e5;
+const weekStart = (iso?: string) => {
+  const d = new Date(iso || 0);
+  const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return t - ((new Date(t).getUTCDay() + 6) % 7) * DAY; // Monday 00:00 UTC
+};
+const short = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+function weekLabel(start: number) {
+  const now = weekStart(new Date().toISOString());
+  if (start === now) return 'This week';
+  if (start === now - 7 * DAY) return 'Last week';
+  const endT = start + 6 * DAY;
+  const a = new Date(start), b = new Date(endT);
+  return a.getUTCMonth() === b.getUTCMonth()
+    ? `${a.getUTCDate()}–${b.getUTCDate()} ${short(endT).split(' ')[1]}`
+    : `${short(start)} – ${short(endT)}`;
+}
+const weekChip = (start: number) => {
+  const l = weekLabel(start);
+  return l.includes('week') ? l : short(start);
+};
+
+const searchText = (p: Post) =>
+  [p.title, p.vendor, p.summary?.headline, p.summary?.product, ...(p.summary?.cves ?? []), ...(p.members ?? []).map((m) => m.vendor)]
+    .filter(Boolean).join(' ').toLowerCase();
+
+const SEV_DOT: Record<string, string> = {
+  critical: 'bg-red-500', high: 'bg-amber-400', medium: 'bg-blue-400', low: 'bg-neutral-500', unknown: 'bg-neutral-700',
+};
+
+function Row({ p, base, open, onToggle }: { p: Post; base: string; open: boolean; onToggle: () => void }) {
+  const s = p.summary ?? {};
+  return (
+    <li className={cn('border-b border-white/5 last:border-0', open && 'bg-white/[0.04]')}>
+      <button
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-2.5 text-left transition-colors hover:bg-white/[0.05]"
+      >
+        <span title={s.severity} className={cn('h-2 w-2 shrink-0 rounded-full', SEV_DOT[s.severity ?? 'unknown'])} />
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 text-sm leading-snug font-medium text-white sm:block sm:truncate">{headline(p)}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-neutral-500">
+            <span>{p.vendor}{p.members?.length ? ` · ${p.members.length} write-ups` : ''}</span>
+            {(s.cves ?? []).slice(0, 1).map((c) => <span key={c} className="font-mono text-neutral-400">{c}</span>)}
+          </span>
+        </span>
+        <span className="hidden shrink-0 items-center gap-1.5 sm:flex">
+          {s.exploited === 'yes' && <Chip className="bg-red-500 text-white ring-red-400">EXPLOITED</Chip>}
+          {!!p.kev?.length && <Chip className="bg-amber-400/15 text-amber-200 ring-amber-400/50">KEV</Chip>}
+          {p.video && <Chip className="bg-violet-500/15 text-violet-300 ring-violet-500/40">▶</Chip>}
+        </span>
+        {s.exploited === 'yes' && <span title="Exploited" className="shrink-0 text-[10px] font-bold text-red-400 sm:hidden">EXP</span>}
+        <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-neutral-500 sm:w-12">
+          {p.published ? short(Date.parse(p.published)) : ''}
+        </span>
+        <span className={cn('shrink-0 text-neutral-500 transition-transform', open && 'rotate-90')}>›</span>
+      </button>
+      {open && (
+        <div className="px-4 pt-1 pb-4 pl-9">
+          <Meta p={p} />
+          {s.tldr && <p className="mt-2 mb-0 text-sm leading-relaxed text-neutral-300">{s.tldr}</p>}
+          {s.what_to_do && (
+            <p className="mt-3 mb-0 rounded-r-lg border-l-4 border-emerald-400 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-50">
+              <strong>Do:</strong> {s.what_to_do}
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+            <a href={`${base}posts/${p.id}.html`}
+              className="rounded-full bg-[#ff4d5e] px-3 py-1 font-semibold text-white no-underline hover:bg-[#ff6b79]">
+              Full write-up →
+            </a>
+            {(p.members ?? []).filter((m) => m.id !== p.id).map((m) => (
+              <a key={m.id} href={`${base}posts/${m.id}.html`}
+                className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-neutral-300 no-underline hover:text-white">
+                {m.vendor}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
 function IndexPage({ data }: { data: PageData }) {
   const [filter, setFilter] = React.useState('all');
   const labels = data.categories ?? {};
@@ -261,71 +347,110 @@ function IndexPage({ data }: { data: PageData }) {
     setTopicState(t);
     history.replaceState(null, '', t === 'any' ? window.location.pathname : `#${encodeURIComponent(t)}`);
   };
-  const byKind = data.posts.filter((p) =>
+  const [q, setQ] = React.useState('');
+  const [openRow, setOpenRow] = React.useState<string | null>(null);
+  const [openWeeks, setOpenWeeks] = React.useState<Set<number> | null>(null); // null = default (newest two open)
+
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const searched = terms.length ? data.posts.filter((p) => { const t = searchText(p); return terms.every((w) => t.includes(w)); }) : data.posts;
+  const byKind = searched.filter((p) =>
     filter === 'exploited' ? p.summary?.exploited === 'yes'
       : filter === 'critical' ? p.summary?.severity === 'critical'
       : filter === 'kev' ? !!p.kev?.length
       : filter === 'video' ? !!p.video
       : true,
   );
-  // topic counts follow the first row, so the numbers match what a click will show
+  // topic counts follow the filters above, so the numbers match what a click will show
   const counts: Record<string, number> = {};
   for (const p of byKind) for (const c of p.categories ?? []) counts[c] = (counts[c] ?? 0) + 1;
   const shown = topic === 'any' ? byKind : byKind.filter((p) => p.categories?.includes(topic));
+
+  const weeks: { start: number; posts: Post[] }[] = [];
+  for (const p of shown) {
+    const w = weekStart(p.published);
+    const last = weeks[weeks.length - 1];
+    if (last && last.start === w) last.posts.push(p);
+    else {
+      const found = weeks.find((x) => x.start === w);
+      if (found) found.posts.push(p); else weeks.push({ start: w, posts: [p] });
+    }
+  }
+  weeks.sort((a, b) => b.start - a.start);
+  const filtering = terms.length > 0 || filter !== 'all' || topic !== 'any';
+  const isOpen = (w: number, i: number) => (openWeeks ? openWeeks.has(w) : filtering || i < 2);
+  const setWeek = (w: number, i: number, open: boolean) => {
+    const cur = new Set(openWeeks ?? weeks.filter((x, j) => isOpen(x.start, j)).map((x) => x.start));
+    if (open) cur.add(w); else cur.delete(w);
+    setOpenWeeks(cur);
+  };
+  const jump = (w: number, i: number) => {
+    setWeek(w, i, true);
+    requestAnimationFrame(() => document.getElementById(`w${w}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
   return (
     <>
       <Stats posts={data.posts} />
       <Signup user={data.newsletter} />
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <Filters value={filter} onChange={setFilter} />
-        <span className="text-xs text-neutral-500">{shown.length} {shown.length === 1 ? 'entry' : 'entries'}</span>
+      <div className="relative mb-3">
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => { setQ(e.target.value); setOpenWeeks(null); }}
+          placeholder="Search CVE, product or vendor"
+          aria-label="Search posts"
+          className="w-full rounded-full border border-white/10 bg-black/40 px-4 py-2 pl-9 text-sm text-white placeholder-neutral-500 outline-none backdrop-blur-sm focus:border-[#ff4d5e]/60"
+        />
+        <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 fill-none stroke-neutral-500" strokeWidth="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+        </svg>
+      </div>
+      <div className="mb-3 flex items-center justify-between gap-3 overflow-x-auto">
+        <Filters value={filter} onChange={(v) => { setFilter(v); setOpenWeeks(null); }} />
+        <span className="shrink-0 text-xs text-neutral-500">{shown.length} {shown.length === 1 ? 'entry' : 'entries'}</span>
       </div>
       {Object.keys(labels).length > 0 && (
         <div className="mb-4">
-          <Topics labels={labels} counts={counts} value={topic} onChange={setTopic} />
+          <Topics labels={labels} counts={counts} value={topic} onChange={(t) => { setTopic(t); setOpenWeeks(null); }} />
         </div>
       )}
-      {shown.length === 0 && <p className="text-neutral-400">Nothing here yet.</p>}
-      <Highlight
-        hover
-        click={false}
-        mode="parent"
-        controlledItems
-        className="rounded-2xl bg-white/[0.07] ring-1 ring-[#ff4d5e]/40"
-        containerClassName="flex flex-col gap-3"
-      >
-        <>
-          {shown.map((p, i) => (
-            <Fade key={p.id} inView delay={Math.min(i, 8) * 40}>
-              <HighlightItem value={p.id}>
-                <div className="relative z-[1] rounded-2xl border border-white/10 bg-[#0b1020]/35 p-5 backdrop-blur-sm">
-                  <Meta p={p} />
-                  <h2 className="mt-2 mb-1 text-lg leading-snug font-semibold">
-                    <a href={`${data.base}posts/${p.id}.html`} className="text-white no-underline after:absolute after:inset-0 after:content-['']">
-                      {headline(p)}
-                    </a>
-                  </h2>
-                  {p.summary?.tldr && <p className="m-0 text-sm leading-relaxed text-neutral-300">{p.summary.tldr}</p>}
-                  {!!p.members?.length && (
-                    <div className="relative z-[2] mt-3 flex flex-wrap items-center gap-1.5 text-xs text-neutral-400">
-                      <span>{p.members.length} write-ups:</span>
-                      {p.members.map((m) => (
-                        <a
-                          key={m.id}
-                          href={`${data.base}posts/${m.id}.html`}
-                          className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-neutral-200 no-underline hover:border-[#ff4d5e]/50 hover:text-white"
-                        >
-                          {m.vendor}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </HighlightItem>
-            </Fade>
+      {weeks.length > 1 && (
+        <nav className="sticky top-0 z-20 -mx-4 mb-3 flex gap-1.5 overflow-x-auto border-b border-white/10 bg-[#05070f]/85 px-4 py-2 backdrop-blur-md [scrollbar-width:none]">
+          {weeks.map((w, i) => (
+            <button key={w.start} onClick={() => jump(w.start, i)}
+              className="shrink-0 cursor-pointer rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] whitespace-nowrap text-neutral-300 hover:text-white">
+              {weekChip(w.start)} <span className="text-neutral-500">{w.posts.length}</span>
+            </button>
           ))}
-        </>
-      </Highlight>
+        </nav>
+      )}
+      {shown.length === 0 && <p className="text-neutral-400">Nothing matches.</p>}
+      <div className="flex flex-col gap-3">
+        {weeks.map((w, i) => {
+          const open = isOpen(w.start, i);
+          const exp = w.posts.filter((p) => p.summary?.exploited === 'yes').length;
+          return (
+            <section key={w.start} id={`w${w.start}`} className="scroll-mt-14 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1020]/50 backdrop-blur-sm">
+              <button onClick={() => setWeek(w.start, i, !open)} aria-expanded={open}
+                className="flex w-full cursor-pointer items-center gap-3 border-0 bg-white/[0.03] px-4 py-2.5 text-left hover:bg-white/[0.06]">
+                <span className={cn('text-neutral-500 transition-transform', open && 'rotate-90')}>›</span>
+                <span className="flex-1 text-sm font-semibold text-white">{weekLabel(w.start)}</span>
+                <span className="text-xs text-neutral-500">
+                  {w.posts.length} {w.posts.length === 1 ? 'entry' : 'entries'}{exp ? <> · <span className="text-red-400">{exp} exploited</span></> : ''}
+                </span>
+              </button>
+              {open && (
+                <ul className="m-0 list-none border-t border-white/10 p-0">
+                  {w.posts.map((p) => (
+                    <Row key={p.id} p={p} base={data.base} open={openRow === p.id}
+                      onToggle={() => setOpenRow(openRow === p.id ? null : p.id)} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
     </>
   );
 }

@@ -232,9 +232,9 @@ def index_html(posts):
 {f'<p class="tldr">{e(s["tldr"])}</p>' if s.get("tldr") else ''}{also}</article>""")
     body = signup() + ("\n".join(cards) or '<p class="empty">No posts yet. The feed poller runs every six hours.</p>')
     brief = []
-    for g in groups[:300]:
+    for g in groups:
         b = {k: v for k, v in g.items() if k != "summary"}
-        b["summary"] = {k: (g.get("summary") or {}).get(k) for k in ("headline", "cves", "severity", "exploited", "tldr")}
+        b["summary"] = {k: (g.get("summary") or {}).get(k) for k in ("headline", "cves", "severity", "exploited", "tldr", "what_to_do", "product")}
         brief.append(b)
     return page(SITE_TITLE, body, data={"page": "index", "posts": brief})
 
