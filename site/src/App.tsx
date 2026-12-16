@@ -91,18 +91,30 @@ function Meta({ p }: { p: Post }) {
   );
 }
 
+// Long hold on the real name, then a quick run through the variants and back.
+const BRAND_SCHEDULE: [string, number][] = [
+  ['disklosed', 7000],
+  ['diskovered', 750],
+  ['disklaimed', 750],
+  ['disklockd', 750],
+];
+
+function BrandTitle() {
+  const [step, setStep] = React.useState(0);
+  React.useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setTimeout(() => setStep((i) => (i + 1) % BRAND_SCHEDULE.length), BRAND_SCHEDULE[step][1]);
+    return () => clearTimeout(t);
+  }, [step]);
+  return <SwappingText text={BRAND_SCHEDULE[step][0]} stagger={0.03} className="brand-shimmer" />;
+}
+
 function Header({ base }: { base: string }) {
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-5">
       <a href={`${base}index.html`} className="no-underline">
         <h1 className="m-0 text-3xl font-bold tracking-tight">
-          {/* "disklosed" is listed twice so it lingers before swapping to the alternates */}
-          <SwappingText
-            text={['disklosed', 'disklosed', 'disklockd', 'discovrd', 'disclosed']}
-            duration={1800}
-            stagger={0.05}
-            className="brand-shimmer"
-          />
+          <BrandTitle />
         </h1>
       </a>
       <p className="m-0 text-sm text-neutral-400">Vendor vulnerability write-ups, boiled down</p>
