@@ -10,16 +10,15 @@ settings:
 feeds:
   - name: Unit 42 (Palo Alto Networks)
     url: https://unit42.paloaltonetworks.com/feed/
-  - name: Microsoft Security Response Center
-    url: https://msrc.microsoft.com/blog/feed
+  - name: Microsoft Security
+    url: https://www.microsoft.com/en-us/security/blog/feed/
   - name: Rapid7
     url: https://www.rapid7.com/blog/rss/
   - name: Tenable
     url: https://www.tenable.com/blog/feed
   - name: watchTowr Labs
     url: https://labs.watchtowr.com/rss/
-  - name: Horizon3.ai
-    url: https://horizon3.ai/feed/
+  # Horizon3.ai (https://horizon3.ai/feed/) blocks automated requests with a 403, so it is left out.
   - name: Cisco Talos
     url: https://blog.talosintelligence.com/rss/
   - name: Check Point Research

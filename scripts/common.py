@@ -18,7 +18,7 @@ SEEN = ROOT / "data" / "seen.json"
 
 SUMMARY_MODEL = os.environ.get("SUMMARY_MODEL", "claude-haiku-5-5")
 SPEC_MODEL = os.environ.get("SPEC_MODEL", "claude-sonnet-5-5")
-UA = "Mozilla/5.0 (compatible; cve-explainer-bot/1.0; +https://github.com)"
+UA = "Mozilla/5.0 (compatible; disklosed-bot/1.0; +https://github.com)"
 MAX_ARTICLE_CHARS = 80_000
 
 
@@ -137,7 +137,7 @@ Rules:
 - severity: from the post's CVSS or rating; "unknown" if the post gives none.
 - exploited: "yes" only if the post says it is exploited in the wild.
 - tldr: one sentence, at most 30 words.
-- what_to_do: one sentence, at most 25 words, concrete (patch to version X, disable Y).
+- what_to_do: one sentence, at most 25 words, concrete (patch to version X, disable Y). Vendor-neutral: never recommend the blog author's own products or services.
 - key_points: at most 3 items, each at most 15 words. Exact versions, numbers and dates from the post only.
 - Every fact must come from the post. Never invent versions, scores or dates. British spelling."""
 

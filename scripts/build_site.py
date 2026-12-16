@@ -9,8 +9,9 @@ from pathlib import Path
 from common import ROOT, all_posts
 
 OUT = ROOT / "_site"
-SITE_TITLE = os.environ.get("SITE_TITLE", "CVE Explainer")
+SITE_TITLE = os.environ.get("SITE_TITLE", "disklosed")
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
+NEWSLETTER = os.environ.get("BUTTONDOWN_USERNAME", "").strip()  # repo variable; signup form is hidden until set
 e = html.escape
 
 CSS = """
@@ -28,7 +29,12 @@ header.site h1{font-size:22px;margin:0}header.site h1 a{color:var(--tx);text-dec
 .itw{background:#ff4d5e;color:#fff;border-color:#ff4d5e}.cve{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--tx)}
 .tldr{margin:6px 0 0}.do{margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--grn);background:#35d39a12}
 ul.kp{margin:10px 0 0;padding-left:20px;color:#cfd5ea}video{width:100%;border-radius:10px;margin:14px 0 4px;background:#000}
-.empty{color:var(--mut)}footer{margin-top:40px;color:var(--mut);font-size:13px}
+.empty{color:var(--mut)}
+.signup{background:linear-gradient(135deg,#151c38,#1b1640);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 22px}
+.signup h3{margin:0 0 4px;font-size:16px}.signup p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.signup form{display:flex;gap:8px;flex-wrap:wrap}.signup input[type=email]{flex:1;min-width:200px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#0b1020;color:var(--tx);font:inherit}
+.signup button{padding:9px 16px;border-radius:8px;border:0;background:var(--red);color:#fff;font-weight:600;font:inherit;cursor:pointer}
+.brand{letter-spacing:-.5px}.brand b{color:var(--red)}footer{margin-top:40px;color:var(--mut);font-size:13px}
 """
 
 
@@ -38,11 +44,27 @@ def page(title, body, depth=0):
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title>
 <link rel="alternate" type="application/rss+xml" title="{e(SITE_TITLE)}" href="{up}feed.xml">
 <style>{CSS}</style></head><body><main>
-<header class="site"><h1><a href="{up}index.html">{e(SITE_TITLE)}</a></h1><p>Minimal summaries of vendor vulnerability write-ups</p></header>
+<header class="site"><h1 class="brand"><a href="{up}index.html">{brand()}</a></h1><p>Vendor vulnerability write-ups, boiled down</p></header>
 {body}
 <footer>Summaries are written automatically by Claude from each vendor's post and can be wrong. Always check the original before acting.
 {f' · <a href="https://github.com/{e(REPO)}">Source</a>' if REPO else ''} · <a href="{up}feed.xml">RSS</a></footer>
 </main></body></html>"""
+
+
+def brand():
+    t = e(SITE_TITLE)
+    return t.replace("k", "<b>k</b>", 1) if SITE_TITLE == "disklosed" else t
+
+
+def signup():
+    if not NEWSLETTER:
+        return ""
+    u = e(NEWSLETTER)
+    return f"""<section class="signup"><h3>The weekly disklosed digest</h3>
+<p>Every vulnerability write-up from the week, boiled down to a line or two. One email, every Monday morning.</p>
+<form action="https://buttondown.com/api/emails/embed-subscribe/{u}" method="post" target="_blank">
+<input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
+<input type="hidden" value="1" name="embed"><button type="submit">Subscribe</button></form></section>"""
 
 
 def safe_url(u):
@@ -86,7 +108,8 @@ def post_html(p):
 {f'<p class="do"><strong>Do:</strong> {e(s["what_to_do"])}</p>' if s.get("what_to_do") else ''}
 {f'<ul class="kp">{kp}</ul>' if kp else ''}
 {vid}
-<p class="meta">Source: <a href="{e(safe_url(p["url"]))}" rel="noopener">{e(p.get("title") or p["url"])}</a></p></article>"""
+<p class="meta">Source: <a href="{e(safe_url(p["url"]))}" rel="noopener">{e(p.get("title") or p["url"])}</a></p></article>
+{signup()}"""
     return page(headline(p), body, depth=1)
 
 
@@ -96,7 +119,7 @@ def index_html(posts):
         s = p.get("summary") or {}
         cards.append(f"""<article class="card">{meta(p)}<h2><a href="posts/{e(p['id'])}.html">{e(headline(p))}</a></h2>
 {f'<p class="tldr">{e(s["tldr"])}</p>' if s.get("tldr") else ''}</article>""")
-    body = "\n".join(cards) or '<p class="empty">No posts yet. The feed poller runs every six hours.</p>'
+    body = signup() + ("\n".join(cards) or '<p class="empty">No posts yet. The feed poller runs every six hours.</p>')
     return page(SITE_TITLE, body)
 
 

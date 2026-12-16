@@ -1,4 +1,4 @@
-# CVE Explainer
+# disklosed
 
 A static site (GitHub Pages) of super-minimal summaries of security vendors' vulnerability write-ups, plus narrated explainer videos on demand.
 
@@ -12,7 +12,18 @@ A static site (GitHub Pages) of super-minimal summaries of security vendors' vul
 3. **Label**: create an issue label named `video` (the issue form uses it).
 4. Run **Actions → Poll vendor feeds → Run workflow** once to fill the site.
 
-Site URL: `https://<owner>.github.io/cve-explainer/`
+Site URL: https://jliyanage.github.io/disklosed/
+
+## Newsletter (Buttondown)
+
+The site shows a signup box and `Weekly digest email` sends the past week's summaries every Monday 7:13 AM Melbourne time.
+
+1. Create a free account at [buttondown.com](https://buttondown.com) with the newsletter username `disklosed` and confirm your email address.
+2. Settings → Secrets and variables → Actions → **Variables**: `BUTTONDOWN_USERNAME` = your Buttondown username (turns the signup box on).
+3. Same page → **Secrets**: `BUTTONDOWN_API_KEY` = the key from Buttondown → Settings → API.
+4. Optional: run the workflow by hand with "dry run" ticked to preview the email in the log.
+
+Sponsorship: put Markdown in `sponsor.md` at the repo root and it appears near the top of the next digest. Delete the file to remove it.
 
 ## Ask for a video
 
@@ -27,7 +38,8 @@ Either open an issue with the **Make an explainer video** form and paste the URL
 | Video scenes, look, timing | `scripts/cvevideo.py`, `scripts/spec.example.json` |
 | Video script rules / model | `scripts/make_video.py` (`SPEC_SYSTEM`), `SPEC_MODEL` |
 | Voice | `VOICE` env or `--voice` (default `bf_emma`) |
-| Site look | `scripts/build_site.py` |
+| Site look, signup box | `scripts/build_site.py` |
+| Digest email | `scripts/weekly_digest.py` |
 
 To re-render a video after hand-editing its script, run `make_video.py URL --spec data/specs/<id>.json --kokoro-dir DIR` locally.
 
