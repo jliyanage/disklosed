@@ -38,8 +38,11 @@ Either open an issue with the **Make an explainer video** form and paste the URL
 | Video scenes, look, timing | `scripts/cvevideo.py`, `scripts/spec.example.json` |
 | Video script rules / model | `scripts/make_video.py` (`SPEC_SYSTEM`), `SPEC_MODEL` |
 | Voice | `VOICE` env or `--voice` (default `bf_emma`) |
-| Site look, signup box | `scripts/build_site.py` |
+| Site look (React + [Animate UI](https://animate-ui.com), Stars background) | `site/src/App.tsx` |
+| Page shells, no-JS fallback, RSS | `scripts/build_site.py` |
 | Digest email | `scripts/weekly_digest.py` |
+
+To preview the site locally: `python scripts/build_site.py && (cd site && npm ci && npm run build)`, then serve `_site/`.
 
 To re-render a video after hand-editing its script, run `make_video.py URL --spec data/specs/<id>.json --kokoro-dir DIR` locally.
 

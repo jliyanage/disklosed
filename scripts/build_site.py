@@ -2,6 +2,7 @@
 """Build the static site from data/posts/*.json into _site/ (index, one page per post, an RSS feed)."""
 import datetime as dt
 import html
+import json
 import os
 import shutil
 from pathlib import Path
@@ -38,17 +39,28 @@ ul.kp{margin:10px 0 0;padding-left:20px;color:#cfd5ea}video{width:100%;border-ra
 """
 
 
-def page(title, body, depth=0):
+def page(title, body, depth=0, data=None):
+    """HTML shell. The plain markup inside #root is the no-JavaScript fallback; the React app in
+    site/ (Animate UI, Stars background) replaces it using the JSON in #page-data."""
     up = "../" * depth
+    blob = ""
+    if data is not None:
+        data = {**data, "base": up or "./", "newsletter": NEWSLETTER, "repo": REPO}
+        blob = ('<script id="page-data" type="application/json">'
+                + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+                + f'<script type="module" src="{up}assets/app.js"></script>')
     return f"""<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title>
+<meta name="description" content="Security vendors' vulnerability write-ups, boiled down to a line or two.">
 <link rel="alternate" type="application/rss+xml" title="{e(SITE_TITLE)}" href="{up}feed.xml">
-<style>{CSS}</style></head><body><main>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2305070f%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27%23ff4d5e%27%3Ek%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="{up}assets/app.css">
+<style>{CSS}</style></head><body><div id="root"><main>
 <header class="site"><h1 class="brand"><a href="{up}index.html">{brand()}</a></h1><p>Vendor vulnerability write-ups, boiled down</p></header>
 {body}
 <footer>Summaries are written automatically by Claude from each vendor's post and can be wrong. Always check the original before acting.
 {f' · <a href="https://github.com/{e(REPO)}">Source</a>' if REPO else ''} · <a href="{up}feed.xml">RSS</a></footer>
-</main></body></html>"""
+</main></div>{blob}</body></html>"""
 
 
 def brand():
@@ -110,7 +122,7 @@ def post_html(p):
 {vid}
 <p class="meta">Source: <a href="{e(safe_url(p["url"]))}" rel="noopener">{e(p.get("title") or p["url"])}</a></p></article>
 {signup()}"""
-    return page(headline(p), body, depth=1)
+    return page(headline(p), body, depth=1, data={"page": "post", "posts": [p]})
 
 
 def index_html(posts):
@@ -120,7 +132,11 @@ def index_html(posts):
         cards.append(f"""<article class="card">{meta(p)}<h2><a href="posts/{e(p['id'])}.html">{e(headline(p))}</a></h2>
 {f'<p class="tldr">{e(s["tldr"])}</p>' if s.get("tldr") else ''}</article>""")
     body = signup() + ("\n".join(cards) or '<p class="empty">No posts yet. The feed poller runs every six hours.</p>')
-    return page(SITE_TITLE, body)
+    brief = [{k: v for k, v in p.items() if k not in ("added",)} | {"added": p.get("added")} for p in posts[:300]]
+    for b in brief:
+        if b.get("summary"):
+            b["summary"] = {k: b["summary"].get(k) for k in ("headline", "cves", "severity", "exploited", "tldr")}
+    return page(SITE_TITLE, body, data={"page": "index", "posts": brief})
 
 
 def rss(posts, base):
