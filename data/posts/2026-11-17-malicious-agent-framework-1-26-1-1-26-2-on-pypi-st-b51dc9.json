@@ -84,6 +84,12 @@
    "if_compromised": "Assume compromise if either version was installed on any machine or CI runner since Nov 17, and rotate every reachable Azure, GitHub, npm, PyPI and Hugging Face token."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-17-malicious-agent-framework-1-26-1-1-26-2-on-pypi-st-b51dc9/2026-11-17-malicious-agent-framework-1-26-1-1-26-2-on-pypi-st-b51dc9.mp4",
+  "tag": "video-2026-11-17-malicious-agent-framework-1-26-1-1-26-2-on-pypi-st-b51dc9",
+  "seconds": 154,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:09Z"
+ },
  "backfill": true
 }

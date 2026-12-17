@@ -89,6 +89,12 @@
    "if_compromised": "Assume compromise if an unpatched vCenter was reachable over LDAP from untrusted networks, and rebuild it and rotate all vCenter and connected credentials."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-25-vmware-vcenter-directory-service-authentication-by-c2d9c9/2026-11-25-vmware-vcenter-directory-service-authentication-by-c2d9c9.mp4",
+  "tag": "video-2026-11-25-vmware-vcenter-directory-service-authentication-by-c2d9c9",
+  "seconds": 106,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:58:24Z"
+ },
  "backfill": true
 }

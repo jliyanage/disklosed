@@ -86,5 +86,11 @@
    "if_compromised": "Assume compromise if an affected device was internet-exposed before patching; rebuild it from a clean image and rotate VPN and admin credentials."
   }
  },
- "video": null
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-16-cisco-asa-ftd-vpn-web-server-heap-overflow-allows-c7f73c/2026-12-16-cisco-asa-ftd-vpn-web-server-heap-overflow-allows-c7f73c.mp4",
+  "tag": "video-2026-12-16-cisco-asa-ftd-vpn-web-server-heap-overflow-allows-c7f73c",
+  "seconds": 107,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:36Z"
+ }
 }

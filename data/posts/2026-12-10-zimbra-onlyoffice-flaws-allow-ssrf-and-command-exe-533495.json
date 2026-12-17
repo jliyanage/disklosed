@@ -91,6 +91,12 @@
    "if_compromised": "Assume compromise if unexpected downloadas or docbuilder requests or a stray libpthread.so.0 appear; rebuild the host and rotate the shared Zimbra-OnlyOffice JWT secret and host credentials."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-10-zimbra-onlyoffice-flaws-allow-ssrf-and-command-exe-533495/2026-12-10-zimbra-onlyoffice-flaws-allow-ssrf-and-command-exe-533495.mp4",
+  "tag": "video-2026-12-10-zimbra-onlyoffice-flaws-allow-ssrf-and-command-exe-533495",
+  "seconds": 152,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:58:43Z"
+ },
  "backfill": true
 }

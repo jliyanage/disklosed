@@ -95,6 +95,12 @@
    "if_compromised": "Assume compromise if a vulnerable dev server was reachable; stop it with kill -9, then rotate AI coding tool, SSH, cloud, Kubernetes credentials and .env secrets."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-15-vite-dev-server-injection-flaw-allows-file-read-an-ba501c/2026-12-15-vite-dev-server-injection-flaw-allows-file-read-an-ba501c.mp4",
+  "tag": "video-2026-12-15-vite-dev-server-injection-flaw-allows-file-read-an-ba501c",
+  "seconds": 155,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:58:20Z"
+ },
  "backfill": true
 }

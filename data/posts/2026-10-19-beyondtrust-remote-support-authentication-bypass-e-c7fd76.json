@@ -97,6 +97,12 @@
    "if_compromised": "Assume compromise if any indicator is found or compromise cannot be ruled out; rebuild from a clean, fully patched image and rotate stored or brokered credentials."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-10-19-beyondtrust-remote-support-authentication-bypass-e-c7fd76/2026-10-19-beyondtrust-remote-support-authentication-bypass-e-c7fd76.mp4",
+  "tag": "video-2026-10-19-beyondtrust-remote-support-authentication-bypass-e-c7fd76",
+  "seconds": 162,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:32Z"
+ },
  "backfill": true
 }

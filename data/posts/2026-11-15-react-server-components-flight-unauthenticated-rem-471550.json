@@ -90,6 +90,12 @@
    "if_compromised": "Assume compromise if a vulnerable build served responses with byte-count mismatches, then rotate secrets available to the SSR or edge runtime and rebuild from patched packages."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-15-react-server-components-flight-unauthenticated-rem-471550/2026-11-15-react-server-components-flight-unauthenticated-rem-471550.mp4",
+  "tag": "video-2026-11-15-react-server-components-flight-unauthenticated-rem-471550",
+  "seconds": 141,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:58:07Z"
+ },
  "backfill": true
 }

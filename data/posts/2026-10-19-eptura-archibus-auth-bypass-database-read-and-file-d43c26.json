@@ -92,6 +92,12 @@
    "if_compromised": "Assume compromise if a DataViewReport .jspx file exists or afm_users queries came from unauthenticated sessions; rotate all Archibus and database credentials and rebuild the server."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-10-19-eptura-archibus-auth-bypass-database-read-and-file-d43c26/2026-10-19-eptura-archibus-auth-bypass-database-read-and-file-d43c26.mp4",
+  "tag": "video-2026-10-19-eptura-archibus-auth-bypass-database-read-and-file-d43c26",
+  "seconds": 126,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:55Z"
+ },
  "backfill": true
 }

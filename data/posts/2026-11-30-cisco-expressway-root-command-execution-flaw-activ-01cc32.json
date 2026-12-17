@@ -66,6 +66,12 @@
    "if_compromised": "Assume compromise if an unpatched Expressway node was internet-reachable while exploitation was active; rebuild it and rotate credentials stored on it."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-30-cisco-expressway-root-command-execution-flaw-activ-01cc32/2026-11-30-cisco-expressway-root-command-execution-flaw-activ-01cc32.mp4",
+  "tag": "video-2026-11-30-cisco-expressway-root-command-execution-flaw-activ-01cc32",
+  "seconds": 72,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:41Z"
+ },
  "backfill": true
 }

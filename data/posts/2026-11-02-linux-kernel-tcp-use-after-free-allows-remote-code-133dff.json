@@ -97,6 +97,12 @@
    "if_compromised": "Assume compromise if an exposed unpatched host with an MPTCP listener shows unexpected root activity; rebuild it and rotate its credentials and secrets."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-02-linux-kernel-tcp-use-after-free-allows-remote-code-133dff/2026-11-02-linux-kernel-tcp-use-after-free-allows-remote-code-133dff.mp4",
+  "tag": "video-2026-11-02-linux-kernel-tcp-use-after-free-allows-remote-code-133dff",
+  "seconds": 114,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:14Z"
+ },
  "backfill": true
 }

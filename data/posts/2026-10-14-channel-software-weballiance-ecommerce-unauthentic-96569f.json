@@ -85,6 +85,12 @@
    "if_compromised": "Assume compromise if injected SQL appears in preapproval.asmx logs or unexpected ASPX files exist, and rotate database and user credentials and rebuild the web and database servers."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-10-14-channel-software-weballiance-ecommerce-unauthentic-96569f/2026-10-14-channel-software-weballiance-ecommerce-unauthentic-96569f.mp4",
+  "tag": "video-2026-10-14-channel-software-weballiance-ecommerce-unauthentic-96569f",
+  "seconds": 119,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:58:29Z"
+ },
  "backfill": true
 }

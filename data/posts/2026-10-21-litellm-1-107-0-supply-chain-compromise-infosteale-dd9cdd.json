@@ -89,6 +89,12 @@
    "if_compromised": "Assume compromise if litellm 1.107.0 was installed between 11:39 and 12:47 UTC on 21 October 2026, or the image was pulled in its window; rotate all credentials and rebuild the host."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-10-21-litellm-1-107-0-supply-chain-compromise-infosteale-dd9cdd/2026-10-21-litellm-1-107-0-supply-chain-compromise-infosteale-dd9cdd.mp4",
+  "tag": "video-2026-10-21-litellm-1-107-0-supply-chain-compromise-infosteale-dd9cdd",
+  "seconds": 159,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:19Z"
+ },
  "backfill": true
 }

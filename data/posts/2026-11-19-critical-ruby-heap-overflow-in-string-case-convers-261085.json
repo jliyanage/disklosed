@@ -87,6 +87,12 @@
    "if_compromised": "Assume compromise if an affected Ruby server accepted untrusted legacy-encoding input before upgrading; rotate its secrets and rebuild the host."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-19-critical-ruby-heap-overflow-in-string-case-convers-261085/2026-11-19-critical-ruby-heap-overflow-in-string-case-convers-261085.mp4",
+  "tag": "video-2026-11-19-critical-ruby-heap-overflow-in-string-case-convers-261085",
+  "seconds": 119,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:58:11Z"
+ },
  "backfill": true
 }

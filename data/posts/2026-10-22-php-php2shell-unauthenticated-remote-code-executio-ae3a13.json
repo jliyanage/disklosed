@@ -80,6 +80,12 @@
    "if_compromised": "Assume compromise if an unpatched PHP 8.1 or older host was internet-facing during exposure; rebuild the host and rotate its credentials and secrets."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-20-php2shell-unauthenticated-code-execution-in-php-ru-096e0e/2026-11-20-php2shell-unauthenticated-code-execution-in-php-ru-096e0e.mp4",
+  "tag": "video-2026-11-20-php2shell-unauthenticated-code-execution-in-php-ru-096e0e",
+  "seconds": 124,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:57Z"
+ },
  "backfill": true
 }

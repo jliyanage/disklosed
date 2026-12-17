@@ -83,5 +83,11 @@
    "if_compromised": "Assume compromise if an affected database accepted untrusted listener requests before patching, then rebuild from a known-good image and rotate database and OS credentials."
   }
  },
- "video": null
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-16-oracle24shell-unauthenticated-rce-via-oracle-xml-d-cc7fc0/2026-12-16-oracle24shell-unauthenticated-rce-via-oracle-xml-d-cc7fc0.mp4",
+  "tag": "video-2026-12-16-oracle24shell-unauthenticated-rce-via-oracle-xml-d-cc7fc0",
+  "seconds": 119,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:52Z"
+ }
 }

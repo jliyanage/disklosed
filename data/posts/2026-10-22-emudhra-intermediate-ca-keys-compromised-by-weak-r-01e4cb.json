@@ -70,6 +70,12 @@
    "if_compromised": "Assume compromise if traffic to your services was intercepted under eMudhra-signed certificates; rotate SSO, VPN and session credentials and rebuild affected trust stores."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-10-22-emudhra-intermediate-ca-keys-compromised-by-weak-r-01e4cb/2026-10-22-emudhra-intermediate-ca-keys-compromised-by-weak-r-01e4cb.mp4",
+  "tag": "video-2026-10-22-emudhra-intermediate-ca-keys-compromised-by-weak-r-01e4cb",
+  "seconds": 107,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:51Z"
+ },
  "backfill": true
 }

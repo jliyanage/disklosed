@@ -96,6 +96,12 @@
    "if_compromised": "Assume compromise if lint requests coincide with Puma worker crashes or shell children; rebuild the host and rotate the git account's credentials and any CI secrets."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-10-16-gitlab-ci-cd-regex-integer-overflow-enables-unauth-348862/2026-10-16-gitlab-ci-cd-regex-integer-overflow-enables-unauth-348862.mp4",
+  "tag": "video-2026-10-16-gitlab-ci-cd-regex-integer-overflow-enables-unauth-348862",
+  "seconds": 164,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:05Z"
+ },
  "backfill": true
 }

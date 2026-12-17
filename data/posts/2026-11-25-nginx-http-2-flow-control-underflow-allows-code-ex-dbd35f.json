@@ -88,6 +88,12 @@
    "if_compromised": "Assume compromise if an nginx worker exits on signal 6 after a burst of heavy HTTP/2 traffic; rebuild the host and rotate any secrets it could read."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-25-nginx-http-2-flow-control-underflow-allows-code-ex-dbd35f/2026-11-25-nginx-http-2-flow-control-underflow-allows-code-ex-dbd35f.mp4",
+  "tag": "video-2026-11-25-nginx-http-2-flow-control-underflow-allows-code-ex-dbd35f",
+  "seconds": 153,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:38Z"
+ },
  "backfill": true
 }

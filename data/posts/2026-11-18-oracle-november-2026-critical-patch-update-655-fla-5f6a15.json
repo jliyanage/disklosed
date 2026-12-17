@@ -100,6 +100,12 @@
    "if_compromised": "Assume compromise if unpatched internet-facing Oracle systems show exploitation in logs; rotate service account credentials and rebuild affected hosts."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-18-oracle-november-2026-critical-patch-update-655-fla-5f6a15/2026-11-18-oracle-november-2026-critical-patch-update-655-fla-5f6a15.mp4",
+  "tag": "video-2026-11-18-oracle-november-2026-critical-patch-update-655-fla-5f6a15",
+  "seconds": 75,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:47Z"
+ },
  "backfill": true
 }

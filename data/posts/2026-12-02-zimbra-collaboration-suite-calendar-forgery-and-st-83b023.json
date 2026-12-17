@@ -99,6 +99,12 @@
    "if_compromised": "Assume compromise if an unexpected loginAs grant or forwarding Sieve rule exists; revoke them, then rotate the victim's credentials and review sent mail."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-02-zimbra-collaboration-suite-calendar-forgery-and-st-83b023/2026-12-02-zimbra-collaboration-suite-calendar-forgery-and-st-83b023.mp4",
+  "tag": "video-2026-12-02-zimbra-collaboration-suite-calendar-forgery-and-st-83b023",
+  "seconds": 130,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:58:38Z"
+ },
  "backfill": true
 }

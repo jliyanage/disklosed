@@ -96,6 +96,12 @@
    "if_compromised": "Assume compromise if traversal requests appear in logs or crowd.properties was read; rotate Crowd and application credentials and rebuild affected hosts."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-10-07-atlassian-data-center-unauthenticated-file-read-fl-2e1e15/2026-10-07-atlassian-data-center-unauthenticated-file-read-fl-2e1e15.mp4",
+  "tag": "video-2026-10-07-atlassian-data-center-unauthenticated-file-read-fl-2e1e15",
+  "seconds": 107,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:22Z"
+ },
  "backfill": true
 }

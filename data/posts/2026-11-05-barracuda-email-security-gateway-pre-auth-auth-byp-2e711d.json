@@ -84,5 +84,11 @@
    "if_compromised": "Assume compromise if a failed password change is followed by a backup upload or unexpected root commands, and rebuild the appliance and rotate all admin and root credentials."
   }
  },
- "video": null
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-05-barracuda-email-security-gateway-pre-auth-auth-byp-2e711d/2026-11-05-barracuda-email-security-gateway-pre-auth-auth-byp-2e711d.mp4",
+  "tag": "video-2026-11-05-barracuda-email-security-gateway-pre-auth-auth-byp-2e711d",
+  "seconds": 115,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:27Z"
+ }
 }

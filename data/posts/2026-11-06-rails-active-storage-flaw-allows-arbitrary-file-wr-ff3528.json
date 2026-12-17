@@ -85,6 +85,12 @@
    "if_compromised": "Assume compromise if an unpatched Rails app with mini_magick accepted untrusted uploads, then rotate secret_key_base, application credentials and database secrets."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-06-rails-active-storage-flaw-allows-arbitrary-file-wr-ff3528/2026-11-06-rails-active-storage-flaw-allows-arbitrary-file-wr-ff3528.mp4",
+  "tag": "video-2026-11-06-rails-active-storage-flaw-allows-arbitrary-file-wr-ff3528",
+  "seconds": 78,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:58:01Z"
+ },
  "backfill": true
 }

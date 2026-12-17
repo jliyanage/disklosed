@@ -80,6 +80,12 @@
    "if_compromised": "Assume compromise if an affected triage run executed unexpected commands or read sensitive files, and rotate Gemini API keys, GitHub App private keys and any cloud identity available on that runner."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-07-gemini-cli-issue-triage-flaw-lets-issue-authors-ru-1b0648/2026-12-07-gemini-cli-issue-triage-flaw-lets-issue-authors-ru-1b0648.mp4",
+  "tag": "video-2026-12-07-gemini-cli-issue-triage-flaw-lets-issue-authors-ru-1b0648",
+  "seconds": 112,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:00Z"
+ },
  "backfill": true
 }

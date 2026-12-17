@@ -78,6 +78,12 @@
    "if_compromised": "Assume compromise if an unpatched Java process decoded untrusted Base64 input on an AVX-512 VBMI x86-64 host, then rebuild that host and rotate any secrets the process could access."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-17-java4shell-heap-overflow-in-openjdk-base64-decoder-fd7cfc/2026-11-17-java4shell-heap-overflow-in-openjdk-base64-decoder-fd7cfc.mp4",
+  "tag": "video-2026-11-17-java4shell-heap-overflow-in-openjdk-base64-decoder-fd7cfc",
+  "seconds": 115,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:09Z"
+ },
  "backfill": true
 }

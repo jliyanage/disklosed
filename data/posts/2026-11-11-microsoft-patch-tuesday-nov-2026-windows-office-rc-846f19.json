@@ -178,6 +178,12 @@
    "if_compromised": "Assume compromise if Snort rules listed in the post alert on exploit traffic to affected hosts, and rotate credentials and rebuild those systems."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-11-microsoft-patch-tuesday-nov-2026-windows-office-rc-846f19/2026-11-11-microsoft-patch-tuesday-nov-2026-windows-office-rc-846f19.mp4",
+  "tag": "video-2026-11-11-microsoft-patch-tuesday-nov-2026-windows-office-rc-846f19",
+  "seconds": 48,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:23Z"
+ },
  "backfill": true
 }

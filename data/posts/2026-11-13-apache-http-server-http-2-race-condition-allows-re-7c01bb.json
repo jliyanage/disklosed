@@ -85,6 +85,12 @@
    "if_compromised": "Assume compromise if an internet-facing Apache instance with HTTP/2 enabled ran an affected version unpatched; rebuild the host and rotate credentials reachable from the web server."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-11-13-apache-http-server-http-2-race-condition-allows-re-7c01bb/2026-11-13-apache-http-server-http-2-race-condition-allows-re-7c01bb.mp4",
+  "tag": "video-2026-11-13-apache-http-server-http-2-race-condition-allows-re-7c01bb",
+  "seconds": 97,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:18Z"
+ },
  "backfill": true
 }

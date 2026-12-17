@@ -89,6 +89,12 @@
    "if_compromised": "Assume compromise if tensorlake 0.5.144 ran on a host, then rotate all secrets, cloud and CI credentials, wallet keys and rebuild the host."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-10-08-tensorlake-npm-0-5-144-compromised-with-shai-hulud-75f5e3/2026-10-08-tensorlake-npm-0-5-144-compromised-with-shai-hulud-75f5e3.mp4",
+  "tag": "video-2026-10-08-tensorlake-npm-0-5-144-compromised-with-shai-hulud-75f5e3",
+  "seconds": 146,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:58:16Z"
+ },
  "backfill": true
 }

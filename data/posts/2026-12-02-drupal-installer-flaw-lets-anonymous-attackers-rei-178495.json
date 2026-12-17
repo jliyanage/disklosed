@@ -97,6 +97,12 @@
    "if_compromised": "Assume compromise if installer re-entry, a settings.php 'driver' of sqlite, or a changed install time appears; restore from a pre-attack backup, rotate database credentials and site keys, and review user 1 and all administrators."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-02-drupal-installer-flaw-lets-anonymous-attackers-rei-178495/2026-12-02-drupal-installer-flaw-lets-anonymous-attackers-rei-178495.mp4",
+  "tag": "video-2026-12-02-drupal-installer-flaw-lets-anonymous-attackers-rei-178495",
+  "seconds": 161,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:56:46Z"
+ },
  "backfill": true
 }

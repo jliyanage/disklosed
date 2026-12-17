@@ -55,5 +55,11 @@
    "if_compromised": ""
   }
  },
- "video": null
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-15-oracle-december-2026-cspu-fixes-281-cves-including-dc2669/2026-12-15-oracle-december-2026-cspu-fixes-281-cves-including-dc2669.mp4",
+  "tag": "video-2026-12-15-oracle-december-2026-cspu-fixes-281-cves-including-dc2669",
+  "seconds": 66,
+  "voice": "bf_emma",
+  "made": "2026-12-17T21:57:42Z"
+ }
 }
