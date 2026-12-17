@@ -1,0 +1,87 @@
+{
+ "id": "2026-12-17-node-js-26-json-parse-memory-corruption-allows-cra-cdffa9",
+ "url": "https://www.aikido.dev/blog/nodejs-json-parse-rce-cve-2026-143945",
+ "title": "Critical Node.js JSON.parse() RCE (CVE-2026-143945)",
+ "vendor": "Aikido Security",
+ "published": "2026-12-17T20:10:00Z",
+ "added": "2026-12-17T22:15:04+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Node.js 26 JSON.parse() memory corruption allows crash and RCE",
+  "cves": [
+   "CVE-2026-143945"
+  ],
+  "product": "Node.js 26.x through 26.15.0; Node.js 27 alpha through 27.0.0-alpha.0.3.0",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Critical memory corruption in Node.js 26 JSON.parse() lets unauthenticated remote attackers crash processes and, under conditions, run code.",
+  "what_to_do": "Upgrade Node.js 26 to 26.15.1 or later, or Node.js 27 alpha to 27.0.0-alpha.0.4.0 or later, then restart every affected process.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "JSON.parse() memory corruption",
+   "score": "",
+   "cwe": "",
+   "summary": "Deeply nested malformed JSON rejected by the V8 parser can leave engine state inconsistent and corrupt process memory before the SyntaxError handler runs."
+  },
+  "vector": {
+   "summary": "A remote client sends deeply nested, malformed JSON to an endpoint that parses it. The post says the RCE demonstration required the endpoint to return the parsed JSON, directly or inside another object.",
+   "conditions": [
+    "No authentication",
+    "App parses attacker-supplied JSON"
+   ],
+   "affected": [
+    "Node.js 26.x through 26.15.0",
+    "Node.js 27 alpha through 27.0.0-alpha.0.3.0"
+   ],
+   "not_affected": [
+    "Node.js 22",
+    "Node.js 24"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade Node.js 26 to 26.15.1 or a later 26.x release",
+     "Upgrade Node.js 27 alpha to 27.0.0-alpha.0.4.0 or later",
+     "Update pinned base images, rebuild, then restart processes"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Prioritise internet-facing services that parse JSON before login",
+     "Do not rely on nginx or other proxies as a fix"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run Node.js services under non-root accounts with minimal permissions",
+     "Restrict network access for internet-facing worker containers"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "node --version reporting 26.15.0 or earlier, or 27.0.0-alpha.0.3.0 or earlier",
+    "Dockerfiles pinned to node:26.15.0",
+    "Minimal reproducer printing false 3, unexpected output, or crashing",
+    "Node.js process crashes after receiving deeply nested malformed JSON"
+   ],
+   "if_compromised": "Assume compromise if an internet-facing Node.js 26 or 27 alpha process crashed or behaved unexpectedly after receiving malformed JSON; rotate secrets and rebuild the host."
+  }
+ },
+ "video": null
+}

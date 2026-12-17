@@ -1,0 +1,102 @@
+{
+ "id": "2026-12-17-zimbra-local-privilege-escalation-to-root-in-four-f5f8d3",
+ "url": "https://www.rapid7.com/blog/post/ve-zimbra-privilege-escalation-and-email-to-root-part-4",
+ "title": "Four Roads to Root: Local Privilege Escalation in Zimbra (Part 4)",
+ "vendor": "Rapid7",
+ "published": "2026-12-17T10:28:42Z",
+ "added": "2026-12-17T22:14:22+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Zimbra local privilege escalation to root in four mail server flaws",
+  "cves": [
+   "CVE-2026-50057",
+   "CVE-2026-50056",
+   "CVE-2026-93645",
+   "CVE-2026-93640",
+   "CVE-2026-93647",
+   "CVE-2026-93643",
+   "CVE-2026-73571"
+  ],
+  "product": "Zimbra Collaboration Suite Network Edition 10.1.16 to 10.1.23 (Postfix, mailbox launcher, zmstat-fd, zmunbound)",
+  "severity": "high",
+  "exploited": "unknown",
+  "tldr": "Four local flaws let the zimbra service account reach root on Zimbra mail servers; no complete fix exists for three, and the Unbound fix is incomplete.",
+  "what_to_do": "Restrict sudo grants for Zimbra's Postfix, mailbox, zmstat-fd and zmunbound tools; apply vendor fixes when released, including a complete Unbound fix.",
+  "categories": [
+   "privesc",
+   "web",
+   "os"
+  ],
+  "flaw": {
+   "name": "Local privilege escalation via unrestricted sudo-permitted Zimbra tools",
+   "score": "7.8",
+   "cwe": "",
+   "summary": "Four local flaws in Zimbra maintenance tools allowed to run as root via passwordless sudo let the zimbra account execute root commands or read and create root-owned files."
+  },
+  "vector": {
+   "summary": "An attacker with command execution as the zimbra account runs sudo-permitted Zimbra tools with attacker-controlled arguments or configuration. Root then executes attacker code or reads protected files.",
+   "conditions": [
+    "Shell as zimbra account",
+    "Default install exploitable",
+    "Passwordless sudo"
+   ],
+   "affected": [
+    "ZCS 10.1.16",
+    "ZCS 10.1.21",
+    "ZCS 10.1.22",
+    "ZCS 10.1.23 (Unbound route still open)"
+   ],
+   "not_affected": [
+    "Hosts without the optional DNS-cache package (zmunbound route)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Unauthenticated sender emails a calendar COUNTER message with an XSS payload",
+   "Recipient's browser XSS creates a Briefcase document and obtains an editor token",
+   "Document-service RCE plants a library beside the converter, starting a helper as zimbra",
+   "zimbra abuses unrestricted Postfix sudo commands to run attacker script as root",
+   "Root command output returned via OnlyOffice result file; script could relay it externally"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply subsequent vendor fixes to every host running affected Zimbra components.",
+     "ZCS 10.1.23 leaves the Unbound flaw partly open; apply its complete fix."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict the zmstat-fd sudo rule, which blocked tested log-path attacks on 10.1.22.",
+     "Removing other affected sudo grants can disrupt service administration; review first."
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Keep the Postfix MTA role on a separate host where practical.",
+     "Make zimbra-writable configuration directories non-writable by the service account."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/tmp/rootbash",
+    "/opt/zimbra/data/tmp/.postfix-lpe.*",
+    "/tmp/pwn.sh",
+    "/etc/nologin",
+    "sudo logs in /var/log/auth.log showing -Djetty.startServerAsPrivileged=true"
+   ],
+   "if_compromised": "Assume compromise if /tmp/rootbash or unexpected setuid binaries appear; rotate credentials and keys stored on the host and rebuild it."
+  }
+ },
+ "video": null
+}

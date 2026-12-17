@@ -1,0 +1,94 @@
+{
+ "id": "2026-12-17-cisco-asa-and-ftd-vpn-web-server-buffer-overflow-e-2af7db",
+ "url": "https://www.tenable.com/blog/cve-2026-131524-frequently-asked-questions-about-the-cisco-secure-firewall-asa-and-ftd-vpn-web",
+ "title": "CVE-2026-131524: Frequently asked questions about the Cisco Secure Firewall ASA and FTD VPN web server RCE vulnerability",
+ "vendor": "Tenable",
+ "published": "2026-12-17T19:59:23Z",
+ "added": "2026-12-17T22:14:40+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Cisco ASA and FTD VPN web server buffer overflow enables root RCE",
+  "cves": [
+   "CVE-2026-131524",
+   "CVE-2026-131525",
+   "CVE-2026-131526",
+   "CVE-2026-131527",
+   "CVE-2026-131529",
+   "CVE-2026-20349",
+   "CVE-2026-76418",
+   "CVE-2025-20333",
+   "CVE-2025-20362"
+  ],
+  "product": "Cisco Secure Firewall ASA Software and FTD Software (VPN web server, with SSL VPN or IKEv2 client services enabled)",
+  "severity": "critical",
+  "exploited": "yes",
+  "tldr": "Unauthenticated remote attackers can execute code as root on Cisco ASA and FTD devices with SSL VPN or IKEv2 client services enabled; Cisco says it is exploited in the wild.",
+  "what_to_do": "Upgrade to a fixed release, such as ASA 9.24.1.26 or FTD 7.6.6, per Cisco's advisories. No workarounds exist.",
+  "categories": [
+   "edge",
+   "rce"
+  ],
+  "flaw": {
+   "name": "VPN web server heap-based buffer overflow",
+   "score": "10.0",
+   "cwe": "CWE-122 heap-based buffer overflow",
+   "summary": "A heap-based buffer overflow in the VPN web server of Cisco ASA and FTD software allows arbitrary code execution as root or a denial of service."
+  },
+  "vector": {
+   "summary": "A remote attacker sends crafted HTTP requests to the VPN web server of an affected device, triggering the buffer overflow without logging in.",
+   "conditions": [
+    "No authentication",
+    "No user interaction",
+    "SSL VPN or IKEv2 client services enabled"
+   ],
+   "affected": [
+    "ASA 9.16 and earlier with VPN features enabled",
+    "FTD 7.0 and earlier with VPN features enabled"
+   ],
+   "not_affected": [
+    "ASA 9.24.1.26 (first fixed release, 9.24 train)",
+    "FTD 7.6.6 (first fixed release, 7.6 train)",
+    "Cisco Secure Firewall Management Center (FMC), per Cisco"
+   ]
+  },
+  "speed": {
+   "summary": "Cisco learned of exploitation in November 2026, about a month before disclosure; the start of exploitation is unconfirmed.",
+   "facts": [
+    "Exploitation learned November 2026",
+    "Disclosed December 16, 2026",
+    "Added to CISA KEV December 16, 2026"
+   ]
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to the first fixed release for your ASA or FTD train",
+     "No workarounds exist, according to Cisco",
+     "Apply SSL VPN fixes from Cisco's separate December 16 advisory"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Disable SSL VPN and IKEv2 client services if they are not required",
+     "Restrict VPN web server access to trusted networks"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "crypto ikev2 enable with client-services port configured",
+    "webvpn followed by enable in device configuration",
+    "FMC: Devices > VPN > Remote Access",
+    "FDM: Device > Remote Access VPN",
+    "No published IoCs; Cisco and Tenable list none yet"
+   ],
+   "if_compromised": "Assume compromise if a vulnerable release ran with SSL VPN or IKEv2 client services enabled, even if now patched; rebuild the device and rotate credentials it held."
+  }
+ },
+ "video": null
+}
