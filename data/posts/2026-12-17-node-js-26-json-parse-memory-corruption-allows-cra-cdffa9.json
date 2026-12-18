@@ -87,9 +87,5 @@
  "categories": [
   "rce",
   "web"
- ],
- "video_failed": {
-  "count": 1,
-  "last": "2026-12-18T02:18:17+00:00"
- }
+ ]
 }
