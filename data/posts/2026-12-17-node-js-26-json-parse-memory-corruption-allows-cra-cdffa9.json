@@ -83,5 +83,13 @@
    "if_compromised": "Assume compromise if an internet-facing Node.js 26 or 27 alpha process crashed or behaved unexpectedly after receiving malformed JSON; rotate secrets and rebuild the host."
   }
  },
- "video": null
+ "video": null,
+ "categories": [
+  "rce",
+  "web"
+ ],
+ "video_failed": {
+  "count": 1,
+  "last": "2026-12-18T02:18:17+00:00"
+ }
 }
