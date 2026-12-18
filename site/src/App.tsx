@@ -64,7 +64,6 @@ const FILTERS = [
   { value: 'exploited', label: 'Exploited' },
   { value: 'critical', label: 'Critical' },
   { value: 'kev', label: 'KEV' },
-  { value: 'video', label: 'Videos' },
 ] as const;
 
 const safe = (u?: string) => (u && /^https?:\/\//.test(u) ? u : '#');
@@ -276,6 +275,32 @@ const weekChip = (start: number) => {
   return l.includes('week') ? l : short(start);
 };
 
+// Weeks overlapping the current month, then one section per earlier month this year
+// (the newest is "Last month"), then one per earlier year (the newest is "Last year").
+type Bucket = { start: number; label: string; chip: string; posts: Post[] };
+const MONTH = (t: number) => new Date(t).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+function bucketOf(iso?: string): Omit<Bucket, 'posts'> {
+  const now = new Date();
+  const y = now.getUTCFullYear(), m = now.getUTCMonth();
+  const monthStart = Date.UTC(y, m, 1);
+  const w = weekStart(iso);
+  if (w + 6 * DAY >= monthStart) return { start: w, label: weekLabel(w), chip: weekChip(w) };
+  const d = new Date(iso || 0);
+  const py = d.getUTCFullYear(), pm = d.getUTCMonth();
+  const lastMonth = Date.UTC(y, m - 1, 1);
+  const ms = Date.UTC(py, pm, 1);
+  if (py === y || ms === lastMonth) {
+    const name = MONTH(ms) + (py === y ? '' : ` ${py}`);
+    return ms === lastMonth
+      ? { start: ms, label: `Last month · ${name}`, chip: 'Last month' }
+      : { start: ms, label: name, chip: name.slice(0, 3) };
+  }
+  const ys = Date.UTC(py, 0, 1);
+  return py === y - 1
+    ? { start: ys, label: `Last year · ${py}`, chip: 'Last year' }
+    : { start: ys, label: String(py), chip: String(py) };
+}
+
 const searchText = (p: Post) =>
   [p.title, p.vendor, p.summary?.headline, p.summary?.product, ...(p.summary?.cves ?? []), ...(p.members ?? []).map((m) => m.vendor)]
     .filter(Boolean).join(' ').toLowerCase();
@@ -357,7 +382,6 @@ function IndexPage({ data }: { data: PageData }) {
     filter === 'exploited' ? p.summary?.exploited === 'yes'
       : filter === 'critical' ? p.summary?.severity === 'critical'
       : filter === 'kev' ? !!p.kev?.length
-      : filter === 'video' ? !!p.video
       : true,
   );
   // topic counts follow the filters above, so the numbers match what a click will show
@@ -365,16 +389,13 @@ function IndexPage({ data }: { data: PageData }) {
   for (const p of byKind) for (const c of p.categories ?? []) counts[c] = (counts[c] ?? 0) + 1;
   const shown = topic === 'any' ? byKind : byKind.filter((p) => p.categories?.includes(topic));
 
-  const weeks: { start: number; posts: Post[] }[] = [];
+  const byStart = new Map<number, Bucket>();
   for (const p of shown) {
-    const w = weekStart(p.published);
-    const last = weeks[weeks.length - 1];
-    if (last && last.start === w) last.posts.push(p);
-    else {
-      const found = weeks.find((x) => x.start === w);
-      if (found) found.posts.push(p); else weeks.push({ start: w, posts: [p] });
-    }
+    const b = bucketOf(p.published);
+    const cur = byStart.get(b.start);
+    if (cur) cur.posts.push(p); else byStart.set(b.start, { ...b, posts: [p] });
   }
+  const weeks = [...byStart.values()];
   weeks.sort((a, b) => b.start - a.start);
   const filtering = terms.length > 0 || filter !== 'all' || topic !== 'any';
   const isOpen = (w: number, i: number) => (openWeeks ? openWeeks.has(w) : filtering || i < 2);
@@ -419,7 +440,7 @@ function IndexPage({ data }: { data: PageData }) {
           {weeks.map((w, i) => (
             <button key={w.start} onClick={() => jump(w.start, i)}
               className="shrink-0 cursor-pointer rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] whitespace-nowrap text-neutral-300 hover:text-white">
-              {weekChip(w.start)} <span className="text-neutral-500">{w.posts.length}</span>
+              {w.chip} <span className="text-neutral-500">{w.posts.length}</span>
             </button>
           ))}
         </nav>
@@ -434,7 +455,7 @@ function IndexPage({ data }: { data: PageData }) {
               <button onClick={() => setWeek(w.start, i, !open)} aria-expanded={open}
                 className="flex w-full cursor-pointer items-center gap-3 border-0 bg-white/[0.03] px-4 py-2.5 text-left hover:bg-white/[0.06]">
                 <span className={cn('text-neutral-500 transition-transform', open && 'rotate-90')}>›</span>
-                <span className="flex-1 text-sm font-semibold text-white">{weekLabel(w.start)}</span>
+                <span className="flex-1 text-sm font-semibold text-white">{w.label}</span>
                 <span className="text-xs text-neutral-500">
                   {w.posts.length} {w.posts.length === 1 ? 'entry' : 'entries'}{exp ? <> · <span className="text-red-400">{exp} exploited</span></> : ''}
                 </span>
