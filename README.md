@@ -3,6 +3,7 @@
 A static site (GitHub Pages) of super-minimal summaries of security vendors' vulnerability write-ups, plus narrated explainer videos on demand.
 
 - **Every 6 hours** `Poll vendor feeds` reads the RSS feeds in [`feeds.yml`](feeds.yml), asks Claude Haiku (via Claude Code on your subscription) for a short summary of each new vulnerability post, commits it to `data/posts/`, and redeploys the site.
+- **Critical findings, automatically**: after each poll, every finding rated critical that has no video yet gets one (up to 3 per run, newest first; duplicate write-ups of the same CVEs share one video). A finding whose video fails 3 times is skipped until you delete `video_failed` from its post JSON.
 - **On demand** `Make explainer video` turns a blog URL into a ~3 minute 720p MP4 with burned-in captions, narrated by Kokoro TTS (voice `bf_emma`, UK English) on the Actions CPU. The video is attached to a GitHub Release and embedded on the post's page.
 
 ## One-time setup
@@ -27,7 +28,9 @@ Sponsorship: put Markdown in `sponsor.md` at the repo root and it appears near t
 
 ## Ask for a video
 
-Either open an issue with the **Make an explainer video** form and paste the URL (only the repo owner's issues are acted on), or run **Actions → Make explainer video → Run workflow** with the URL. It takes about 5–10 minutes; the issue gets a comment with the link.
+Either open an issue with the **Make an explainer video** form and paste the URL (only the repo owner's issues are acted on), or run **Actions → Make explainer video → Run workflow** with the URL. It takes about 5–10 minutes; the issue gets a comment with the link. Run it with no URL to make videos for critical findings still missing one.
+
+Every video spec goes through `cvevideo.py check` (subtitles keep their own band, text fits its box). If it fails, Claude gets the problems back and shortens the text, up to 3 tries.
 
 ## Changing things
 
