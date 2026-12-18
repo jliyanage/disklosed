@@ -41,6 +41,8 @@ Rules:
 - Advice that is general rather than from the post gets "tag": "general hardening" on its card.
 - "spoken" respells for TTS: acronyms spaced out ("A S P dot net", "I I S", "C V E 2026, 1 4 2 7 4 8"), ".NET" as "dot net", file names read out ("default dot A S P X"). Each beat is one or two sentences, about 5 to 11 seconds spoken.
 - Keep on-screen text short: headings and chips must fit their boxes (headings do not wrap). Bullets at most about 45 characters.
+- Captions sit in their own subtitle band and must fit on two lines: at most about 150 characters each.
+- If the post gives no CVSS score, set "score" to null in the title scene and give "stat" (a short headline figure, such as "281 CVEs" or "8 hours") and "stat_label" instead.
 - Colours: "red", "amber", "green", "blue".
 - "name" is the flaw's short name (or the product plus flaw type if it has none). "cve" is the main CVE ID or "No CVE yet".
 - British spelling. Output only the JSON object, no commentary."""
@@ -54,23 +56,42 @@ def out(**kv):
             f.write(lines)
 
 
+def layout_problems(spec):
+    """Run the renderer's layout check (caption band kept clear, every string fits its box). Returns a list of problems."""
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "spec.json"
+        p.write_text(json.dumps(spec))
+        r = subprocess.run([sys.executable, str(HERE / "cvevideo.py"), "check", str(p)], capture_output=True, text=True)
+    if r.returncode == 0:
+        return []
+    return [l.strip() for l in (r.stdout + r.stderr).splitlines() if l.strip() and not l.startswith(str(p))][:20] or ["check failed"]
+
+
 def write_spec(title, text, url, attempts=3):
     example = (HERE / "spec.example.json").read_text()
     base = (f"<example_spec>\n{example}\n</example_spec>\n\nSource URL: {url}\nTitle: {title}\n\n"
             f"<post>\n{text[:MAX_ARTICLE_CHARS]}\n</post>\n\nWrite the spec JSON for this post.")
-    msg, err = base, None
+    msg, err, best = base, None, None
     for i in range(attempts):
         try:
             spec = ask_json(SPEC_MODEL, SPEC_SYSTEM, msg, effort="medium")
             spec["source"] = url
             cvevideo.check_spec(spec)
-            return spec
+            probs = layout_problems(spec)
+            if not probs:
+                return spec, []
+            if best is None or len(probs) < len(best[1]):
+                best = (spec, probs)
+            err = "layout check failed. Shorten the text it names (never drop facts):\n" + "\n".join(probs)
         except SystemExit as ex:  # check_spec reports problems via SystemExit
             err = str(ex)
         except (ValueError, KeyError, TypeError, RuntimeError) as ex:
             err = f"{type(ex).__name__}: {ex}"
         print(f"  spec attempt {i + 1} invalid: {err}")
         msg = base + f"\n\nYour previous spec was rejected: {err}\nFix that and output the full corrected JSON."
+    if best:  # structurally valid, only some text is tight: render it rather than skip the video
+        print(f"::warning::rendering with {len(best[1])} layout warnings")
+        return best
     raise SystemExit(f"could not produce a valid spec: {err}")
 
 
@@ -105,9 +126,12 @@ def main():
     if a.spec:
         spec = json.loads(Path(a.spec).read_text())
         cvevideo.check_spec(spec)
+        layout = layout_problems(spec)
     else:
         print(f"writing video spec with {SPEC_MODEL}")
-        spec = write_spec(title, text, url)
+        spec, layout = write_spec(title, text, url)
+    for l in layout:
+        print(f"  layout: {l}")
     save_json(SPECS / f"{pid}.json", spec)
 
     work = Path(tempfile.mkdtemp(prefix="vid-"))
@@ -131,11 +155,12 @@ def main():
     secs = round(sum(map(sum, json.loads((work / "timing.json").read_text()))))
     post["video"] = {"url": f"https://github.com/{repo}/releases/download/{tag}/{final.name}",
                      "tag": tag, "seconds": secs, "voice": a.voice, "made": now_iso()}
+    post.pop("video_failed", None)
     save_json(POSTS / f"{pid}.json", post)
     general = [c.get("title") or c.get("head") for s in spec["scenes"] if s["type"] == "cards"
                for c in s["data"].get("cards", []) if c.get("tag")]
     out(id=pid, tag=tag, file=str(final), seconds=secs, name=spec.get("name", pid),
-        general_hardening="; ".join(str(g) for g in general if g) or "none")
+        general_hardening="; ".join(str(g) for g in general if g) or "none", layout_warnings=len(layout))
 
 
 if __name__ == "__main__":

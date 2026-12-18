@@ -43,9 +43,24 @@ jobs:
           git pull -q --rebase && git push -q
           echo "changed=$([ "$n" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-  deploy:
+  # Every critical finding gets an explainer video: new ones from this poll, plus any still missing one.
+  # Findings that share a video (duplicate write-ups of the same CVEs) are skipped. Up to 3 per run.
+  videos:
     needs: poll
-    if: needs.poll.outputs.changed == 'true'
+    uses: ./.github/workflows/video.yml
+    with:
+      limit: 3
+      skip_deploy: true
+    secrets: inherit
+    permissions:   # includes what video.yml's own (skipped here) deploy job asks for, or the call is rejected
+      contents: write
+      issues: write
+      pages: write
+      id-token: write
+
+  deploy:
+    needs: [poll, videos]
+    if: always() && needs.poll.result == 'success' && (needs.poll.outputs.changed == 'true' || needs.videos.outputs.done == 'true')
     uses: ./.github/workflows/pages.yml
     permissions:
       contents: read
