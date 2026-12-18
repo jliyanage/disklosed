@@ -83,7 +83,13 @@
    "if_compromised": "Assume compromise if an internet-facing Node.js 26 or 27 alpha process crashed or behaved unexpectedly after receiving malformed JSON; rotate secrets and rebuild the host."
   }
  },
- "video": null,
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-17-node-js-26-json-parse-memory-corruption-allows-cra-cdffa9/2026-12-17-node-js-26-json-parse-memory-corruption-allows-cra-cdffa9.mp4",
+  "tag": "video-2026-12-17-node-js-26-json-parse-memory-corruption-allows-cra-cdffa9",
+  "seconds": 92,
+  "voice": "bf_emma",
+  "made": "2026-12-18T02:33:24+00:00"
+ },
  "categories": [
   "rce",
   "web"

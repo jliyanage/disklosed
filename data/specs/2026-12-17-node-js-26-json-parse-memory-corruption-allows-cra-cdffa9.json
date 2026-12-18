@@ -1,0 +1,139 @@
+{
+ "name": "Node.js JSON.parse() RCE",
+ "cve": "CVE-2026-143945",
+ "voice_note": "Spec for the Node.js JSON.parse() explainer. Speed, timeline and hunt scenes are dropped because the post has no material for them.",
+ "source": "https://www.aikido.dev/blog/nodejs-json-parse-rce-cve-2026-143945",
+ "scenes": [
+  {
+   "type": "title",
+   "label": "The flaw",
+   "data": {
+    "name_pre": "Node.js ",
+    "name_hl": "JSON.parse()",
+    "subtitle": "Memory corruption in the JSON parser of Node.js 26",
+    "score": null,
+    "score_label": "CRITICAL",
+    "stat": "Node.js 26",
+    "stat_label": "CRITICAL  ·  through 26.15.0",
+    "cve": "CVE-2026-143945",
+    "cwe": "Memory corruption",
+    "left": "Attacker",
+    "right": "Node.js 26 app"
+   },
+   "beats": [
+    {
+     "caption": "This is CVE-2026-143945, a critical memory corruption flaw in JSON.parse() in Node.js 26.",
+     "spoken": "This is C V E 2026, 1 4 3 9 4 5, a critical memory corruption flaw in JSON dot parse, in Node dot J S 26."
+    },
+    {
+     "caption": "A remote attacker who can send JSON to a vulnerable app can crash it without logging in and, under certain conditions, run code on the server.",
+     "spoken": "A remote attacker who can send JSON to a vulnerable app can crash it without logging in, and under certain conditions, run code on the server."
+    }
+   ]
+  },
+  {
+   "type": "vector",
+   "label": "What it does",
+   "data": {
+    "source": "Internet",
+    "container": "Node.js 26 app",
+    "pipeline": [
+     "JSON.parse()",
+     "V8 14.6 parser"
+    ],
+    "result": [
+     "Crash, or",
+     "code runs"
+    ],
+    "request_label": "1 malformed JSON body",
+    "chips": [
+     "No login needed",
+     "Deeply nested, malformed JSON",
+     "Framework may parse it for you"
+    ],
+    "perm_note": "RCE needs specific conditions",
+    "affected": {
+     "title": "AFFECTED",
+     "items": [
+      "Node.js 26.x through 26.15.0",
+      "Node.js 27 alpha through 27.0.0-alpha.0.3.0"
+     ],
+     "sub": "bundling V8 14.6"
+    },
+    "safe": {
+     "title": "NOT AFFECTED",
+     "items": [
+      "Node.js 24",
+      "Node.js 22"
+     ]
+    }
+   },
+   "beats": [
+    {
+     "caption": "When the V8 parser rejects certain deeply nested, malformed JSON, its internal state is left inconsistent and the process memory can be corrupted.",
+     "spoken": "When the V 8 parser rejects certain deeply nested, malformed JSON, its internal state is left inconsistent, and the process memory can be corrupted."
+    },
+    {
+     "caption": "The process can crash. The Node.js team also reproduced code execution, but only when an endpoint sent the parsed JSON back, and it failed behind nginx.",
+     "spoken": "The process can crash. The Node dot J S team also reproduced code execution, but only when an endpoint sent the parsed JSON back, and it failed behind nginx."
+    },
+    {
+     "caption": "Affected: all Node.js 26 releases through 26.15.0, and 27 alpha builds. Node.js 22 and 24 are not affected.",
+     "spoken": "Affected are all Node dot J S 26 releases through 26 point 15 point 0, and early 27 alpha builds. Node dot J S 22 and 24 are not affected."
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "label": "Prevention",
+   "data": {
+    "cards": [
+     {
+      "title": "1  PATCH",
+      "color": "green",
+      "items": [
+       "Node.js 26: upgrade to 26.15.1 or later",
+       "Node.js 27 alpha: 27.0.0-alpha.0.4.0+",
+       "Rebuild images with pinned versions",
+       "Restart or replace every process"
+      ]
+     },
+     {
+      "title": "2  FIND EVERY RUNTIME",
+      "color": "amber",
+      "items": [
+       "Run node --version on hosts, containers",
+       "Include workers and CI runners",
+       "Check Dockerfiles for node:26.15.0",
+       "Internet-facing servers first"
+      ]
+     },
+     {
+      "title": "3  NO SHORTCUTS",
+      "color": "blue",
+      "items": [
+       "Upgrading is the only fix",
+       "nginx does not stop crashes",
+       "try/catch cannot undo corruption",
+       "npm package updates do not help"
+      ]
+     }
+    ]
+   },
+   "beats": [
+    {
+     "caption": "The fix is to upgrade to Node.js 26.15.1 or later, or 27.0.0-alpha.0.4.0 for the alpha. Rebuild pinned images and restart every affected process.",
+     "spoken": "The fix is to upgrade to Node dot J S 26 point 15 point 1 or later, or 27 point 0 point 0 alpha 0 point 4 point 0 for the alpha. Rebuild pinned images, and restart every affected process."
+    },
+    {
+     "caption": "Run node --version on every host and container, including workers and CI runners, and check Dockerfiles for node:26.15.0. Start with internet-facing servers.",
+     "spoken": "Run node version on every host and container, including workers and C I runners, and check Dockerfiles for node 26 point 15 point 0. Start with internet-facing servers."
+    },
+    {
+     "caption": "There are no shortcuts: nginx does not stop crashes, try/catch cannot undo the corruption, and updating npm packages will not help.",
+     "spoken": "There are no shortcuts. nginx does not stop crashes, try catch cannot undo the corruption, and updating N P M packages will not help."
+    }
+   ]
+  }
+ ]
+}
