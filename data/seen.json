@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-18T12:58:17+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-18T22:09:14+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-18T12:58:17+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-18T12:58:17+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-18T12:58:18+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-18T12:58:18+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-18T12:58:18+00:00",
-  "https://blog.qualys.com/feed": "2026-12-18T12:58:19+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-18T12:58:19+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-18T12:58:17+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-18T12:58:19+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-18T12:58:19+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-18T12:58:19+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-18T22:09:18+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-18T22:09:19+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-18T22:09:19+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-18T22:09:24+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-18T22:09:24+00:00",
+  "https://blog.qualys.com/feed": "2026-12-18T22:09:24+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-18T22:09:25+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-18T22:09:18+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-18T22:09:25+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-18T22:09:25+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-18T22:09:28+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1371,6 +1371,13 @@
   "https://www.aikido.dev/blog/nodejs-json-parse-rce-cve-2026-143945": "2026-12-17-node-js-26-json-parse-memory-corruption-allows-cra-cdffa9",
   "https://socket.dev/blog/socket-shield-partner-program": "skipped",
   "https://www.microsoft.com/en-us/security/blog/2026/12/17/hyenas-found-missing-reference-ksmbd": "irrelevant",
-  "https://socket.dev/blog/nodejs-json-parse-rce": "2026-12-17-node-js-json-parse-v8-use-after-free-allows-remote-bfb701"
+  "https://socket.dev/blog/nodejs-json-parse-rce": "2026-12-17-node-js-json-parse-v8-use-after-free-allows-remote-bfb701",
+  "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement": "irrelevant",
+  "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography": "skipped",
+  "https://www.microsoft.com/en-us/security/blog/2026/12/18/mdash-helps-teams-strengthen-cryptography-in-source-code": "skipped",
+  "https://www.rapid7.com/blog/post/pt-metasploit-wrapup-nemesiis-php2shell-nvidia-garak-plugin": "skipped",
+  "https://www.aikido.dev/blog/deception-technology-history-honeypots": "skipped",
+  "https://www.aikido.dev/blog/what-is-a-honeypot": "skipped",
+  "https://socket.dev/blog/vlad-kachur-securing-ai-development": "irrelevant"
  }
 }

@@ -1,7 +1,57 @@
 {
- "updated": "2026-12-17T22:13:43+00:00",
- "count": 1853,
+ "updated": "2026-12-18T22:09:13+00:00",
+ "count": 1861,
  "cves": {
+  "CVE-2026-152070": {
+   "added": "2026-12-18",
+   "due": "2027-01-01",
+   "ransomware": false
+  },
+  "CVE-2026-152079": {
+   "added": "2026-12-18",
+   "due": "2027-01-01",
+   "ransomware": false
+  },
+  "CVE-2026-146888": {
+   "added": "2026-12-18",
+   "due": "2026-12-21",
+   "ransomware": false
+  },
+  "CVE-2026-146879": {
+   "added": "2026-12-18",
+   "due": "2026-12-21",
+   "ransomware": false
+  },
+  "CVE-2026-146868": {
+   "added": "2026-12-18",
+   "due": "2026-12-21",
+   "ransomware": false
+  },
+  "CVE-2026-146859": {
+   "added": "2026-12-18",
+   "due": "2026-12-21",
+   "ransomware": false
+  },
+  "CVE-2026-146857": {
+   "added": "2026-12-18",
+   "due": "2026-12-21",
+   "ransomware": false
+  },
+  "CVE-2026-155117": {
+   "added": "2026-12-18",
+   "due": "2026-12-21",
+   "ransomware": false
+  },
+  "CVE-2026-155111": {
+   "added": "2026-12-18",
+   "due": "2026-12-21",
+   "ransomware": false
+  },
+  "CVE-2026-155112": {
+   "added": "2026-12-18",
+   "due": "2026-12-21",
+   "ransomware": false
+  },
   "CVE-2026-151754": {
    "added": "2026-12-17",
    "due": "2026-12-20",
@@ -198,16 +248,6 @@
    "ransomware": false
   },
   "CVE-2026-139934": {
-   "added": "2026-12-04",
-   "due": "2026-12-07",
-   "ransomware": false
-  },
-  "CVE-2026-80325": {
-   "added": "2026-12-04",
-   "due": "2026-12-07",
-   "ransomware": false
-  },
-  "CVE-2026-80326": {
    "added": "2026-12-04",
    "due": "2026-12-07",
    "ransomware": false
