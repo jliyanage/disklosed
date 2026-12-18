@@ -1,0 +1,90 @@
+{
+ "id": "2026-12-17-node-js-json-parse-v8-use-after-free-allows-remote-bfb701",
+ "url": "https://socket.dev/blog/nodejs-json-parse-rce?utm_medium=feed",
+ "title": "Node.js Patches Critical Remote Code Execution Vulnerability in JSON.parse()",
+ "vendor": "Socket",
+ "published": "2026-12-17T23:34:57Z",
+ "added": "2026-12-18T05:35:23+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Node.js JSON.parse() V8 use-after-free allows remote code execution",
+  "cves": [
+   "CVE-2026-143945"
+  ],
+  "product": "Node.js 26 (V8 JSON parser); Node.js 27 alpha",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Node.js has patched CVE-2026-143945, a V8 JSON.parse() use-after-free that can crash servers and, under certain conditions, allow remote code execution.",
+  "what_to_do": "Upgrade Node.js 26 to 26.15.1 or later, or 27 alpha to 27.0.0-alpha.0.4.0. Rebuild container images and restart services. Updating npm packages alone will not fix it.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "V8 JSON.parse use-after-free",
+   "score": "9.8",
+   "cwe": "",
+   "summary": "Malformed, deeply nested JSON triggers a use-after-free in V8's parser, corrupting memory even though the application receives only a caught SyntaxError."
+  },
+  "vector": {
+   "summary": "An unauthenticated remote attacker sends malformed, deeply nested JSON to an application that parses it, including via framework middleware such as express.json(). The demonstrated exploit has specific application and deployment requirements.",
+   "conditions": [
+    "No authentication",
+    "Malformed deeply nested JSON input",
+    "Reverse proxy does not block it"
+   ],
+   "affected": [
+    "Node.js 26 releases before 26.15.1",
+    "Node.js 27 alpha before 27.0.0-alpha.0.4.0"
+   ],
+   "not_affected": [
+    "Node.js 24",
+    "Node.js 22"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "general": false,
+    "items": [
+     "Upgrade Node.js 26 to 26.15.1 or later",
+     "Upgrade Node.js 27 alpha to 27.0.0-alpha.0.4.0 or later",
+     "Rebuild affected container images and restart services"
+    ]
+   },
+   {
+    "title": "Reduce exposure",
+    "general": true,
+    "items": [
+     "Do not assume reverse proxies block malicious JSON",
+     "Limit request body size and nesting depth where possible",
+     "Validate schemas only after patched parsing"
+    ]
+   },
+   {
+    "title": "Limit blast radius",
+    "general": true,
+    "items": [
+     "Run Node.js services with least privilege",
+     "Isolate services in separate containers or hosts"
+    ]
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "node --version reporting 26.x below 26.15.1",
+    "Container images with Node.js 26 below 26.15.1",
+    "Fatal process crashes after a caught JSON SyntaxError",
+    "Requests with malformed or deeply nested JSON bodies",
+    "Services restarting after parsing AI-generated or external JSON"
+   ],
+   "if_compromised": "Assume compromise if a Node.js 26 service crashed after parsing malformed or deeply nested JSON, then rotate secrets and rebuild the host or container."
+  }
+ },
+ "video": null
+}
