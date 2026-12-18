@@ -129,7 +129,7 @@ jobs:
           done
           echo "Made $made video(s), $failed failed." >> "$GITHUB_STEP_SUMMARY"
           [ "$made" -gt 0 ] && echo "done=true" >> "$GITHUB_OUTPUT"
-          [ -z "$ISSUE" ] || [ "$made" -gt 0 ]   # a single requested video that failed fails the run
+          [ "$failed" -eq 0 ] || [ "$made" -gt 0 ]   # red run when nothing it tried worked
       - name: Report back on the issue
         if: always() && env.ISSUE != ''
         env:

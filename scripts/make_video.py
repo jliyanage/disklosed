@@ -138,7 +138,7 @@ def main():
     specp = work / "spec.json"
     specp.write_text(json.dumps(spec))
     py = [sys.executable, str(HERE / "cvevideo.py")]
-    kd = Path(a.kokoro_dir)
+    kd = Path(a.kokoro_dir).resolve()   # narration runs in a temp dir, so a relative path would miss
     print(f"narrating with Kokoro voice {a.voice}")
     subprocess.run(py + ["kokoro", str(specp), "--model", str(kd / "kokoro-v1.0.onnx"),
                          "--voices", str(kd / "voices-v1.0.bin"), "--voice", a.voice], cwd=work, check=True)
