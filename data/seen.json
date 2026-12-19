@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-18T22:09:14+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-19T05:25:43+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-18T22:09:18+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-18T22:09:19+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-18T22:09:19+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-18T22:09:24+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-18T22:09:24+00:00",
-  "https://blog.qualys.com/feed": "2026-12-18T22:09:24+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-18T22:09:25+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-18T22:09:18+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-18T22:09:25+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-18T22:09:25+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-18T22:09:28+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-19T05:25:43+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-19T05:25:44+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-19T05:25:44+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-19T05:25:44+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-19T05:25:45+00:00",
+  "https://blog.qualys.com/feed": "2026-12-19T05:25:45+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-19T05:25:45+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-19T05:25:43+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-19T05:25:46+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-19T05:25:46+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-19T05:25:46+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
