@@ -261,11 +261,16 @@ def main():
     (OUT / "posts").mkdir(parents=True)
     (OUT / ".nojekyll").write_text("")
     (OUT / "index.html").write_text(index_html(posts))
-    related = {}
+    related, shared = {}, {}
     for g in group_posts(posts):
         for m in g["members"]:
             related[m["id"]] = [x for x in g["members"] if x["id"] != m["id"]]
+            if g.get("video"):
+                shared[m["id"]] = g["video"]
     for p in posts:
+        # write-ups of the same finding share one video, so show it on every one of their pages
+        if not p.get("video") and p["id"] in shared:
+            p = p | {"video": shared[p["id"]]}
         (OUT / "posts" / f"{p['id']}.html").write_text(post_html(p, related.get(p["id"], ())))
     owner, _, name = REPO.partition("/")
     base = os.environ.get("SITE_URL") or (f"https://{owner.lower()}.github.io/{name}/" if REPO else "./")
