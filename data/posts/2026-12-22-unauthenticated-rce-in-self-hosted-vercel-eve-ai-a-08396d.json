@@ -91,5 +91,16 @@
    "if_compromised": "Assume compromise if unexpected workflow runs appear on an affected version; treat the server as compromised, rebuild it and rotate every credential the eve process can reach."
   }
  },
- "video": null
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-22-unauthenticated-rce-in-self-hosted-vercel-eve-ai-a-08396d/2026-12-22-unauthenticated-rce-in-self-hosted-vercel-eve-ai-a-08396d.mp4",
+  "tag": "video-2026-12-22-unauthenticated-rce-in-self-hosted-vercel-eve-ai-a-08396d",
+  "seconds": 108,
+  "voice": "bf_emma",
+  "made": "2026-12-22T23:19:46+00:00"
+ },
+ "categories": [
+  "rce",
+  "ai",
+  "web"
+ ]
 }

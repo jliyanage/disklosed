@@ -1,0 +1,190 @@
+{
+ "name": "eve workflow RCE",
+ "cve": "No CVE yet",
+ "voice_note": "Spec for the eve unauthenticated workflow endpoint RCE. Every fact traces to the Aikido post; 'spoken' respells acronyms for TTS. Speed and timeline scenes dropped: the post has no exploitation-speed data or observed attack chain.",
+ "source": "https://www.aikido.dev/blog/vercel-eve-rce-vulnerability",
+ "scenes": [
+  {
+   "type": "title",
+   "label": "The flaw",
+   "data": {
+    "name_pre": "eve workflow ",
+    "name_hl": "RCE",
+    "subtitle": "Unauthenticated RCE in self-hosted eve",
+    "score": 9.3,
+    "score_label": "CVSS 4.0  ·  CRITICAL",
+    "cve": "No CVE yet",
+    "cwe": "GHSA-jhmh-wq24-gp3p",
+    "left": "Attacker",
+    "right": "Self-hosted eve server"
+   },
+   "beats": [
+    {
+     "caption": "This is an unauthenticated remote code execution flaw in self-hosted eve, Vercel's framework for AI agents.",
+     "spoken": "This is an unauthenticated remote code execution flaw in self-hosted eve, Vercel's framework for A I agents."
+    },
+    {
+     "caption": "Vercel rates it Critical, CVSS 9.3. The advisory is GHSA-jhmh-wq24-gp3p, and it lists no CVE.",
+     "spoken": "Vercel rates it Critical, C V S S 9 point 3. The advisory is G H S A, jhmh, wq24, gp3p, and it lists no C V E."
+    }
+   ]
+  },
+  {
+   "type": "vector",
+   "label": "What it does",
+   "data": {
+    "source": "Network",
+    "container": "Self-hosted eve server",
+    "pipeline": [
+     "workflow endpoint",
+     "no sender check"
+    ],
+    "result": [
+     "Attacker",
+     "code runs"
+    ],
+    "request_label": "forged workflow message",
+    "chips": [
+     "No login",
+     "Sender never verified",
+     "Needs a code file on disk"
+    ],
+    "perm_note": "runs with the server process's privileges",
+    "affected": {
+     "title": "AFFECTED",
+     "items": [
+      "eve 0.7.0 – 0.82.0"
+     ],
+     "sub": "eve start, local Workflow world, endpoint reachable"
+    },
+    "safe": {
+     "title": "NOT AFFECTED",
+     "items": [
+      "eve 0.83.0 or later",
+      "eve dev only",
+      "Vercel-hosted deployments"
+     ]
+    }
+   },
+   "beats": [
+    {
+     "caption": "The workflow endpoint never verified who sent a message, so anyone who can reach it can start registered workflows with input they control.",
+     "spoken": "The workflow endpoint never verified who sent a message, so anyone who can reach it can start registered workflows with input they control."
+    },
+    {
+     "caption": "If an attacker's code file is already on disk, a forged message points eve at it, and it runs in the main process with the server's privileges.",
+     "spoken": "If an attacker's code file is already on disk, a forged message points eve at it, and it runs in the main process with the server's privileges."
+    },
+    {
+     "caption": "Affected: eve 0.7.0 through 0.82.0, self-hosted. eve 0.83.0 or later, eve dev, and Vercel-hosted deployments are not affected.",
+     "spoken": "Affected are self-hosted eve versions 0.7.0 through 0.82.0. Version 0.83.0 or later, eve dev, and Vercel-hosted deployments are not affected."
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "label": "Prevention",
+   "data": {
+    "cards": [
+     {
+      "title": "1  UPGRADE",
+      "color": "green",
+      "items": [
+       "npm install eve@0.83.0 && npm run build",
+       "Then restart the server",
+       "Fixed in 0.83.0, 23 Oct 2026",
+       "Keep workflow queue auth enabled"
+      ]
+     },
+     {
+      "title": "2  BLOCK THE PATH",
+      "color": "amber",
+      "items": [
+       "Block /.well-known/workflow/ at proxy",
+       "nginx: return 403 for that location",
+       "Keep the app port off untrusted networks",
+       "Stopgap only: upgrade soon"
+      ]
+     },
+     {
+      "title": "3  VERIFY",
+      "color": "blue",
+      "items": [
+       "From outside, send an empty POST",
+       "Target /.well-known/workflow/v1/flow",
+       "400 = still exposed",
+       "401 or 403 = fix is working"
+      ]
+     }
+    ]
+   },
+   "beats": [
+    {
+     "caption": "Upgrade to eve 0.83.0 or later, build, and restart. Keep workflow queue authentication enabled.",
+     "spoken": "Upgrade to eve 0.83.0 or later, build, and restart. Keep workflow queue authentication enabled."
+    },
+    {
+     "caption": "If you can't upgrade yet, block /.well-known/workflow/ at your proxy, and keep the app port off untrusted networks.",
+     "spoken": "If you can't upgrade yet, block dot well-known slash workflow at your proxy, and keep the app port off untrusted networks."
+    },
+    {
+     "caption": "Then verify: an empty POST to the flow endpoint returning 400 means it is still exposed. A 401 or 403 means the fix is working.",
+     "spoken": "Then verify. An empty POST to the flow endpoint returning 400 means it is still exposed. A 401 or 403 means the fix is working."
+    }
+   ]
+  },
+  {
+   "type": "hunt",
+   "label": "Hunt and recover",
+   "data": {
+    "hunt": [
+     {
+      "text": "unexpected runs in .workflow-data",
+      "beat": 0
+     },
+     {
+      "text": "session history in the project directory",
+      "beat": 0
+     },
+     {
+      "text": "endpoint /v1/flow reachable from outside",
+      "beat": 1
+     },
+     {
+      "text": "empty POST returns 400 = exposed",
+      "beat": 1
+     }
+    ],
+    "panel": {
+     "title": "EXPOSED AND UNPATCHED?",
+     "sub": "Treat the server as compromised.",
+     "rotate": [
+      "every credential eve can reach"
+     ],
+     "final": [
+      "No unexpected runs does not rule out",
+      "compromise."
+     ]
+    }
+   },
+   "beats": [
+    {
+     "caption": "Review session history in .workflow-data in your project directory for unexpected workflow runs.",
+     "spoken": "Review session history in dot workflow dash data, in your project directory, for unexpected workflow runs."
+    },
+    {
+     "caption": "Also check whether the flow endpoint is reachable from outside. An empty POST that returns 400 means it is exposed.",
+     "spoken": "Also check whether the flow endpoint is reachable from outside. An empty POST that returns 400 means it is exposed."
+    },
+    {
+     "caption": "If you find suspicious activity, treat the server as compromised and rotate every credential the eve process can reach.",
+     "spoken": "If you find suspicious activity, treat the server as compromised, and rotate every credential the eve process can reach."
+    },
+    {
+     "caption": "Finding no unexpected runs does not rule out compromise.",
+     "spoken": "Finding no unexpected runs does not rule out compromise."
+    }
+   ]
+  }
+ ]
+}
