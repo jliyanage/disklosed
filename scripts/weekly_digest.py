@@ -35,15 +35,16 @@ def parse(ts):
 def build(now):
     since = now - dt.timedelta(days=7)
     posts = [p for p in all_posts() if p.get("summary") and (parse(p.get("added", "")) or now) >= since]
-    posts = group_posts(posts)  # one entry per CVE, vendor "Multiple" when several wrote about it
+    posts = group_posts(posts)  # one entry per finding, vendor "Multiple" when several wrote about it
     posts.sort(key=lambda p: (p["summary"].get("exploited") != "yes",
                               SEV_ORDER.get(p["summary"].get("severity", "unknown"), 4), p.get("published", "")))
     if not posts:
         return None, None
     base = site_base()
     year, week, _ = now.isocalendar()
-    n_itw = sum(p["summary"].get("exploited") == "yes" for p in posts)
-    subject = f"disklosed weekly: {len(posts)} vulnerabilit{'y' if len(posts) == 1 else 'ies'}" + \
+    size = [len(p["members"]) if p.get("batch") else 1 for p in posts]  # a batch entry covers several flaws
+    n, n_itw = sum(size), sum(k for k, p in zip(size, posts) if p["summary"].get("exploited") == "yes")
+    subject = f"disklosed weekly: {n} vulnerabilit{'y' if n == 1 else 'ies'}" + \
               (f", {n_itw} exploited in the wild" if n_itw else "") + f" (week {week})"
     lines = [f"Here's what security vendors disclosed this week, boiled down. "
              f"Full summaries and explainer videos are on [disklosed]({base}).", ""]
@@ -67,7 +68,7 @@ def build(now):
         if s.get("what_to_do"):
             lines += [f"**Do:** {s['what_to_do']}", ""]
         if p.get("members"):
-            lines += ["Write-ups: " + " · ".join(f"[{m.get('vendor')}]({base}posts/{m['id']}.html)" for m in p["members"]), ""]
+            lines += [("Flaws: " if p.get("batch") else "Write-ups: ") + " · ".join(f"[{m['label']}]({base}posts/{m['id']}.html)" for m in p["members"]), ""]
         if p.get("video"):
             lines += [f"▶ [Watch the explainer]({page})", ""]
     lines += ["---", "", "Summaries are written automatically from each vendor's post and can be wrong. "

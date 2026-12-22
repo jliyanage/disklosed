@@ -33,14 +33,15 @@ type Post = {
   added?: string;
   summary?: Summary | null;
   video?: { url: string; seconds?: number } | null;
-  members?: Ref[]; // set on the index when several posts share a CVE
+  members?: Ref[]; // set on the index when several posts are grouped (scripts/grouping.py)
+  batch?: boolean; // the members are separate flaws in one product, not write-ups of one flaw
   kev?: { cve: string; added: string; due?: string; ransomware?: boolean }[] | null; // CISA KEV matches
   source?: string;
   references?: string[];
   categories?: string[]; // topic tags (supply-chain, os, rce, ...)
 };
 
-type Ref = { id: string; vendor?: string; title?: string; published?: string };
+type Ref = { id: string; vendor?: string; label?: string; title?: string; published?: string };
 
 export type PageData = {
   page: 'index' | 'post';
@@ -49,7 +50,8 @@ export type PageData = {
   repo?: string;
   posts: Post[];
   categories?: Record<string, string>; // topic id -> label, in display order
-  related?: Ref[]; // post page: other write-ups about the same CVE
+  related?: Ref[]; // post page: the other posts in its group
+  batch?: boolean; // post page: the group is a batch of separate flaws
 };
 
 const SEV: Record<string, string> = {
@@ -144,9 +146,10 @@ function Header({ base }: { base: string }) {
 function Stats({ posts }: { posts: Post[] }) {
   const weekAgo = Date.now() - 7 * 864e5;
   const week = posts.filter((p) => new Date(p.added || p.published || 0).getTime() >= weekAgo);
+  const flaws = (ps: Post[]) => ps.reduce((n, p) => n + (p.batch ? p.members!.length : 1), 0);
   const items = [
-    { n: week.length, label: 'vulnerabilities this week' },
-    { n: week.filter((p) => p.summary?.exploited === 'yes').length, label: 'exploited in the wild' },
+    { n: flaws(week), label: 'vulnerabilities this week' },
+    { n: flaws(week.filter((p) => p.summary?.exploited === 'yes')), label: 'exploited in the wild' },
     { n: posts.filter((p) => p.video).length, label: 'explainer videos' },
   ];
   return (
@@ -322,7 +325,7 @@ function Row({ p, base, open, onToggle }: { p: Post; base: string; open: boolean
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-sm leading-snug font-medium text-white sm:block sm:truncate">{headline(p)}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-neutral-500">
-            <span>{p.vendor}{p.members?.length ? ` · ${p.members.length} write-ups` : ''}</span>
+            <span>{p.vendor}{p.members?.length ? ` · ${p.members.length} ${p.batch ? 'flaws' : 'write-ups'}` : ''}</span>
             {(s.cves ?? []).slice(0, 1).map((c) => <span key={c} className="font-mono text-neutral-400">{c}</span>)}
           </span>
         </span>
@@ -346,6 +349,18 @@ function Row({ p, base, open, onToggle }: { p: Post; base: string; open: boolean
               <strong>Do:</strong> {s.what_to_do}
             </p>
           )}
+          {p.batch ? (
+            <ul className="mt-3 mb-0 list-none space-y-1 p-0 text-xs">
+              {(p.members ?? []).map((m) => (
+                <li key={m.id}>
+                  <a href={`${base}posts/${m.id}.html`}
+                    className="block rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-neutral-300 no-underline hover:border-[#ff4d5e]/50 hover:text-white">
+                    {m.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
           <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
             <a href={`${base}posts/${p.id}.html`}
               className="rounded-full bg-[#ff4d5e] px-3 py-1 font-semibold text-white no-underline hover:bg-[#ff6b79]">
@@ -354,10 +369,11 @@ function Row({ p, base, open, onToggle }: { p: Post; base: string; open: boolean
             {(p.members ?? []).filter((m) => m.id !== p.id).map((m) => (
               <a key={m.id} href={`${base}posts/${m.id}.html`}
                 className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-neutral-300 no-underline hover:text-white">
-                {m.vendor}
+                {m.label}
               </a>
             ))}
           </div>
+          )}
         </div>
       )}
     </li>
@@ -673,11 +689,11 @@ function PostPage({ data }: { data: PageData }) {
       </p>
       {!!data.related?.length && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-neutral-400">
-          <span>Also covered by:</span>
+          <span>{data.batch ? 'Related flaws:' : 'Also covered by:'}</span>
           {data.related.map((m) => (
             <a key={m.id} href={`${data.base}posts/${m.id}.html`} title={m.title}
                className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-neutral-200 no-underline hover:border-[#ff4d5e]/50 hover:text-white">
-              {m.vendor}
+              {m.label}
             </a>
           ))}
         </div>
