@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List critical findings that still have no explainer video, newest first.
 
-Posts are grouped the same way the site groups them (shared main CVEs), so a finding covered by
+Posts are grouped the same way the site groups them (scripts/grouping.py), so a finding covered by
 several write-ups gets one video, and a group where any write-up already has a video is skipped.
 For each group the source is the most severe vendor write-up (not a CISA KEV stub), newest first.
 Groups whose video failed MAX_ATTEMPTS times are left alone until someone clears `video_failed`.

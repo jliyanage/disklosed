@@ -8,6 +8,7 @@ import shutil
 from pathlib import Path
 
 from common import CATEGORIES, ROOT, all_posts
+from grouping import batch_summary, flaw_type, links
 
 OUT = ROOT / "_site"
 SITE_TITLE = os.environ.get("SITE_TITLE", "disklosed")
@@ -140,12 +141,12 @@ def sections(s):
     return "".join(f'<section><h3>{i + 1:02d} · {e(t)}</h3>{b}</section>' for i, (t, b) in enumerate(out))
 
 
-def post_html(p, related=()):
+def post_html(p, related=(), batch=False):
     s = p.get("summary") or {}
     rel = ""
     if related:
-        links = " · ".join(f'<a href="{e(r["id"])}.html">{e(r.get("vendor") or "")}</a>' for r in related)
-        rel = f'<p class="meta">Also covered by: {links}</p>'
+        refs = " · ".join(f'<a href="{e(r["id"])}.html">{e(r["label"])}</a>' for r in related)
+        rel = f'<p class="meta">{"Related flaws" if batch else "Also covered by"}: {refs}</p>'
     v = p.get("video")
     vid = ""
     if v and v.get("url"):
@@ -159,15 +160,23 @@ def post_html(p, related=()):
 {vid}{sections(s)}{legacy}
 <p class="meta">Source: <a href="{e(safe_url(p["url"]))}" rel="noopener">{e(p.get("title") or p["url"])}</a></p>{rel}</article>
 {signup()}"""
-    return page(headline(p), body, depth=1, data={"page": "post", "posts": [p], "related": list(related)})
+    return page(headline(p), body, depth=1, data={"page": "post", "posts": [p], "related": list(related), "batch": batch})
 
 
 SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "unknown": 4}
 
 
+def member_label(m, batch):
+    if m.get("source") != "kev":
+        return m.get("vendor") or ""
+    cve = " ".join((m.get("summary") or {}).get("cves", [])[:1])
+    return f"{cve} {flaw_type(m)}" if batch else f"{m.get('vendor')} {cve}"
+
+
 def group_posts(posts):
-    """Merge posts that share any CVE into one entry (union-find over CVE IDs).
-    An entry covering more than one vendor shows the vendor as "Multiple"."""
+    """Merge related posts into one entry (union-find over the pairs from grouping.links).
+    An entry covering more than one vendor shows the vendor as "Multiple". An entry made only of
+    CISA KEV listings for different CVEs is a "batch": it is titled for the product, not for one flaw."""
     parent = list(range(len(posts)))
 
     def find(i):
@@ -176,15 +185,8 @@ def group_posts(posts):
             i = parent[i]
         return i
 
-    first = {}
-    for i, p in enumerate(posts):
-        # only a post's main CVEs (listed first) link it, so a big patch round-up can't chain unrelated flaws
-        for c in (p.get("summary") or {}).get("cves", [])[:3]:
-            c = c.strip().upper()
-            if c in first:
-                parent[find(i)] = find(first[c])
-            else:
-                first[c] = i
+    for i, j in links(posts):
+        parent[find(i)] = find(j)
     buckets = {}
     for i, p in enumerate(posts):
         buckets.setdefault(find(i), []).append(p)
@@ -202,6 +204,9 @@ def group_posts(posts):
         for sm in sums:
             cves += [c for c in sm.get("cves", []) if c not in cves]
         vendors = {m.get("vendor") for m in members}
+        batch = all(m.get("source") == "kev" for m in members)
+        if batch:
+            lsum = {**lsum, **batch_summary(members)}
         groups.append({
             "id": lead["id"], "url": lead["url"], "title": lead.get("title"),
             "vendor": "Multiple" if len(vendors) > 1 else members[0].get("vendor"),
@@ -212,8 +217,9 @@ def group_posts(posts):
             "summary": {**lsum, "cves": cves,
                         "severity": min((sm.get("severity", "unknown") for sm in sums), key=lambda x: SEV_RANK.get(x, 4)),
                         "exploited": "yes" if any(sm.get("exploited") == "yes" for sm in sums) else lsum.get("exploited", "unknown")},
+            "batch": batch,
             "members": [{"id": m["id"], "vendor": m.get("vendor"), "title": m.get("title"),
-                         "published": m.get("published")} for m in members],
+                         "label": member_label(m, batch), "published": m.get("published")} for m in members],
         })
     groups.sort(key=lambda g: g.get("published", ""), reverse=True)
     return groups
@@ -226,8 +232,8 @@ def index_html(posts):
         s = g.get("summary") or {}
         also = ""
         if g["members"]:
-            links = " · ".join(f'<a href="posts/{e(m["id"])}.html">{e(m.get("vendor") or "")}</a>' for m in g["members"])
-            also = f'<p class="meta">{len(g["members"])} write-ups: {links}</p>'
+            refs = " · ".join(f'<a href="posts/{e(m["id"])}.html">{e(m["label"])}</a>' for m in g["members"])
+            also = f'<p class="meta">{len(g["members"])} {"flaws" if g["batch"] else "write-ups"}: {refs}</p>'
         cards.append(f"""<article class="card">{meta(g)}<h2><a href="posts/{e(g['id'])}.html">{e(headline(g))}</a></h2>
 {f'<p class="tldr">{e(s["tldr"])}</p>' if s.get("tldr") else ''}{also}</article>""")
     body = signup() + ("\n".join(cards) or '<p class="empty">No posts yet. The feed poller runs every six hours.</p>')
@@ -261,17 +267,19 @@ def main():
     (OUT / "posts").mkdir(parents=True)
     (OUT / ".nojekyll").write_text("")
     (OUT / "index.html").write_text(index_html(posts))
-    related, shared = {}, {}
+    related, shared, batched = {}, {}, set()
     for g in group_posts(posts):
         for m in g["members"]:
             related[m["id"]] = [x for x in g["members"] if x["id"] != m["id"]]
+            if g["batch"]:
+                batched.add(m["id"])
             if g.get("video"):
                 shared[m["id"]] = g["video"]
     for p in posts:
         # write-ups of the same finding share one video, so show it on every one of their pages
         if not p.get("video") and p["id"] in shared:
             p = p | {"video": shared[p["id"]]}
-        (OUT / "posts" / f"{p['id']}.html").write_text(post_html(p, related.get(p["id"], ())))
+        (OUT / "posts" / f"{p['id']}.html").write_text(post_html(p, related.get(p["id"], ()), p["id"] in batched))
     owner, _, name = REPO.partition("/")
     base = os.environ.get("SITE_URL") or (f"https://{owner.lower()}.github.io/{name}/" if REPO else "./")
     (OUT / "feed.xml").write_text(rss(posts, base))
