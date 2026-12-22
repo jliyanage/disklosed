@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-22T14:18:40+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-22T23:16:11+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-22T14:18:41+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-22T14:18:41+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-22T14:18:41+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-22T14:18:42+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-22T14:18:42+00:00",
-  "https://blog.qualys.com/feed": "2026-12-22T14:18:42+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-22T14:18:42+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-22T14:18:41+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-22T14:18:43+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-22T14:18:59+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-22T14:19:21+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-22T23:16:12+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-22T23:16:27+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-22T23:16:27+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-22T23:16:27+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-22T23:16:28+00:00",
+  "https://blog.qualys.com/feed": "2026-12-22T23:16:28+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-22T23:16:28+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-22T23:16:11+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-22T23:16:28+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-22T23:16:41+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-22T23:16:41+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1388,6 +1388,10 @@
   "https://www.microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex": "skipped",
   "https://www.aikido.dev/blog/pymilvus-compromised": "2026-12-22-pymilvus-3-0-6-on-pypi-shipped-with-credential-ste-a2fab5",
   "https://socket.dev/blog/pymilvus-compromise": "2026-12-22-malicious-pymilvus-3-0-6-on-pypi-steals-cloud-and-6e7634",
-  "https://www.stepsecurity.io/blog/pymilvus-compromised-pypi-3-0-6-credential-stealer": "2026-12-22-pymilvus-3-0-6-on-pypi-ships-a-credential-stealer-e8f32b"
+  "https://www.stepsecurity.io/blog/pymilvus-compromised-pypi-3-0-6-credential-stealer": "2026-12-22-pymilvus-3-0-6-on-pypi-ships-a-credential-stealer-e8f32b",
+  "https://unit42.paloaltonetworks.com/dnssec-insights-acm-ccs-2026": "skipped",
+  "https://www.rapid7.com/blog/post/ve-cve-2026-113805-cve-2026-113806-cve-2026-113807-cloud-inventory-scanworkx": "2026-12-22-scanworkx-unauthenticated-deserialisation-rce-and-878ebe",
+  "https://www.aikido.dev/blog/vercel-eve-rce-vulnerability": "2026-12-22-unauthenticated-rce-in-self-hosted-vercel-eve-ai-a-08396d",
+  "https://www.stepsecurity.io/blog/fake-ai-agent-skills-topped-skills-sh-and-dropped-a-windows-infostealer": "skipped"
  }
 }

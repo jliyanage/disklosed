@@ -1,0 +1,95 @@
+{
+ "id": "2026-12-22-unauthenticated-rce-in-self-hosted-vercel-eve-ai-a-08396d",
+ "url": "https://www.aikido.dev/blog/vercel-eve-rce-vulnerability",
+ "title": "Unauthenticated remote code execution in self-hosted eve, Vercel’s AI agent framework",
+ "vendor": "Aikido Security",
+ "published": "2026-12-22T20:47:00Z",
+ "added": "2026-12-22T23:16:41+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Unauthenticated RCE in self-hosted Vercel eve AI agent framework",
+  "cves": [],
+  "product": "Vercel eve (self-hosted, 0.7.0 through 0.82.0)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Self-hosted eve 0.7.0 to 0.82.0 accepts unauthenticated forged workflow messages, enabling code execution if an attacker-controlled file already sits on disk.",
+  "what_to_do": "Upgrade to eve 0.83.0 or later; if you cannot, block /.well-known/workflow/ at your proxy.",
+  "categories": [
+   "rce",
+   "ai",
+   "web"
+  ],
+  "flaw": {
+   "name": "Unauthenticated workflow endpoint accepts forged messages",
+   "score": "9.3",
+   "cwe": "",
+   "summary": "The /.well-known/workflow/v1/flow handler never verifies the sender, so anyone who can reach it can start workflows with attacker-controlled input."
+  },
+  "vector": {
+   "summary": "An attacker with network access to the workflow endpoint sends forged internal workflow messages without logging in. The forged input can point to a code file on disk, which eve imports into its main Node process.",
+   "conditions": [
+    "No authentication",
+    "Network access to the endpoint",
+    "Attacker file already on disk for code execution"
+   ],
+   "affected": [
+    "eve 0.7.0 through 0.82.0, self-hosted with eve start",
+    "Local Workflow world (default for self-hosted)"
+   ],
+   "not_affected": [
+    "eve 0.83.0 or later",
+    "eve dev (uses its own secret)",
+    "Vercel-hosted deployments"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker reaches /.well-known/workflow/v1/flow over the network or via a proxy",
+   "Attacker sends a forged workflow message with no login",
+   "Message starts a registered workflow whose input points to an existing code file on disk",
+   "eve imports that file into its main Node process",
+   "Imported code runs with the eve server process's privileges"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade to eve 0.83.0 or later, then run npm install and npm run build",
+     "Restart eve after upgrading",
+     "Keep workflow queue authentication enabled"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block /.well-known/workflow/ at the reverse proxy as a stopgap",
+     "Ensure the app port is not reachable from untrusted networks",
+     "Verify: an empty POST returning 400 means still unpatched"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run the eve process with least privilege",
+     "Limit credentials and data the eve process can reach",
+     "Restrict write access to directories eve can import code from"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Unexpected workflow runs in .workflow-data session history in the project directory",
+    "Requests to /.well-known/workflow/v1/flow from untrusted or external sources",
+    "Empty POST to /.well-known/workflow/v1/flow returning 400 (unpatched)"
+   ],
+   "if_compromised": "Assume compromise if unexpected workflow runs appear on an affected version; treat the server as compromised, rebuild it and rotate every credential the eve process can reach."
+  }
+ },
+ "video": null
+}

@@ -1,0 +1,89 @@
+{
+ "id": "2026-12-22-scanworkx-unauthenticated-deserialisation-rce-and-878ebe",
+ "url": "https://www.rapid7.com/blog/post/ve-cve-2026-113805-cve-2026-113806-cve-2026-113807-cloud-inventory-scanworkx",
+ "title": "CVE-2026-113805, CVE-2026-113806, CVE-2026-113807: Cloud Inventory / ScanWorkX / Multiple CVEs",
+ "vendor": "Rapid7",
+ "published": "2026-12-22T17:17:56Z",
+ "added": "2026-12-22T23:16:27+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "ScanWorkX unauthenticated deserialisation RCE and file write",
+  "cves": [
+   "CVE-2026-113805",
+   "CVE-2026-113806",
+   "CVE-2026-113807"
+  ],
+  "product": "ScanWorkX (Cloud Inventory), service on TCP port 20001, versions not stated",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Rapid7 found three unauthenticated flaws in ScanWorkX's port 20001 service: deserialisation leading to code execution, arbitrary file write and directory listing.",
+  "what_to_do": "Apply the patch released by ScanWorkX, and block port 20001 from untrusted networks until it is installed.",
+  "categories": [
+   "rce"
+  ],
+  "flaw": {
+   "name": "Unauthenticated BinaryFormatter deserialisation (CVE-2026-113805)",
+   "score": "",
+   "cwe": "",
+   "summary": "The LabelArchive handler passes attacker-supplied base64 data to BinaryFormatter with no type restriction or authentication, enabling code execution as the service account."
+  },
+  "vector": {
+   "summary": "An attacker sends a crafted XML request to port 20001 containing a base64-encoded ysoserial.net payload in the LabelArchive element. The request is routed by element name alone, before any authentication.",
+   "conditions": [
+    "No authentication",
+    "Network access to port 20001",
+    "Single crafted XML request"
+   ],
+   "affected": [
+    "ScanWorkX service listening on port 20001 (versions not stated)"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker crafts a ysoserial.net payload, such as TypeConfuseDelegate, in base64",
+   "Payload is sent in a LabelArchive element to ScanWorkX on port 20001",
+   "BinaryFormatter deserialises the payload with no authentication or type checks",
+   "Gadget chain runs as the ScanWorkX service account, for example an nslookup callback"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply the patch released by ScanWorkX in coordination with the disclosure.",
+     "The post does not give a fixed version number; confirm it with the vendor."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block inbound TCP port 20001 from untrusted networks.",
+     "Keep ScanWorkX hosts off internet-facing network segments."
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Run the ScanWorkX service account with least privilege.",
+     "Restrict write access to web roots and startup or scheduled-task locations."
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Requests to port 20001 containing <LabelArchive>",
+    "Requests to port 20001 containing <DropLabel> or <GetIconFiles>",
+    "nslookup or certutil spawned as child processes of the ScanWorkX service",
+    "Unexpected files created by the ScanWorkX service, such as webshells in web roots"
+   ],
+   "if_compromised": "Assume compromise if ScanWorkX accepted requests on port 20001 from untrusted hosts; rebuild the host and rotate the service account credentials."
+  }
+ },
+ "video": null
+}
