@@ -1,0 +1,97 @@
+{
+ "id": "2026-12-22-malicious-pymilvus-3-0-6-on-pypi-steals-cloud-and-6e7634",
+ "url": "https://socket.dev/blog/pymilvus-compromise?utm_medium=feed",
+ "title": "PyMilvus Supply Chain Attack Targets Cloud and AI Developer Credentials",
+ "vendor": "Socket",
+ "published": "2026-12-22T08:57:00Z",
+ "added": "2026-12-22T14:19:21+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious pymilvus 3.0.6 on PyPI steals cloud and AI credentials",
+  "cves": [],
+  "product": "pymilvus (PyPI) 3.0.6",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "A malicious pymilvus 3.0.6 release on PyPI harvests cloud, Git and AI tool credentials on import; version 3.0.5 is clean.",
+  "what_to_do": "Remove pymilvus 3.0.6, pin to 3.0.5 or another verified clean release, and rebuild affected environments from trusted artifacts.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "ai"
+  ],
+  "flaw": {
+   "name": "Malicious code injected into PyMilvus SDK release",
+   "score": "",
+   "cwe": "",
+   "summary": "Version 3.0.6 of the official PyMilvus SDK contains 163 lines of injected Python that steal credentials when the package is imported."
+  },
+  "vector": {
+   "summary": "The payload sits at the top of pymilvus/__init__.py and starts a background daemon thread on import, so any process importing the package runs it. The malicious commit was made through the project's sre-ci-robot automation account and published by its existing release workflow via PyPI Trusted Publishing.",
+   "conditions": [
+    "Executes on import",
+    "No user interaction",
+    "No installation hook needed"
+   ],
+   "affected": [
+    "pymilvus 3.0.6 on PyPI"
+   ],
+   "not_affected": [
+    "pymilvus 3.0.5"
+   ]
+  },
+  "speed": {
+   "summary": "Socket's scanner flagged the malicious release within minutes of publication; the post gives no time to first exploitation.",
+   "facts": [
+    "Detected 3 minutes 30 seconds after publication",
+    "Published 22 December 2026, 07:24:24 UTC"
+   ]
+  },
+  "chain": [
+   "Attacker gains access to the sre-ci-robot automation account (method unconfirmed)",
+   "Malicious commit adds 163 lines to pymilvus/__init__.py",
+   "Project release workflow publishes pymilvus 3.0.6 to PyPI via Trusted Publishing",
+   "Application imports pymilvus, starting a background credential-stealing thread",
+   "Payload targets cloud, Git and AI tool credentials; intended HTTP exfiltration blocked by a bug"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove pymilvus 3.0.6 and pin to 3.0.5 or another verified clean release.",
+     "Purge 3.0.6 from package caches, internal mirrors, CI caches and container images.",
+     "Rebuild affected environments from clean caches and trusted artifacts."
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Pin dependencies with lockfiles and verify hashes before installing.",
+     "Keep secrets out of environment variables and shell history where possible.",
+     "Restrict egress from build and runtime hosts to known destinations."
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate cloud, Git and AI tool secrets on hosts that imported it.",
+     "Review cloud audit logs, source control and AI service usage for misuse.",
+     "Rebuild or isolate CI/CD runners and production hosts that installed the package."
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "pymilvus/__init__.py with SHA-256 4a15afd2e627763b22d9ccba980d8a48a32ed7169dad4df7148dab0f1e5b8bef",
+    "Outbound connections to hxxp://131.162.125[.]176:8080/collect",
+    "pymilvus@3.0.6 in lockfiles, SBOMs or installed package inventories",
+    "GitHub commit 89eb3cd11a3fa2ce9c0319c8b5fe64204f0e86be",
+    "Reads of /proc/1/environ from Python processes importing pymilvus"
+   ],
+   "if_compromised": "Assume compromise if pymilvus 3.0.6 was imported, and rotate AWS, Azure, Git, GitLab, Vault and AI tool credentials and rebuild the host."
+  }
+ },
+ "video": null
+}

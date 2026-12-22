@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-22T00:47:22+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-22T14:18:40+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-22T00:47:23+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-22T00:47:28+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-22T00:47:34+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-22T00:47:34+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-22T00:47:34+00:00",
-  "https://blog.qualys.com/feed": "2026-12-22T00:47:35+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-22T00:47:35+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-22T00:47:23+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-22T00:47:35+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-22T00:47:35+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-22T00:47:35+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-22T14:18:41+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-22T14:18:41+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-22T14:18:41+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-22T14:18:42+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-22T14:18:42+00:00",
+  "https://blog.qualys.com/feed": "2026-12-22T14:18:42+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-22T14:18:42+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-22T14:18:41+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-22T14:18:43+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-22T14:18:59+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-22T14:19:21+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1384,6 +1384,10 @@
   "https://www.microsoft.com/en-us/security/blog/2026/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks": "skipped",
   "https://www.rapid7.com/blog/post/inside-an-artex-operator-workflow-how-automation-scales-credential-theft-and-follow-on-access": "irrelevant",
   "https://www.tenable.com/blog/tenable-tests-anthropic-claude-opus-5-6-attack-path-analysis-benchmarks": "irrelevant",
-  "https://research.checkpoint.com/2026/21st-december-threat-intelligence-report": "skipped"
+  "https://research.checkpoint.com/2026/21st-december-threat-intelligence-report": "skipped",
+  "https://www.microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex": "skipped",
+  "https://www.aikido.dev/blog/pymilvus-compromised": "2026-12-22-pymilvus-3-0-6-on-pypi-shipped-with-credential-ste-a2fab5",
+  "https://socket.dev/blog/pymilvus-compromise": "2026-12-22-malicious-pymilvus-3-0-6-on-pypi-steals-cloud-and-6e7634",
+  "https://www.stepsecurity.io/blog/pymilvus-compromised-pypi-3-0-6-credential-stealer": "2026-12-22-pymilvus-3-0-6-on-pypi-ships-a-credential-stealer-e8f32b"
  }
 }
