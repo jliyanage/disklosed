@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-23T06:13:21+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-23T14:01:00+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-23T06:13:33+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-23T06:13:33+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-23T06:13:34+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-23T06:13:34+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-23T06:13:34+00:00",
-  "https://blog.qualys.com/feed": "2026-12-23T06:13:34+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-23T06:13:35+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-23T06:13:21+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-23T06:13:48+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-23T06:13:48+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-23T06:13:48+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-23T14:01:00+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-23T14:01:01+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-23T14:01:17+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-23T14:01:17+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-23T14:01:17+00:00",
+  "https://blog.qualys.com/feed": "2026-12-23T14:01:17+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-23T14:01:18+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-23T14:01:00+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-23T14:01:18+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-23T14:01:18+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-23T14:01:19+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1394,6 +1394,9 @@
   "https://www.aikido.dev/blog/vercel-eve-rce-vulnerability": "2026-12-22-unauthenticated-rce-in-self-hosted-vercel-eve-ai-a-08396d",
   "https://www.stepsecurity.io/blog/fake-ai-agent-skills-topped-skills-sh-and-dropped-a-windows-infostealer": "skipped",
   "https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access": "skipped",
-  "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js": "irrelevant"
+  "https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js": "irrelevant",
+  "https://www.tenable.com/blog/oh-snapigee-how-a-vulnerability-chain-left-customer-data-exposed-in-google-clouds-api-gateway": "2026-12-23-apigee-sandbox-escape-chain-enabling-cross-tenant-185f18",
+  "https://www.wiz.io/blog/naughty-nice-list-ai-agents": "skipped",
+  "https://www.aikido.dev/blog/how-to-defend-against-artex-ai-attacks": "skipped"
  }
 }

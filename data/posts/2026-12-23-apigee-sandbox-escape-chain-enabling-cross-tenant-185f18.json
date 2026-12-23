@@ -1,0 +1,89 @@
+{
+ "id": "2026-12-23-apigee-sandbox-escape-chain-enabling-cross-tenant-185f18",
+ "url": "https://www.tenable.com/blog/oh-snapigee-how-a-vulnerability-chain-left-customer-data-exposed-in-google-clouds-api-gateway",
+ "title": "Oh SnApigee! How a vulnerability chain left customer data exposed in Google Cloud’s API gateway",
+ "vendor": "Tenable",
+ "published": "2026-12-23T14:00:00Z",
+ "added": "2026-12-23T14:01:16+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Apigee sandbox escape chain enabling cross-tenant data read",
+  "cves": [],
+  "product": "Google Cloud Apigee (cloud and Hybrid)",
+  "severity": "unknown",
+  "exploited": "no",
+  "tldr": "Tenable chained Apigee flaws, from a proxy-runtime sandbox escape to a BigQuery confused deputy, reading other GCP customers' data. Google has fixed all reported issues.",
+  "what_to_do": "No customer action is needed as Google fixed the backend; restrict API proxy deployment rights and audit service agent permissions.",
+  "categories": [
+   "cloud",
+   "identity",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "Apigee sandbox escape and confused deputy chain",
+   "score": "",
+   "cwe": "",
+   "summary": "A chain of Apigee flaws lets a user who can deploy API proxies escape the JavaScript sandbox, take over the organisation, and read other customers' data via a confused deputy service account."
+  },
+  "vector": {
+   "summary": "An attacker with permission to deploy an API proxy runs code in the runtime sandbox, then escapes it through a gadget chain in cache deserialisation. Backend services and a BigQuery confused deputy then expose data across tenants.",
+   "conditions": [
+    "Deploy API proxy permission",
+    "No victim interaction"
+   ],
+   "affected": [
+    "Apigee (cloud, previously Apigee X)",
+    "Apigee Hybrid"
+   ],
+   "not_affected": []
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Deploy an API proxy containing malicious JavaScript in a target environment",
+   "Deserialise a gadget chain via the Apigee cache to escape the sandbox",
+   "Gain a reverse shell in the Apigee runtime container",
+   "Use hard-coded credentials or direct IP access to reach runtime backend services",
+   "Swap the api_fact BigQuery table for a view so the Google edge-uap account reads other tenants' buckets"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "No customer patch needed; Google remediated the chain on the backend",
+     "Track Tenable advisories TRA-2026-53, TRA-2026-59 and TRA-2026-67"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Enforce least privilege on who can deploy executable API proxy configurations",
+     "Continuously map implicit service agent identity paths",
+     "Treat API gateways and their service agents as Tier-0 infrastructure"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Use strict runtime segmentation between services in the runtime plane",
+     "Harden internal services and remove hard-coded credentials"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Tables in analytics_[org_name] dataset replaced by views (api_fact)",
+    "External tables with URIs such as gs://apigee-uap-deployment-prod/*",
+    "edge-uap service account queries in INFORMATION_SCHEMA.JOBS_BY_PROJECT",
+    "Unexpected process execution or reverse shells from Apigee runtime containers"
+   ],
+   "if_compromised": "Assume compromise if the edge-uap account queried unexpected datasets or buckets, then rotate Apigee service agent and runtime credentials and rebuild affected environments."
+  }
+ },
+ "video": null
+}
