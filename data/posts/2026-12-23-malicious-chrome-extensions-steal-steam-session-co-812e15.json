@@ -1,0 +1,90 @@
+{
+ "id": "2026-12-23-malicious-chrome-extensions-steal-steam-session-co-812e15",
+ "url": "https://socket.dev/blog/rust-steam-chrome-extensions?utm_medium=feed",
+ "title": "6 Malicious Chrome Extensions Pose as Rust Game Companions to Steal Steam Sessions",
+ "vendor": "Socket",
+ "published": "2026-12-23T18:30:17Z",
+ "added": "2026-12-23T23:12:23+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious Chrome extensions steal Steam session cookies",
+  "cves": [],
+  "product": "Chrome extensions \"Rust+WebHelp\" and \"Rust+ Helper\" (six IDs; bad versions 1.9.10 to 1.9.13)",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Six Chrome extensions posing as Rust companion tools steal Steam session cookies and trick players into confirming fraudulent trades.",
+  "what_to_do": "Remove the six extension IDs, sign out other Steam sessions, change the Steam password and regenerate your trade offer URL.",
+  "categories": [
+   "supply-chain",
+   "browser",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Malicious Chrome extensions stealing Steam session cookies",
+   "score": "",
+   "cwe": "",
+   "summary": "Six Chrome Web Store extensions, published as Rust companion tools, read Steam session cookies and use a fake verification flow to collect trade links and inventory IDs."
+  },
+  "vector": {
+   "summary": "A player installs a listed Rust companion extension from the Chrome Web Store. Its service worker starts the cookie theft automatically, with no user action needed, once the browser is signed in to Steam.",
+   "conditions": [
+    "No user interaction for cookie theft",
+    "Browser signed in to Steam",
+    "Installed from Chrome Web Store"
+   ],
+   "affected": [
+    "Rust+WebHelp delnfaddfehffgbdgbhkikddflbnnfen (1.9.10, 1.9.12)",
+    "Rust+WebHelp dlhcgfbkaihoilahhakondhppbofkgip (1.9.10, 1.9.13)",
+    "Rust+ Helper opdgebcofolhljbpplokmaomdjeiinne (1.9.11 to 1.9.13)",
+    "Rust+ Helper mhedjnlenajlhadpohabpomicppncjjl (1.9.11 to 1.9.13)"
+   ],
+   "not_affected": [
+    "Official Rust+ app from Facepunch",
+    "Extensions outside the six listed IDs"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Victim installs a Rust+ Helper or Rust+WebHelp extension from the Chrome Web Store",
+   "Service worker loads theft modules at browser start with no user action",
+   "chrome.cookies.getAll reads steamLoginSecure, sessionid and steamMachineAuth cookies",
+   "Cookies POSTed to staticwebhelp[.]com with a static ingest token",
+   "Fake BotCheck review collects trade URL and tradable asset IDs",
+   "Victim coached to confirm the trade in the Steam Mobile app"
+  ],
+  "prevention": [
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Remove the six extension IDs listed in the IOC section",
+     "Block the six IDs with Chrome's ExtensionInstallBlocklist policy",
+     "Restrict installs to approved extensions with ExtensionInstallAllowlist"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Never confirm a Steam trade to verify an account",
+     "Use a separate browser profile for gaming and Steam logins",
+     "Enable Steam Guard and review confirmations regularly"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Extension IDs delnfaddfehffgbdgbhkikddflbnnfen, dlhcgfbkaihoilahhakondhppbofkgip, opdgebcofolhljbpplokmaomdjeiinne",
+    "DNS lookups or proxy traffic to staticwebhelp[.]com",
+    "POST /api/steam/cookies or /api/v1/telemetry/sync with X-Ingest-Token or X-Sync-Token header",
+    "POST to /api/bots/send-verification-trade or /api/v1/companion/verify",
+    "Unpacked extension in a folder named app-window-extension"
+   ],
+   "if_compromised": "Assume compromise if any listed extension was installed while signed in to Steam; rotate the Steam password, deauthorise all sessions, regenerate the trade URL and review trade history."
+  }
+ },
+ "video": null
+}
