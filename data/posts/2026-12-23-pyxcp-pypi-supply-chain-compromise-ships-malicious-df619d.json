@@ -1,0 +1,95 @@
+{
+ "id": "2026-12-23-pyxcp-pypi-supply-chain-compromise-ships-malicious-df619d",
+ "url": "https://socket.dev/blog/pyxcp-compromise?utm_medium=feed",
+ "title": "pyxcp Supply Chain Compromise Uncovers Widespread Malware Distribution Across GitHub",
+ "vendor": "Socket",
+ "published": "2026-12-23T21:14:55Z",
+ "added": "2026-12-24T06:20:46+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "pyxcp PyPI supply-chain compromise ships malicious 0.31.1 and 0.31.2",
+  "cves": [],
+  "product": "pyxcp (PyPI) 0.31.1 and 0.31.2",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Malicious pyxcp 0.31.1 and 0.31.2 on PyPI download and run a payload from attacker infrastructure on Linux; Windows wheels lacked the downloader.",
+  "what_to_do": "Remove pyxcp 0.31.1 and 0.31.2, move to unaffected 0.31.0, and hunt Linux hosts that imported them for /tmp/pyxcp-tcg.bin.",
+  "categories": [
+   "supply-chain",
+   "os",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Compromised maintainer account and abused PyPI trusted publishing",
+   "score": "",
+   "cwe": "",
+   "summary": "Attackers obtained access to the maintainer's GitHub repositories and used the OIDC-based publishing workflow to push malicious pyxcp releases that download and run a payload."
+  },
+  "vector": {
+   "summary": "Importing the affected module runs a launcher compiled into the native extension, which downloads and executes an attacker-controlled payload over plain HTTP.",
+   "conditions": [
+    "Runs automatically on import",
+    "Full chain on Linux only",
+    "Kill switch: PYXCP_TIMING_STUB=0"
+   ],
+   "affected": [
+    "pkg:pypi/pyxcp@0.31.1",
+    "pkg:pypi/pyxcp@0.31.2"
+   ],
+   "not_affected": [
+    "pyxcp 0.31.0"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Malicious GitHub Actions workflow harvests secrets via logs across 24 maintainer repositories",
+   "Same malicious executable published as release assets across 24 repositories",
+   "deps-audit.yml workflow targets PyPI authentication secrets on 2 and 8 December",
+   "Malicious pyxcp 0.31.1 published through OIDC trusted publishing on 9 December",
+   "Imported Linux module launches downloader, fetching and executing payload to /tmp/pyxcp-tcg.bin"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove pyxcp 0.31.1 and 0.31.2 from environments, manifests and lockfiles",
+     "Migrate to unaffected version 0.31.0",
+     "Rebuild from lockfiles pinned to verified releases"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict publishing jobs to release tags or require environment approval",
+     "Treat secrets exposed to GitHub Actions workflows as compromised and rotate them",
+     "Review Actions history for unauthorised workflows and short-lived branches"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Import untrusted packages in isolated, least-privilege environments",
+     "Restrict outbound network access from build and developer hosts",
+     "Scope CI secrets to specific environments and jobs"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "/tmp/pyxcp-tcg.bin",
+    "Process masquerading as python3-config",
+    "dl[.]deployreport[.]io:8897 with /updates/linux64/latest",
+    "Direct DNS queries to 1.1.1.1 and outbound connections on port 8897",
+    "SHA-256 acebd909a7cdc6d7de86522ba34866af2c2d45c2b99d87bec9bee9205192b002"
+   ],
+   "if_compromised": "Assume compromise if an affected pyxcp version was imported on Linux; rebuild the host and rotate credentials reachable from it."
+  }
+ },
+ "video": null
+}

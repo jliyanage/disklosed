@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-23T23:12:06+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-24T06:20:26+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-23T23:12:06+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-23T23:12:06+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-23T23:12:07+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-23T23:12:07+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-23T23:12:07+00:00",
-  "https://blog.qualys.com/feed": "2026-12-23T23:12:07+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-23T23:12:07+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-23T23:12:06+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-23T23:12:08+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-23T23:12:08+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-23T23:12:23+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-24T06:20:27+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-24T06:20:27+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-24T06:20:27+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-24T06:20:27+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-24T06:20:27+00:00",
+  "https://blog.qualys.com/feed": "2026-12-24T06:20:28+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-24T06:20:28+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-24T06:20:26+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-24T06:20:28+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-24T06:20:29+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-24T06:20:50+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1400,6 +1400,9 @@
   "https://www.aikido.dev/blog/how-to-defend-against-artex-ai-attacks": "skipped",
   "https://unit42.paloaltonetworks.com/2026-insights-wrapped": "skipped",
   "https://www.wiz.io/blog/ai-cyber-incident-trends-data": "skipped",
-  "https://socket.dev/blog/rust-steam-chrome-extensions": "2026-12-23-malicious-chrome-extensions-steal-steam-session-co-812e15"
+  "https://socket.dev/blog/rust-steam-chrome-extensions": "2026-12-23-malicious-chrome-extensions-steal-steam-session-co-812e15",
+  "https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal": "skipped",
+  "https://socket.dev/blog/pyxcp-compromise": "2026-12-23-pyxcp-pypi-supply-chain-compromise-ships-malicious-df619d",
+  "https://socket.dev/blog/ai-agents-exploit-vulnerabilities": "irrelevant"
  }
 }
