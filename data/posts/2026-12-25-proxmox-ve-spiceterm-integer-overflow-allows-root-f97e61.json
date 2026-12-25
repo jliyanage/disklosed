@@ -1,0 +1,111 @@
+{
+ "id": "2026-12-25-proxmox-ve-spiceterm-integer-overflow-allows-root-f97e61",
+ "url": "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root",
+ "title": "Proxmox VE CVE-2026-157312: Console Flaw Lets Container Users Run Commands as Root on the Host",
+ "vendor": "StepSecurity",
+ "published": "2026-12-25T17:52:36Z",
+ "added": "2026-12-25T18:49:38+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Proxmox VE spiceterm integer overflow allows root on host",
+  "cves": [
+   "CVE-2026-157312",
+   "CVE-2026-157866",
+   "CVE-2026-157310",
+   "CVE-2026-157311",
+   "CVE-2026-157313",
+   "CVE-2026-137688",
+   "CVE-2026-158251"
+  ],
+  "product": "Proxmox VE spiceterm before 3.4.3; vncterm before 1.9.3",
+  "severity": "critical",
+  "exploited": "no",
+  "tldr": "Proxmox VE's spiceterm console helper has an integer overflow letting a user with one container's console run commands as root on the host.",
+  "what_to_do": "Upgrade spiceterm to 3.4.3 and vncterm to 1.9.3 on every Proxmox VE 9 node, then close consoles opened before the upgrade.",
+  "categories": [
+   "cloud",
+   "privesc",
+   "rce"
+  ],
+  "flaw": {
+   "name": "spiceterm resize integer overflow",
+   "score": "9.9",
+   "cwe": "",
+   "summary": "An unchecked client-supplied window size makes a 32-bit buffer size wrap, so later writes overflow a heap buffer in the root-owned spiceterm process."
+  },
+  "vector": {
+   "summary": "A user who can open a container's console sends an oversized SPICE monitor size, then prints attacker-controlled text from a shell in that container. The text is written past the undersized buffer in spiceterm, which runs as root on the host.",
+   "conditions": [
+    "VM.Console on one container",
+    "Shell in the container",
+    "Network access to ports 8006 and 3128"
+   ],
+   "affected": [
+    "spiceterm before 3.4.3",
+    "spiceterm 3.4.0 to 3.4.2 (Proxmox VE 9)",
+    "spiceterm 3.3.0 and 3.3.1 (Proxmox VE 8)"
+   ],
+   "not_affected": [
+    "spiceterm 3.4.3 and later",
+    "SPICE consoles of virtual machines",
+    "xterm.js consoles",
+    "noVNC consoles"
+   ]
+  },
+  "speed": {
+   "summary": "No in-the-wild exploitation was reported as of December 25, 2026, three days after the fix was released.",
+   "facts": [
+    "Fix released December 22, 2026",
+    "Reported to Proxmox December 17, 2026",
+    "No exploitation reports as of December 25, 2026"
+   ]
+  },
+  "chain": [
+   "Attacker with console access to one container opens its SPICE console",
+   "SPICE client sends an oversized VD_AGENT_MONITORS_CONFIG window size",
+   "spiceterm_resize passes the size unchecked; 32-bit buffer size wraps",
+   "Attacker-controlled shell output is written past the undersized buffer",
+   "Memory corruption in the root spiceterm process yields code execution as root on the host"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Upgrade spiceterm to 3.4.3 and vncterm to 1.9.3 on every node",
+     "Run apt update, then apt install --only-upgrade spiceterm vncterm",
+     "Close console sessions that were opened before the upgrade"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block port 3128 from untrusted networks and users",
+     "Restrict port 8006 and console privileges such as VM.Console",
+     "Review roles with VM.Console or Sys.Console using pveum role list"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Keep console privileges with administrators you would trust with host root",
+     "Isolate a node and preserve logs if code execution is suspected",
+     "Rotate cluster, backup and hosted-system credentials after any compromise"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "spiceterm_resize: width=563714472 height=1024 in /var/log/pve/tasks/",
+    "grep -r 'spiceterm_resize:' /var/log/pve/tasks/ with width x height above 1000000000",
+    "journalctl lines matching (spiceterm|vncterm) with segfault, general protection or got signal",
+    "ps -ef | grep -E '[s]piceterm|[v]ncterm' showing consoles started before the upgrade",
+    "Entries in /etc/pve/sdn/subnets.cfg containing shell characters such as ; or $"
+   ],
+   "if_compromised": "Assume compromise if a resize line shows an oversized width and height or spiceterm crashes, then isolate the node, preserve logs, and rotate cluster, backup and guest credentials, since a clean log does not rule out an attack."
+  }
+ },
+ "video": null
+}

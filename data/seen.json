@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-25T06:23:26+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-25T18:48:48+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-25T06:23:27+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-25T06:23:27+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-25T06:23:44+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-25T06:23:44+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-25T06:23:45+00:00",
-  "https://blog.qualys.com/feed": "2026-12-25T06:23:45+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-25T06:23:45+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-25T06:23:26+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-25T06:23:45+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-25T06:23:45+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-25T06:23:46+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-25T18:48:49+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-25T18:48:49+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-25T18:49:03+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-25T18:49:03+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-25T18:49:03+00:00",
+  "https://blog.qualys.com/feed": "2026-12-25T18:49:17+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-25T18:49:18+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-25T18:48:49+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-25T18:49:18+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-25T18:49:18+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-25T18:49:18+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1406,6 +1406,10 @@
   "https://socket.dev/blog/ai-agents-exploit-vulnerabilities": "irrelevant",
   "https://www.stepsecurity.io/blog/adoptium-ci-compromise-bot-accounts-release-secrets-azure-temurin": "skipped",
   "https://www.tenable.com/blog/frequently-asked-questions-about-papercut-ngmf-zero-day-vulnerabilities": "2026-12-25-papercut-ng-mf-unpatched-zero-days-exploited-in-ta-51aeea",
-  "https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack": "2026-12-25-adalflow-pypi-1-1-5-to-1-1-13-backdoored-with-cred-74b017"
+  "https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack": "2026-12-25-adalflow-pypi-1-1-5-to-1-1-13-backdoored-with-cred-74b017",
+  "https://www.tenable.com/blog/cve-2026-159651-frequently-asked-questions-about-the-anacron-supply-chain-backdoor": "2026-12-25-backdoor-in-debian-anacron-package-lets-a-payload-36d6f0",
+  "https://research.checkpoint.com/2026/one-exploit-many-actors-inside-the-first-34-hours-of-cve-2026-142748-attacks-on-iis": "2026-12-16-pre-auth-rce-in-iis-and-asp-net-framework-via-path-d32da8",
+  "https://www.aikido.dev/blog/deception-technology-vendors": "skipped",
+  "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root": "2026-12-25-proxmox-ve-spiceterm-integer-overflow-allows-root-f97e61"
  }
 }

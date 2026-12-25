@@ -1,0 +1,98 @@
+{
+ "id": "2026-12-16-pre-auth-rce-in-iis-and-asp-net-framework-via-path-d32da8",
+ "url": "https://research.checkpoint.com/2026/one-exploit-many-actors-inside-the-first-34-hours-of-cve-2026-142748-attacks-on-iis/",
+ "title": "One Exploit, Many Actors: Inside the First 34 Hours of CVE-2026-142748 Attacks on IIS",
+ "vendor": "Check Point Research",
+ "published": "2026-12-16T15:07:30Z",
+ "added": "2026-12-25T18:49:17+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Pre-auth RCE in IIS and ASP.NET Framework via path traversal",
+  "cves": [
+   "CVE-2026-142748"
+  ],
+  "product": "IIS and ASP.NET Framework (unpatched before the 8 December 2026 .NET Framework update)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Unauthenticated RCE in IIS and ASP.NET Framework, fixed 8 December 2026, was exploited within hours of public PoC by many unrelated actors deploying backdoors, RATs and miners.",
+  "what_to_do": "Apply the 8 December 2026 .NET Framework update; if exposed on or after 9 December, assume compromise, hunt and rotate machineKeys.",
+  "categories": [
+   "rce",
+   "web"
+  ],
+  "flaw": {
+   "name": "Cookieless session path traversal RCE in IIS and ASP.NET",
+   "score": "",
+   "cwe": "",
+   "summary": "A cookieless session token combined with path traversal lets an unauthenticated attacker run code while ASP.NET compiles a built-in page inside w3wp.exe."
+  },
+  "vector": {
+   "summary": "A single unauthenticated GET request combines a cookieless session token with path traversal to reach a built-in ASP.NET page. The attacker's code runs while the server compiles that page inside the w3wp.exe worker process.",
+   "conditions": [
+    "No authentication",
+    "Single GET request",
+    "Internet-facing IIS server"
+   ],
+   "affected": [
+    "Windows Server 2012 (no fix, Extended Security Updates ended)",
+    "Windows Server 2012 R2 (no fix, Extended Security Updates ended)"
+   ],
+   "not_affected": [
+    "Systems with the 8 December 2026 .NET Framework security update"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation began within hours of the public proof of concept being released.",
+   "facts": [
+    "PoC published 9 December 2026",
+    "First malicious command 09:14 UTC on 9 December",
+    "Mass validation wave 10:42 to 11:02 UTC on 9 December"
+   ]
+  },
+  "chain": [
+   "Unauthenticated GET request combines cookieless session token with path traversal",
+   "Code runs while ASP.NET compiles a built-in page inside w3wp.exe",
+   "Automated validation with whoami, hostname and arithmetic canaries",
+   "Triage with systeminfo, ipconfig and machineKey searches in config files",
+   "Payload delivered via certutil, PowerShell or csc.exe, then SYSTEM via potato tools"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply the 8 December 2026 .NET Framework security update",
+     "Move off Windows Server 2012 and 2012 R2, which receive no fix",
+     "Rotate ASP.NET machineKeys after patching, as patching alone does not close the door"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict outbound traffic from IIS servers",
+     "Block plain-HTTP downloads from bare IP addresses where possible"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Remove SeImpersonatePrivilege from application pool identities where feasible",
+     "Keep secrets in web.config and appsettings.json to a minimum"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "w3wp.exe starting cmd.exe, powershell.exe, certutil.exe, sqlps.exe or csc.exe",
+    "%TEMP%\\o and %TEMP%\\e files, and strings NEMESIIS-END or NEMESIIS-RCE:",
+    "C:\\ProgramData\\winsvc.exe and scheduled tasks WinComponent, WinUpdate, WinWatchdog",
+    "C:\\ProgramData\\MinerMonitor\\ and scheduled task MinerMonitorAgent",
+    "New .aspx or .php files in webroots, and outbound traffic to 45.86.68[.]64 or 149.104.111[.]81"
+   ],
+   "if_compromised": "Assume compromise if an internet-facing IIS server was unpatched on 9 December 2026; rotate ASP.NET machineKeys and every secret in web.config or appsettings.json, then rebuild."
+  }
+ },
+ "video": null
+}

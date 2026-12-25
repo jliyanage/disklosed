@@ -1,0 +1,82 @@
+{
+ "id": "2026-12-25-backdoor-in-debian-anacron-package-lets-a-payload-36d6f0",
+ "url": "https://www.tenable.com/blog/cve-2026-159651-frequently-asked-questions-about-the-anacron-supply-chain-backdoor",
+ "title": "CVE-2026-159651: Frequently asked questions about the anacron supply chain backdoor",
+ "vendor": "Tenable",
+ "published": "2026-12-25T08:58:32Z",
+ "added": "2026-12-25T18:49:02+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Backdoor in Debian anacron package lets a payload run as root",
+  "cves": [
+   "CVE-2026-159651"
+  ],
+  "product": "anacron 2.3-46 to 2.3-53 (Debian package, incl. Ubuntu 26.10 and Kali builds)",
+  "severity": "high",
+  "exploited": "no",
+  "tldr": "A backdoor in Debian's anacron package, shipped in versions 2.3-46 to 2.3-53, runs one hash-matched payload as root; no exploitation is reported.",
+  "what_to_do": "Update anacron to 2.3-53.1 once your distribution publishes it, and review hosts where untrusted users could place files.",
+  "categories": [
+   "supply-chain",
+   "os"
+  ],
+  "flaw": {
+   "name": "anacron backdoor",
+   "score": "7.0",
+   "cwe": "",
+   "summary": "A backdoor added to Debian's anacron package runs one 4 KB payload as root when its SHA-256 hash matches, and hides its activity from anacron's logs."
+  },
+  "vector": {
+   "summary": "An attacker must place the matching 4 KB payload on an affected system, for example through an existing account or a flaw that lets them create files. Google's disclosure describes no direct remote attack vector.",
+   "conditions": [
+    "Local access",
+    "Matching payload placed",
+    "No direct remote vector"
+   ],
+   "affected": [
+    "anacron 2.3-46 to 2.3-53",
+    "Ubuntu 26.10 desktop (2.3-50ubuntu1)",
+    "Kali Linux rolling (2.3-53)"
+   ],
+   "not_affected": [
+    "Debian 12 and 13",
+    "Ubuntu 24.04 LTS and 26.04 LTS",
+    "Debian testing and unstable (2.3-53.1)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Update anacron to 2.3-53.1 on Debian testing, unstable and Devuan testing",
+     "Ubuntu 26.10 and Kali fixes were not yet released when checked",
+     "Check the Installed line of apt-cache policy anacron"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Restrict which users and software can write files on affected hosts",
+     "Review hosts where untrusted users could place files"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "apt-cache policy anacron showing an Installed version from 2.3-46 through 2.3-53",
+    "anacron 2.3-50ubuntu1 on Ubuntu 26.10 desktop systems",
+    "Full encoded SHA-256 string from Google's disclosure in the amd64 anacron binary",
+    "Partial encoded string containing the payload hash in Kali and Ubuntu 26.10 packages"
+   ],
+   "if_compromised": "Assume compromise if an affected anacron version ran on a host where untrusted users or software could place files; run a compromise review and rotate credentials."
+  }
+ },
+ "video": null
+}
