@@ -1,0 +1,198 @@
+{
+ "name": "spiceterm resize overflow",
+ "cve": "CVE-2026-157312",
+ "voice_note": "Proxmox VE spiceterm explainer. Every fact traces to the StepSecurity post; 'spoken' respells acronyms for TTS. The speed and timeline scenes are dropped because the post has no exploitation-speed data and no observed attack chain.",
+ "source": "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root",
+ "scenes": [
+  {
+   "type": "title",
+   "label": "The flaw",
+   "data": {
+    "name_pre": "spice",
+    "name_hl": "term",
+    "subtitle": "Console flaw lets a container user run commands as root on the Proxmox VE host",
+    "score": 9.9,
+    "score_label": "CVSS 3.1  ·  CRITICAL",
+    "cve": "CVE-2026-157312",
+    "cwe": "Integer overflow  ·  heap overflow",
+    "left": "Container user",
+    "right": "Proxmox VE host"
+   },
+   "beats": [
+    {
+     "caption": "This is a critical integer overflow in spiceterm, the program Proxmox VE starts as root for SPICE consoles.",
+     "spoken": "This is a critical integer overflow in spiceterm, the program Proxmox V E starts as root for SPICE consoles."
+    },
+    {
+     "caption": "It is tracked as CVE-2026-157312 and scores 9.9 out of 10 under CVSS 3.1. Proxmox fixed it on December 22, 2026.",
+     "spoken": "It is tracked as C V E 2026, 1 5 7 3 1 2, and scores 9 point 9 out of 10 under C V S S 3 point 1. Proxmox fixed it on December 22, 2026."
+    }
+   ]
+  },
+  {
+   "type": "vector",
+   "label": "What it does",
+   "data": {
+    "source": "Container user",
+    "container": "Proxmox VE host",
+    "pipeline": [
+     "spiceterm (root)",
+     "resize handler"
+    ],
+    "result": [
+     "Commands",
+     "run as root"
+    ],
+    "request_label": "1 oversized screen size",
+    "chips": [
+     "VM.Console on one container",
+     "Shell in that container",
+     "Ports 8006 and 3128"
+    ],
+    "perm_note": "runs as root on the host",
+    "affected": {
+     "title": "AFFECTED",
+     "items": [
+      "spiceterm before 3.4.3",
+      "Proxmox VE 8 and 7: no fix found"
+     ],
+     "sub": "container and node shell SPICE consoles"
+    },
+    "safe": {
+     "title": "NOT AFFECTED",
+     "items": [
+      "VM SPICE consoles",
+      "xterm.js consoles",
+      "noVNC consoles"
+     ]
+    }
+   },
+   "beats": [
+    {
+     "caption": "A user who can open one container's console sends an oversized screen size. The size is multiplied in 32 bits, wraps around, and the buffer comes out far too small.",
+     "spoken": "A user who can open one container's console sends an oversized screen size. The size is multiplied in 32 bits, wraps around, and the buffer comes out far too small."
+    },
+    {
+     "caption": "Text from the attacker's own shell is then written past the buffer. The attacker needs VM.Console, a container shell, and access to ports 8006 and 3128.",
+     "spoken": "Text from the attacker's own shell is then written past the buffer. The attacker needs V M dot Console, a container shell, and access to ports 8006 and 3128."
+    },
+    {
+     "caption": "Affected: spiceterm before 3.4.3. VM SPICE consoles, xterm.js and noVNC consoles are not affected by this flaw. Proxmox VE 8 has no fixed package.",
+     "spoken": "Affected is spiceterm before 3 point 4 point 3. V M SPICE consoles, xterm dot J S and no V N C consoles are not affected by this flaw. Proxmox V E 8 has no fixed package."
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "label": "Prevention",
+   "data": {
+    "cards": [
+     {
+      "title": "1  PATCH",
+      "color": "green",
+      "items": [
+       "spiceterm 3.4.3 and vncterm 1.9.3",
+       "apt install --only-upgrade spiceterm vncterm",
+       "No reboot or guest stop needed",
+       "Close consoles opened before the upgrade"
+      ]
+     },
+     {
+      "title": "2  REDUCE EXPOSURE",
+      "color": "amber",
+      "items": [
+       "Block port 3128 from untrusted networks",
+       "Restrict port 8006 and console privileges",
+       "Proxmox VE 8: move to Proxmox VE 9"
+      ]
+     },
+     {
+      "title": "3  LIMIT ACCESS",
+      "color": "blue",
+      "items": [
+       "Check roles with pveum role list",
+       "Check holders with pveum acl list",
+       "VM.Console only for people you trust"
+      ]
+     }
+    ]
+   },
+   "beats": [
+    {
+     "caption": "Upgrade to spiceterm 3.4.3 and vncterm 1.9.3. No reboot is needed, but close any console that was open during the upgrade.",
+     "spoken": "Upgrade to spiceterm 3 point 4 point 3, and vncterm 1 point 9 point 3. No reboot is needed, but close any console that was open during the upgrade."
+    },
+    {
+     "caption": "If you cannot upgrade today, block port 3128 from untrusted networks and restrict port 8006. On Proxmox VE 8, move to version 9.",
+     "spoken": "If you cannot upgrade today, block port 3128 from untrusted networks, and restrict port 8006. On Proxmox V E 8, move to version 9."
+    },
+    {
+     "caption": "Review who holds VM.Console or Sys.Console, and keep those privileges with people you would trust with root on the host.",
+     "spoken": "Review who holds V M dot Console or Sys dot Console, and keep those privileges with people you would trust with root on the host."
+    }
+   ]
+  },
+  {
+   "type": "hunt",
+   "label": "Hunt and recover",
+   "data": {
+    "hunt": [
+     {
+      "text": "spiceterm_resize: width x height > 1 billion",
+      "beat": 0
+     },
+     {
+      "text": "grep /var/log/pve/tasks/ on each node",
+      "beat": 0
+     },
+     {
+      "text": "example: width=563714472 height=1024",
+      "beat": 0
+     },
+     {
+      "text": "segfault or general protection in journal",
+      "beat": 1
+     },
+     {
+      "text": "a crash can still end as TASK OK",
+      "beat": 1
+     },
+     {
+      "text": "dpkg -V shows no change: attack is in memory",
+      "beat": 1
+     }
+    ],
+    "panel": {
+     "title": "SIGNS OF CODE EXECUTION?",
+     "sub": "Treat the node and every guest as compromised.",
+     "rotate": [
+      "cluster credentials",
+      "backup credentials"
+     ],
+     "final": [
+      "Isolate the node and preserve its logs.",
+      "A clean log does not rule out an attack."
+     ]
+    }
+   },
+   "beats": [
+    {
+     "caption": "Search each node's task logs for spiceterm_resize requests above one billion pixels in total. The advisory's run logged width 563714472, height 1024.",
+     "spoken": "Search each node's task logs for spiceterm resize requests above one billion pixels in total. The advisory's run logged width 563714472, height 1024."
+    },
+    {
+     "caption": "Check the system log for spiceterm crashes. A crash can still end as TASK OK, and package verification shows no change, because the attack works in memory.",
+     "spoken": "Check the system log for spiceterm crashes. A crash can still end as TASK O K, and package verification shows no change, because the attack works in memory."
+    },
+    {
+     "caption": "If you find signs of code execution, treat the node and every guest on it as compromised. Isolate the node and preserve its logs.",
+     "spoken": "If you find signs of code execution, treat the node and every guest on it as compromised. Isolate the node and preserve its logs."
+    },
+    {
+     "caption": "Rotate credentials for the cluster, its backups, and the systems it hosts. A clean log does not rule out an attack, since root could edit it.",
+     "spoken": "Rotate credentials for the cluster, its backups, and the systems it hosts. A clean log does not rule out an attack, since root could edit it."
+    }
+   ]
+  }
+ ]
+}

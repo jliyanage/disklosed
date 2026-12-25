@@ -107,5 +107,16 @@
    "if_compromised": "Assume compromise if a resize line shows an oversized width and height or spiceterm crashes, then isolate the node, preserve logs, and rotate cluster, backup and guest credentials, since a clean log does not rule out an attack."
   }
  },
- "video": null
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2026-12-25-proxmox-ve-spiceterm-integer-overflow-allows-root-f97e61/2026-12-25-proxmox-ve-spiceterm-integer-overflow-allows-root-f97e61.mp4",
+  "tag": "video-2026-12-25-proxmox-ve-spiceterm-integer-overflow-allows-root-f97e61",
+  "seconds": 137,
+  "voice": "bf_emma",
+  "made": "2026-12-25T18:52:33+00:00"
+ },
+ "categories": [
+  "cloud",
+  "privesc",
+  "rce"
+ ]
 }
