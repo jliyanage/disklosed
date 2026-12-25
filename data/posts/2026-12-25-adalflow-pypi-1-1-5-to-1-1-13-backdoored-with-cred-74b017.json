@@ -1,0 +1,100 @@
+{
+ "id": "2026-12-25-adalflow-pypi-1-1-5-to-1-1-13-backdoored-with-cred-74b017",
+ "url": "https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack",
+ "title": "AdalFlow Compromised on PyPI: Versions 1.1.5 to 1.1.13 Ship a Credential Stealer That Runs on Import",
+ "vendor": "StepSecurity",
+ "published": "2026-12-25T00:26:55Z",
+ "added": "2026-12-25T06:24:05+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "AdalFlow PyPI 1.1.5 to 1.1.13 backdoored with credential stealer",
+  "cves": [],
+  "product": "adalflow (PyPI) 1.1.5 to 1.1.13; adalflow-runtime; adalflow-common",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "Nine backdoored AdalFlow PyPI releases run a credential stealer on import, targeting AI API keys, cloud credentials and SSH keys. Version 1.1.4 is clean.",
+  "what_to_do": "Pin adalflow==1.1.4, treat any host that imported 1.1.5 to 1.1.13 as compromised, and rotate its credentials from a clean machine.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Malicious package releases with import-time credential stealer",
+   "score": "",
+   "cwe": "",
+   "summary": "Nine AdalFlow releases published directly to PyPI, with no matching repository source, start a loader on import that downloads and runs a credential stealer."
+  },
+  "vector": {
+   "summary": "The attacker uploaded backdoored wheels and sdists to PyPI. Importing adalflow starts a background thread that fetches and executes a second-stage payload from attacker servers, or from a PyPI package description if those fail.",
+   "conditions": [
+    "Runs on import",
+    "Fallback via PyPI JSON API",
+    "Errors silently suppressed"
+   ],
+   "affected": [
+    "adalflow 1.1.5 to 1.1.13",
+    "adalflow-runtime (all versions)",
+    "adalflow-common (all versions)"
+   ],
+   "not_affected": [
+    "adalflow 1.1.4"
+   ]
+  },
+  "speed": {
+   "summary": "The malicious release was caught within minutes of publication, and the attacker kept publishing backdoored versions for under two hours before PyPI removed the packages.",
+   "facts": [
+    "Issue opened 10 minutes after 1.1.5 appeared",
+    "Nine malicious versions in under two hours",
+    "Removed by PyPI at about 00:00 UTC, 25 December"
+   ]
+  },
+  "chain": [
+   "Attacker uploads adalflow 1.1.5 to PyPI, with payload stored in adalflow-runtime and adalflow-common",
+   "User or CI job runs import adalflow, starting the background loader",
+   "Loader fetches second stage from attacker servers, falling back to a PyPI package description",
+   "Second stage harvests cloud, Git, SSH and AI API credentials and posts them out",
+   "Persistence installed in site-packages, crontab and, as root on Linux, systemd and PAM"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Pin adalflow==1.1.4; block 1.1.5 to 1.1.13 in proxies and mirrors",
+     "Block adalflow-runtime and adalflow-common in proxies and mirrors",
+     "Hold new releases for a minimum age before installing them"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Block the three attacker domains at egress",
+     "Pin versions with hashes to limit unexpected installs",
+     "Search egress logs from 21:48 UTC, 24 December for attacker hosts"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Isolate affected hosts and CI runners, preserving logs and disk images",
+     "Rotate every credential reachable from affected environments",
+     "Rebuild affected machines, images and runners"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "~/.cache/.adl/<version>.py",
+    "zzzz_adlrt.pth and _adlrt.py in any site-packages",
+    "Crontab entry ending in '# adalflow'",
+    "holy-band-7e3d.absolutelynotmalwaresite.workers.dev",
+    "/usr/lib/adl/ and dbus-session-helper.service (Linux, root)"
+   ],
+   "if_compromised": "Assume compromise if adalflow 1.1.5 to 1.1.13 was imported anywhere, then disable persistence, rotate all reachable credentials and rebuild the host."
+  }
+ },
+ "video": null
+}

@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-24T18:54:38+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-25T06:23:26+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-24T18:54:38+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-24T18:54:39+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-24T18:54:39+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-24T18:54:39+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-24T18:54:39+00:00",
-  "https://blog.qualys.com/feed": "2026-12-24T18:54:40+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-24T18:54:40+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-24T18:54:38+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-24T18:54:40+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-24T18:54:40+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-24T18:54:41+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-25T06:23:27+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-25T06:23:27+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-25T06:23:44+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-25T06:23:44+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-25T06:23:45+00:00",
+  "https://blog.qualys.com/feed": "2026-12-25T06:23:45+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-25T06:23:45+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-25T06:23:26+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-25T06:23:45+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-25T06:23:45+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-25T06:23:46+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1404,6 +1404,8 @@
   "https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal": "skipped",
   "https://socket.dev/blog/pyxcp-compromise": "2026-12-23-pyxcp-pypi-supply-chain-compromise-ships-malicious-df619d",
   "https://socket.dev/blog/ai-agents-exploit-vulnerabilities": "irrelevant",
-  "https://www.stepsecurity.io/blog/adoptium-ci-compromise-bot-accounts-release-secrets-azure-temurin": "skipped"
+  "https://www.stepsecurity.io/blog/adoptium-ci-compromise-bot-accounts-release-secrets-azure-temurin": "skipped",
+  "https://www.tenable.com/blog/frequently-asked-questions-about-papercut-ngmf-zero-day-vulnerabilities": "2026-12-25-papercut-ng-mf-unpatched-zero-days-exploited-in-ta-51aeea",
+  "https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack": "2026-12-25-adalflow-pypi-1-1-5-to-1-1-13-backdoored-with-cred-74b017"
  }
 }
