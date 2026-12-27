@@ -1,0 +1,100 @@
+{
+ "id": "2026-12-27-open-mercato-ci-compromise-leaks-npm-tokens-and-si-93c941",
+ "url": "https://www.stepsecurity.io/blog/open-mercato-ci-incident-maintainer-account-ci-secrets-npm",
+ "title": "Open Mercato CI Incident: A Compromised Maintainer Account Targeted Six Repositories and Exposed 32 Stored CI Secrets, Including npm and Signing Keys",
+ "vendor": "StepSecurity",
+ "published": "2026-12-27T01:22:41Z",
+ "added": "2026-12-27T05:58:01+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Open Mercato CI compromise leaks npm tokens and signing keys",
+  "cves": [],
+  "product": "@open-mercato/* packages, cezar-cli, cezar-run, loredesk (npm); Cezar desktop app; 0.22.0-pr3162.8764 is a preview build to avoid",
+  "severity": "unknown",
+  "exploited": "unknown",
+  "tldr": "A stolen maintainer account pushed workflows that printed 32 CI secrets, including npm tokens and signing keys, into public logs.",
+  "what_to_do": "Pin reviewed versions of Open Mercato, Cezar and Loredesk packages, avoid 0.22.0-pr3162.8764, and hold Cezar desktop updates until signing keys are rotated.",
+  "categories": [
+   "supply-chain",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Secrets printed to public CI logs via unreviewed pull request workflows",
+   "score": "",
+   "cwe": "CWE-532 insertion of sensitive information into log file",
+   "summary": "Workflows from pull requests opened with a maintainer's write access ran with stored CI secrets and printed them, encoded to evade log masking, into public job logs."
+  },
+  "vector": {
+   "summary": "An attacker with write access opens a pull request from a branch inside the repository. Its changed workflow runs with stored secrets before review and prints them, base64 or hex encoded, into the public log.",
+   "conditions": [
+    "Write access required",
+    "Branch inside repo, not fork",
+    "Encoded values bypass masking"
+   ],
+   "affected": [
+    "open-mercato/open-mercato",
+    "open-mercato/cezar",
+    "loredesk/loredesk",
+    "open-mercato/official-modules"
+   ],
+   "not_affected": [
+    "Fork pull requests, where GitHub withholds stored secrets by default"
+   ]
+  },
+  "speed": {
+   "summary": "The post gives no disclosure-to-exploitation gap; the activity ran in a single afternoon and evening on 26 December.",
+   "facts": [
+    "Pull requests opened 15:24 to 19:45 UTC",
+    "Pull requests closed within 2 to 38 minutes",
+    "Detection alert raised at 18:58 UTC"
+   ]
+  },
+  "chain": [
+   "Attacker uses a maintainer account with write access",
+   "Opens a short-lived pull request from an in-repo branch",
+   "Changed ci-metrics.yml runs with stored secrets before review",
+   "Workflow prints secrets as base64 and hex into the public log",
+   "Pull request closed and branch deleted; the log remains"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Pin packages to reviewed versions, not preview or pr- tags",
+     "Check lockfiles for -pr<number> preview versions",
+     "Verify no unreviewed releases since 16:12 UTC, 26 December"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Move publish and signing secrets into protected GitHub environments",
+     "Keep preview publishing away from release tokens",
+     "Require approval before workflow changes from pull requests run"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Revoke the account's sessions, tokens and OAuth grants",
+     "Rotate npm, signing, cloud and GitHub App credentials",
+     "Generate a new GitHub App private key and delete the old one"
+    ],
+    "general": false
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    ".github/workflows/ci-metrics.yml",
+    "Commit message \"Add ci metrics workflow\"",
+    "Log markers S_<NAME>|len= and R_<NAME> len=",
+    "AWS role session name ci-runner-check-<run_id>",
+    "npm version 0.22.0-pr3162.8764 (tag pr-3162)"
+   ],
+   "if_compromised": "Assume compromise if a ci-metrics.yml run or these log markers appear; rotate npm, signing, cloud, SSH and GitHub App credentials and rebuild affected runners."
+  }
+ },
+ "video": null
+}
