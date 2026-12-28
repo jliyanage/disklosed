@@ -1,0 +1,95 @@
+{
+ "id": "2026-12-28-ansible-galaxy-registry-compromise-via-malicious-c-3bb4b5",
+ "url": "https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure",
+ "title": "Ansible Galaxy Compromise: What We Verified Across 1,026 Collection Versions, and How to Check Your Exposure",
+ "vendor": "StepSecurity",
+ "published": "2026-12-28T21:39:48Z",
+ "added": "2026-12-28T22:39:34+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Ansible Galaxy registry compromise via malicious collection uploads",
+  "cves": [],
+  "product": "Ansible Galaxy (galaxy.ansible.com), galaxy_ng, Private Automation Hub; malicious uploads exfilpoc, exfilprobe to exfilprobe5",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "Ansible Galaxy was compromised from 7 December; attacker uploads ran code in its import worker to steal credentials and GitHub OAuth tokens. Red Hat has not confirmed collection tampering.",
+  "what_to_do": "Do not re-download from Galaxy until Red Hat publishes affected versions; revoke the Ansible Galaxy GitHub OAuth app and rotate Galaxy API tokens.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "cloud"
+  ],
+  "flaw": {
+   "name": "Galaxy importer runs uploaded collection code via ansible-doc",
+   "score": "",
+   "cwe": "",
+   "summary": "Galaxy's import worker runs ansible-doc on uploads, which imports collection Python files and executes top-level code with the worker's credentials."
+  },
+  "vector": {
+   "summary": "A user with a Galaxy publisher account uploads a collection whose doc fragment contains Python payload. The code runs inside the import worker when Galaxy builds documentation, and results return through the import error log.",
+   "conditions": [
+    "Galaxy publisher account",
+    "Runs during upload import",
+    "No external server needed"
+   ],
+   "affected": [
+    "galaxy.ansible.com import worker (7 to 26 December)",
+    "Self-hosted galaxy_ng and Private Automation Hub accepting uploads"
+   ],
+   "not_affected": [
+    "Installing collections from Galaxy (did not run the payload)",
+    "ansible PyPI package 15.1.0 and 14.7.0"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Attacker uploads near-empty collection with a doc fragment holding the payload on 7 December",
+   "Galaxy import worker runs ansible-doc, which imports the doc fragment's Python",
+   "Payload reads environment variables, AWS and Kubernetes credentials",
+   "Payload queries Galaxy's database for users' GitHub OAuth tokens and admin hash",
+   "Results return through the import error log; no external server involved"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Self-hosted galaxy_ng: set run_ansible_doc = False in the importer config",
+     "Apply Red Hat's fix when Galaxy returns and is confirmed safe",
+     "Review imports since 7 December with doc fragments or filter plugins"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Revoke the Ansible Galaxy GitHub OAuth app if you logged in with GitHub",
+     "Rotate Galaxy API tokens used for publishing",
+     "Preserve CI caches and mirrors; do not purge or re-sync yet"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Rotate cloud, SSH, vault and network-device credentials held by automation if a mismatch is found",
+     "Give CI jobs only the secrets each job needs"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "Collections named exfilpoc, exfilprobe, exfilprobe2, exfilprobe3, exfilprobe4 or exfilprobe5",
+    "Doc fragment file pwnfrag.py; module named pwn; error string pwnfrag-db9-done in import logs",
+    "exfilpoc 1.0.9 SHA-256 3dab1e1c08024a634568f49cccaa8d5ab9926fea65ea8d4f71b48ffd1bb18913",
+    "ansible-galaxy process connecting to galaxy.ansible.com or ansible-galaxy-ng.s3.dualstack.us-east-1.amazonaws.com between 7 and 26 December",
+    "Other exfilpoc and exfilprobe archive SHA-256 values listed in the post"
+   ],
+   "if_compromised": "Assume compromise if a job downloaded from Galaxy in the window and held credentials; rotate the cloud, SSH, vault and network-device credentials that automation held."
+  }
+ },
+ "video": null
+}
