@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-27T22:26:19+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-28T06:53:51+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-27T22:26:20+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-27T22:26:20+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-27T22:26:20+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-27T22:26:21+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-27T22:26:21+00:00",
-  "https://blog.qualys.com/feed": "2026-12-27T22:26:21+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-27T22:26:22+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-27T22:26:19+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-27T22:26:22+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-27T22:26:22+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-27T22:26:22+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-28T06:53:52+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-28T06:53:52+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-28T06:53:52+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-28T06:53:52+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-28T06:53:53+00:00",
+  "https://blog.qualys.com/feed": "2026-12-28T06:53:53+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-28T06:53:53+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-28T06:53:51+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-28T06:53:53+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-28T06:53:53+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-28T06:53:54+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1411,6 +1411,7 @@
   "https://research.checkpoint.com/2026/one-exploit-many-actors-inside-the-first-34-hours-of-cve-2026-142748-attacks-on-iis": "2026-12-16-pre-auth-rce-in-iis-and-asp-net-framework-via-path-d32da8",
   "https://www.aikido.dev/blog/deception-technology-vendors": "skipped",
   "https://www.stepsecurity.io/blog/proxmox-cve-2026-157312-spiceterm-console-root": "2026-12-25-proxmox-ve-spiceterm-integer-overflow-allows-root-f97e61",
-  "https://www.stepsecurity.io/blog/open-mercato-ci-incident-maintainer-account-ci-secrets-npm": "2026-12-27-open-mercato-ci-compromise-leaks-npm-tokens-and-si-93c941"
+  "https://www.stepsecurity.io/blog/open-mercato-ci-incident-maintainer-account-ci-secrets-npm": "2026-12-27-open-mercato-ci-compromise-leaks-npm-tokens-and-si-93c941",
+  "https://www.stepsecurity.io/blog/0chain-ci-incident-self-hosted-runner-secrets": "skipped"
  }
 }
