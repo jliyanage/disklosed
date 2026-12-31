@@ -1,0 +1,97 @@
+{
+ "id": "2026-12-31-linux-glibc-kernel-and-rsyslog-flaws-allow-local-r-d6c400",
+ "url": "https://www.tenable.com/blog/glibhit-confusedtcp-bunkerbuster-and-rootrelic-frequently-asked-questions-about-four-linux",
+ "title": "glib*hit, ConfusedTCP, BunkerBuster and RootRelic: Frequently asked questions about four Linux vulnerabilities",
+ "vendor": "Tenable",
+ "published": "2026-12-31T03:20:34Z",
+ "added": "2026-12-31T06:44:43+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Linux glibc, kernel and rsyslog flaws allow local root and remote crashes",
+  "cves": [
+   "CVE-2026-136270",
+   "CVE-2026-157840",
+   "CVE-2026-157642",
+   "CVE-2026-151656",
+   "CVE-2026-139281"
+  ],
+  "product": "glibc (glib*hit), Linux kernel (ConfusedTCP, BunkerBuster), rsyslog (RootRelic)",
+  "severity": "unknown",
+  "exploited": "no",
+  "tldr": "glib*hit lets local users gain root, with public exploit code; ConfusedTCP can crash remote servers; BunkerBuster and RootRelic have upstream fixes.",
+  "what_to_do": "Patch glibc, the Linux kernel and rsyslog to fixed versions; where none exist, remove omusrmsg rules or disable unneeded IPv6.",
+  "categories": [
+   "os",
+   "privesc"
+  ],
+  "flaw": {
+   "name": "glib*hit glibc setuid environment flaw",
+   "score": "",
+   "cwe": "",
+   "summary": "glibc does not remove a translation-related environment setting before running setuid programs, which can let a local user gain root."
+  },
+  "vector": {
+   "summary": "A local user with a shell can trigger the flaw through setuid programs such as su and umount, which run with root privileges. Wakefield's attack also depends on translation files being installed.",
+   "conditions": [
+    "Local access needed",
+    "Translation files installed",
+    "Public PoC released"
+   ],
+   "affected": [
+    "glibc 2.2 through 2.44",
+    "Debian 11 through 13",
+    "Ubuntu 20.04 through 26.04 desktop",
+    "RHEL 8 and 9 families"
+   ],
+   "not_affected": [
+    "Amazon Linux 2 and CentOS 7 (per Wakefield)",
+    "Ubuntu server and cloud images without language packs (per Wakefield)"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Apply glibc fixes from your distribution; Debian 11 showed no status",
+     "Update kernel: Debian 12 and 13 fixed for ConfusedTCP and BunkerBuster",
+     "Update rsyslog to 8.2612.16 or distribution fix; Ubuntu 22.04 to 26.04 updated"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Remove omusrmsg rules and restart rsyslog; emergency terminal messages will stop",
+     "Disable IPv6 where not needed; Red Hat warns this breaks some services",
+     "Apply Niccolini's temporary firewall rule for ConfusedTCP; reapply after reboot"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Restrict local user accounts on shared Linux hosts to reduce local-root risk",
+     "Run services with least privilege and avoid root where possible",
+     "Segment servers so exposed IPv6 services are reachable only where needed"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "glibc versions 2.2 through 2.44 with translation files installed",
+    "rsyslog configuration containing omusrmsg rules",
+    "rsyslog versions older than 8.2612.16",
+    "Kernel branches without the listed fixes, such as 6.1 before 6.1.197",
+    "Floods of connection requests with spoofed source addresses to open TCP ports"
+   ],
+   "if_compromised": "Assume compromise if a local user gained root on an unpatched glibc or rsyslog host; rebuild the host and rotate all credentials it held."
+  }
+ },
+ "video": null
+}

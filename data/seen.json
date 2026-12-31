@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-30T19:41:54+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2026-12-31T06:44:18+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-30T19:41:55+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-30T19:41:55+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-30T19:41:55+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-30T19:41:56+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-30T19:41:56+00:00",
-  "https://blog.qualys.com/feed": "2026-12-30T19:41:56+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-30T19:41:57+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-30T19:41:54+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-30T19:41:57+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-30T19:41:57+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-30T19:41:57+00:00"
+  "https://www.rapid7.com/blog/rss/": "2026-12-31T06:44:19+00:00",
+  "https://www.tenable.com/blog/feed": "2026-12-31T06:44:19+00:00",
+  "https://labs.watchtowr.com/rss/": "2026-12-31T06:44:44+00:00",
+  "https://blog.talosintelligence.com/rss/": "2026-12-31T06:44:44+00:00",
+  "https://research.checkpoint.com/feed/": "2026-12-31T06:44:44+00:00",
+  "https://blog.qualys.com/feed": "2026-12-31T06:44:44+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2026-12-31T06:44:45+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-31T06:44:18+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2026-12-31T06:44:45+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2026-12-31T06:44:45+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-31T06:44:45+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1415,6 +1415,11 @@
   "https://www.stepsecurity.io/blog/0chain-ci-incident-self-hosted-runner-secrets": "skipped",
   "https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting": "irrelevant",
   "https://research.checkpoint.com/2026/28th-december-threat-intelligence-report-2": "irrelevant",
-  "https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure": "2026-12-28-ansible-galaxy-registry-compromise-via-malicious-c-3bb4b5"
+  "https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure": "2026-12-28-ansible-galaxy-registry-compromise-via-malicious-c-3bb4b5",
+  "https://unit42.paloaltonetworks.com/what-using-artex-teaches-us-about-guardrails": "skipped",
+  "https://www.microsoft.com/en-us/security/blog/2026/12/30/turning-threat-intelligence-into-action-strengthening-defenses-against-emerging-ai-powered-attacks": "skipped",
+  "https://www.tenable.com/blog/glibhit-confusedtcp-bunkerbuster-and-rootrelic-frequently-asked-questions-about-four-linux": "2026-12-31-linux-glibc-kernel-and-rsyslog-flaws-allow-local-r-d6c400",
+  "https://www.aikido.dev/blog/technical-ciso-debate": "skipped",
+  "https://www.stepsecurity.io/blog/bytedance-ui-tars-cve-2026-81735-filesystem-server-escape": "skipped"
  }
 }
