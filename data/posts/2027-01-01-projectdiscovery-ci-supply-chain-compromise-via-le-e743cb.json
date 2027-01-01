@@ -1,0 +1,101 @@
+{
+ "id": "2027-01-01-projectdiscovery-ci-supply-chain-compromise-via-le-e743cb",
+ "url": "https://www.stepsecurity.io/blog/projectdiscovery-ci-credential-exposure-ongoing",
+ "title": "ProjectDiscovery CI Compromise: Leaked Token, Backdoored GitHub Actions and Signed Probe Templates",
+ "vendor": "StepSecurity",
+ "published": "2027-01-01T07:10:35Z",
+ "added": "2027-01-01T07:11:43+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "ProjectDiscovery CI supply-chain compromise via leaked token",
+  "cves": [],
+  "product": "nuclei-action v3, actions v1, nuclei-templates main and v10.5.6 (probe templates)",
+  "severity": "unknown",
+  "exploited": "yes",
+  "tldr": "A leaked token from a pull request in ProjectDiscovery's CI let an attacker backdoor GitHub Actions and push signed malicious probe templates on 1 January 2027.",
+  "what_to_do": "Rotate secrets used by jobs running nuclei-action v3 or actions v1, and pin actions to commit SHAs.",
+  "categories": [
+   "supply-chain",
+   "identity",
+   "rce"
+  ],
+  "flaw": {
+   "name": "Fork pull request code execution in pull_request_target workflow",
+   "score": "",
+   "cwe": "",
+   "summary": "A workflow running on pull_request_target checked out and executed a script from a fork pull request, exposing repository secrets to attacker code."
+  },
+  "vector": {
+   "summary": "A new GitHub account opened a pull request whose filename was split by xargs, replacing a trusted Python script with the attacker's copy. The next step ran it with the access token still in git configuration.",
+   "conditions": [
+    "Fork pull request allowed",
+    "Workflow uses pull_request_target",
+    "Repository secrets available to job"
+   ],
+   "affected": [
+    "nuclei-templates CI 'Product Metadata on PR' workflow",
+    "nuclei-action v3 (05:25 to 06:47 UTC)",
+    "actions v1 (04:30 to 05:17 UTC)"
+   ],
+   "not_affected": [
+    "nuclei-action v3 at b5cad2ce0285c9d0c60402ee5972e40c08b3a47c",
+    "nuclei-templates v10.5.5"
+   ]
+  },
+  "speed": {
+   "summary": "Exploitation began within about an hour of the attacker account's creation.",
+   "facts": [
+    "Account created 03:35 UTC",
+    "Token printed to public log 04:11 UTC",
+    "First backdoor push 04:30 UTC"
+   ]
+  },
+  "chain": [
+   "Attacker creates new GitHub account and opens a fork pull request",
+   "Crafted filename splits into arguments, overwriting trusted Python script",
+   "Script runs with repository secrets and prints token to public log",
+   "Stolen token pushes probe templates to main, which are signed automatically",
+   "Attacker pushes backdoored nuclei-action v3 and actions v1"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Pin nuclei-action to b5cad2ce0285c9d0c60402ee5972e40c08b3a47c",
+     "Delete probe templates under code/probes/ or move to nuclei-templates v10.5.5",
+     "Delete CI run logs that printed secrets"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Do not check out or run PR content in pull_request_target jobs",
+     "Set persist-credentials: false on checkout",
+     "Require review before anything is signed or released"
+    ],
+    "general": false
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Scope tokens to least privilege with short lifetimes",
+     "Put release and signing secrets behind approval-gated environments",
+     "Rotate tokens and signing keys after any suspected leak"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "d2db8ccvzt3wqkv8rdu7t9wcmiq5sfy3u[.]oast[.]pro",
+    "dcrimbh62edsk9d8b9e0os7fbosxgc3nn[.]oast[.]pro",
+    "Files under code/probes/ dated 1 January 2027",
+    "nuclei-action commits 3fe37db880, 79910b9a8f and e3bdab867c",
+    "GitHub account neo-gh-2471"
+   ],
+   "if_compromised": "Assume compromise if workflows ran nuclei-action v3 or actions v1 in the listed windows, and rotate all secrets available to those jobs, plus any tokens or signing keys printed in logs."
+  }
+ },
+ "video": null
+}

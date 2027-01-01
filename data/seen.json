@@ -1,18 +1,18 @@
 {
  "feeds": {
-  "https://unit42.paloaltonetworks.com/feed/": "2026-12-31T19:58:40+00:00",
+  "https://unit42.paloaltonetworks.com/feed/": "2027-01-01T07:11:16+00:00",
   "https://msrc.microsoft.com/blog/feed": "2026-12-16T11:18:39+00:00",
-  "https://www.rapid7.com/blog/rss/": "2026-12-31T19:58:41+00:00",
-  "https://www.tenable.com/blog/feed": "2026-12-31T19:58:41+00:00",
-  "https://labs.watchtowr.com/rss/": "2026-12-31T19:58:41+00:00",
-  "https://blog.talosintelligence.com/rss/": "2026-12-31T19:58:41+00:00",
-  "https://research.checkpoint.com/feed/": "2026-12-31T19:58:41+00:00",
-  "https://blog.qualys.com/feed": "2026-12-31T19:58:42+00:00",
-  "https://www.wiz.io/feed/rss.xml": "2026-12-31T19:58:42+00:00",
-  "https://www.microsoft.com/en-us/security/blog/feed/": "2026-12-31T19:58:40+00:00",
-  "https://www.aikido.dev/blog/rss.xml": "2026-12-31T19:58:42+00:00",
-  "https://socket.dev/api/blog/feed.atom": "2026-12-31T19:58:42+00:00",
-  "https://www.stepsecurity.io/blog/rss.xml": "2026-12-31T19:58:42+00:00"
+  "https://www.rapid7.com/blog/rss/": "2027-01-01T07:11:22+00:00",
+  "https://www.tenable.com/blog/feed": "2027-01-01T07:11:22+00:00",
+  "https://labs.watchtowr.com/rss/": "2027-01-01T07:11:22+00:00",
+  "https://blog.talosintelligence.com/rss/": "2027-01-01T07:11:22+00:00",
+  "https://research.checkpoint.com/feed/": "2027-01-01T07:11:23+00:00",
+  "https://blog.qualys.com/feed": "2027-01-01T07:11:23+00:00",
+  "https://www.wiz.io/feed/rss.xml": "2027-01-01T07:11:23+00:00",
+  "https://www.microsoft.com/en-us/security/blog/feed/": "2027-01-01T07:11:16+00:00",
+  "https://www.aikido.dev/blog/rss.xml": "2027-01-01T07:11:23+00:00",
+  "https://socket.dev/api/blog/feed.atom": "2027-01-01T07:11:23+00:00",
+  "https://www.stepsecurity.io/blog/rss.xml": "2027-01-01T07:11:23+00:00"
  },
  "urls": {
   "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum": "skipped",
@@ -1421,6 +1421,8 @@
   "https://www.tenable.com/blog/glibhit-confusedtcp-bunkerbuster-and-rootrelic-frequently-asked-questions-about-four-linux": "2026-12-31-linux-glibc-kernel-and-rsyslog-flaws-allow-local-r-d6c400",
   "https://www.aikido.dev/blog/technical-ciso-debate": "skipped",
   "https://www.stepsecurity.io/blog/bytedance-ui-tars-cve-2026-81735-filesystem-server-escape": "skipped",
-  "https://unit42.paloaltonetworks.com/etherhiding-blockchain-c2-threat-hunting": "skipped"
+  "https://unit42.paloaltonetworks.com/etherhiding-blockchain-c2-threat-hunting": "skipped",
+  "https://www.microsoft.com/en-us/security/blog/2026/12/31/changing-the-economics-of-agentic-cybersecurity-with-mai-cyber-2-flash": "irrelevant",
+  "https://www.stepsecurity.io/blog/projectdiscovery-ci-credential-exposure-ongoing": "2027-01-01-projectdiscovery-ci-supply-chain-compromise-via-le-e743cb"
  }
 }
