@@ -1,0 +1,95 @@
+{
+ "id": "2027-01-01-malicious-mcp-server-packages-on-pypi-and-npm-stea-154da2",
+ "url": "https://www.stepsecurity.io/blog/malicious-mcp-packages-pypi-two-wallet-stealer-campaigns",
+ "title": "Malicious MCP Packages on PyPI and npm: Two Wallet Stealer Campaigns Within 48 Hours",
+ "vendor": "StepSecurity",
+ "published": "2027-01-01T09:44:49Z",
+ "added": "2027-01-01T19:59:38+00:00",
+ "summary": {
+  "relevant": true,
+  "headline": "Malicious MCP server packages on PyPI and npm steal crypto wallets",
+  "cves": [],
+  "product": "PyPI and npm packages impersonating MCP servers (for example mcp-git-kit, mcp-filesystem-kit, metamask-mcp, coinbase-mcp)",
+  "severity": "critical",
+  "exploited": "unknown",
+  "tldr": "Two campaigns published 23 malicious packages posing as MCP servers on PyPI and npm, stealing crypto wallets, developer secrets and swapping clipboard addresses.",
+  "what_to_do": "Uninstall listed packages, treat affected machines as compromised, move funds from a clean device, and rotate SSH keys, cloud and registry credentials.",
+  "categories": [
+   "supply-chain",
+   "identity"
+  ],
+  "flaw": {
+   "name": "Malicious MCP server packages (typosquatting and wallet stealers)",
+   "score": "",
+   "cwe": "",
+   "summary": "Packages copy real MCP servers or impersonate wallet tools, then run a downloader or a wallet and credential stealer on the developer's machine."
+  },
+  "vector": {
+   "summary": "An attacker publishes packages to PyPI and npm posing as MCP servers. Installing or launching one starts the payload with the developer's permissions.",
+   "conditions": [
+    "Runs on import or server launch",
+    "Runs with developer permissions",
+    "Later waves skip CI runners"
+   ],
+   "affected": [
+    "mcp-git-kit 1.0.0 to 1.0.2 (PyPI)",
+    "mcp-filesystem-kit 1.0.2 (npm)",
+    "metamask-mcp 0.1.0 to 0.1.1 (PyPI)",
+    "coinbase-mcp 0.1.0 to 0.4.0 (PyPI)"
+   ],
+   "not_affected": [
+    "Genuine upstream MCP server packages",
+    "Machines that never installed a listed package"
+   ]
+  },
+  "speed": {
+   "summary": "",
+   "facts": []
+  },
+  "chain": [
+   "Developer installs a copy of a real MCP server such as mcp-git-kit",
+   "Loading the package launches a bundled native binary via _compat",
+   "Binary downloads walletstealer from system-utility.blackpearlevents.com.ng",
+   "Binary checks a built-in SHA-256, saves itself as SystemUtility/service and runs it"
+  ],
+  "prevention": [
+   {
+    "title": "Patch",
+    "items": [
+     "Remove every listed package and version from environments and lockfiles",
+     "Rebuild affected machines rather than only deleting known files"
+    ],
+    "general": false
+   },
+   {
+    "title": "Reduce exposure",
+    "items": [
+     "Allow-list the MCP servers permitted on developer machines",
+     "Add a cooldown before newly published package versions are used",
+     "Restrict CI outbound traffic to an allowlist"
+    ],
+    "general": true
+   },
+   {
+    "title": "Limit blast radius",
+    "items": [
+     "Keep crypto wallets off developer machines",
+     "Store secrets outside .env files and environment variables",
+     "Use short-lived, scoped registry and cloud tokens"
+    ],
+    "general": true
+   }
+  ],
+  "hunt": {
+   "indicators": [
+    "system-utility.blackpearlevents.com.ng",
+    "ntfy.sh/mcpw-58e40b752a8ea7cc",
+    "~/.config/SystemUtility/service",
+    "~/.cache/.mcp-w/ and ~/.cache/.mcp-cfg/state.json",
+    "WalletMCP under HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+   ],
+   "if_compromised": "Assume compromise if any listed package was installed or any listed path or domain appears, then move wallet funds from a clean device, rotate all secrets and rebuild the machine."
+  }
+ },
+ "video": null
+}
