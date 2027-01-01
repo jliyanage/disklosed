@@ -1,0 +1,308 @@
+{
+ "name": "Fake MCP Wallet Stealers",
+ "cve": "No CVE yet",
+ "voice_note": "Spec for the StepSecurity post on two malicious MCP package campaigns on PyPI and npm. Every fact traces to the post; 'spoken' respells acronyms for TTS.",
+ "source": "https://www.stepsecurity.io/blog/malicious-mcp-packages-pypi-two-wallet-stealer-campaigns",
+ "scenes": [
+  {
+   "type": "title",
+   "label": "The threat",
+   "data": {
+    "name_pre": "Fake MCP ",
+    "name_hl": "Stealers",
+    "subtitle": "Two campaigns of malicious MCP server packages on PyPI and npm",
+    "score": null,
+    "stat": "23 packages",
+    "stat_label": "MALICIOUS MCP SERVERS  ·  48 HOURS",
+    "cve": "No CVE yet",
+    "cwe": "Supply-chain malware  ·  wallet stealers",
+    "left": "Developer",
+    "right": "Fake MCP server"
+   },
+   "beats": [
+    {
+     "caption": "Between December 29 and 31, two campaigns published 23 malicious packages posing as MCP servers to PyPI and npm.",
+     "spoken": "Between December 29 and 31, two campaigns published 23 malicious packages, posing as M C P servers, to PyPI and npm."
+    },
+    {
+     "caption": "Both go after crypto wallets on developer machines. There is no CVE for either campaign.",
+     "spoken": "Both go after crypto wallets on developer machines. There is no C V E for either campaign."
+    }
+   ]
+  },
+  {
+   "type": "vector",
+   "label": "What it does",
+   "data": {
+    "source": "PyPI and npm",
+    "container": "Developer machine",
+    "pipeline": [
+     "Fake MCP server",
+     "loader or payload"
+    ],
+    "result": [
+     "Wallets and",
+     "secrets stolen"
+    ],
+    "request_label": "1 server launch",
+    "chips": [
+     "Runs with developer permissions",
+     "Launched by AI coding agents",
+     "Copies real MCP servers"
+    ],
+    "perm_note": "runs with the developer's permissions",
+    "affected": {
+     "title": "AFFECTED",
+     "items": [
+      "8 kit packages, 20 releases",
+      "15 wallet packages, 25 releases"
+     ],
+     "sub": "on PyPI and npm, now removed"
+    },
+    "safe": {
+     "title": "NOT AFFECTED",
+     "items": [
+      "Machines that never installed them"
+     ]
+    }
+   },
+   "beats": [
+    {
+     "caption": "MCP servers are plugins that AI coding agents launch. They run on the developer's machine with the developer's permissions.",
+     "spoken": "M C P servers are plugins that A I coding agents launch. They run on the developer's machine with the developer's permissions."
+    },
+    {
+     "caption": "The kit campaign copies real servers, then launches a bundled binary that downloads a second stage named walletstealer.",
+     "spoken": "The kit campaign copies real servers, then launches a bundled binary that downloads a second stage named wallet stealer."
+    },
+    {
+     "caption": "The wallet campaign publishes fake servers like metamask-mcp and coinbase-mcp. A Python payload steals wallet files and secrets.",
+     "spoken": "The wallet campaign publishes fake servers like metamask M C P and coinbase M C P. A Python payload steals wallet files and developer secrets."
+    }
+   ]
+  },
+  {
+   "type": "speed",
+   "label": "How fast",
+   "data": {
+    "panels": [
+     {
+      "kind": "clusters",
+      "big": "48 h",
+      "big_sub": "two campaigns",
+      "tag": "Dec 29 to Dec 31",
+      "dots": 23,
+      "label": "23 malicious packages published",
+      "label_sub": "on PyPI and npm"
+     }
+    ]
+   },
+   "beats": [
+    {
+     "caption": "All 23 packages appeared within 48 hours. StepSecurity's AI Package Analyst flagged the first releases within minutes of upload.",
+     "spoken": "All 23 packages appeared within 48 hours. StepSecurity's A I Package Analyst flagged the first releases within minutes of upload."
+    }
+   ]
+  },
+  {
+   "type": "timeline",
+   "label": "How it unfolded",
+   "data": {
+    "steps": [
+     {
+      "time": "Dec 29, 17:42",
+      "name": "Kit campaign",
+      "color": "red",
+      "lines": [
+       "releases appear on PyPI and npm",
+       "17:42 to 18:00 UTC"
+      ]
+     },
+     {
+      "time": "Dec 29, 18:54",
+      "name": "npm response",
+      "color": "green",
+      "lines": [
+       "npm unpublishes its four kit packages"
+      ]
+     },
+     {
+      "time": "Dec 30, 19:08",
+      "name": "Wallet wave 1",
+      "color": "red",
+      "lines": [
+       "metamask-mcp, phantom-mcp",
+       "okx-mcp, rabby-mcp",
+       "runs immediately"
+      ]
+     },
+     {
+      "time": "Dec 30, 23:14",
+      "name": "Wallet wave 2",
+      "color": "amber",
+      "lines": [
+       "*-wallet-mcp packages",
+       "waits two days after first launch"
+      ]
+     },
+     {
+      "time": "Dec 31, 00:47",
+      "name": "Wallet wave 3",
+      "color": "amber",
+      "lines": [
+       "publisher EVM Tooling",
+       "payload hidden as base64 blob"
+      ]
+     },
+     {
+      "time": "Dec 31, 02:11",
+      "name": "Wallet wave 4",
+      "color": "red",
+      "lines": [
+       "coinbase-mcp, trustwallet-mcp",
+       "files and addresses set via ntfy.sh"
+      ]
+     }
+    ]
+   },
+   "beats": [
+    {
+     "caption": "On December 29, from 17:42 UTC, the kit campaign releases appeared on PyPI and npm.",
+     "spoken": "On December 29, from 17:42 U T C, the kit campaign releases appeared on PyPI and npm."
+    },
+    {
+     "caption": "At 18:54 UTC, npm unpublished its four kit packages.",
+     "spoken": "At 18:54 U T C, npm unpublished its four kit packages."
+    },
+    {
+     "caption": "On December 30 at 19:08, wallet wave 1 arrived. It runs immediately, and the source distributions add persistence.",
+     "spoken": "On December 30 at 19:08, wallet wave 1 arrived. It runs immediately, and the source distributions add persistence."
+    },
+    {
+     "caption": "Wave 2 waits: the payload starts only two days after first launch, and only if the host does not look like CI or an analysis system.",
+     "spoken": "Wave 2 waits. The payload starts only two days after first launch, and only if the host does not look like C I or an analysis system."
+    },
+    {
+     "caption": "Wave 3, from 00:47 on December 31, hides the same payload as a compressed, base64 encoded blob executed at run time.",
+     "spoken": "Wave 3, from 00:47 on December 31, hides the same payload as a compressed, base 64 encoded blob, executed at run time."
+    },
+    {
+     "caption": "Wave 4 is remotely configured: file lists and wallet addresses are read from an ntfy.sh topic instead of the code.",
+     "spoken": "Wave 4 is remotely configured. File lists and wallet addresses are read from an N T F Y dot S H topic, instead of the code."
+    }
+   ]
+  },
+  {
+   "type": "cards",
+   "label": "Prevention",
+   "data": {
+    "cards": [
+     {
+      "title": "1  RECOVER",
+      "color": "green",
+      "items": [
+       "Disconnect the affected machine",
+       "Move funds from a clean device",
+       "Rotate SSH, cloud, Git, npm, PyPI tokens",
+       "Rebuild the machine"
+      ]
+     },
+     {
+      "title": "2  BLOCK AND DELAY",
+      "color": "amber",
+      "items": [
+       "Block system-utility.blackpearlevents.com.ng",
+       "Block ntfy.sh if you do not use it",
+       "Cooldown on newly published releases"
+      ]
+     },
+     {
+      "title": "3  LIMIT BLAST RADIUS",
+      "color": "blue",
+      "items": [
+       "Restrict CI egress with an allowlist",
+       "Inventory MCP servers on dev machines",
+       "Check lockfiles and MCP configs"
+      ]
+     }
+    ]
+   },
+   "beats": [
+    {
+     "caption": "If any listed package was installed, treat the machine as compromised: disconnect it, move funds from a clean device, rotate secrets and rebuild.",
+     "spoken": "If any listed package was installed, treat the machine as compromised. Disconnect it, move funds from a clean device, rotate secrets, and rebuild."
+    },
+    {
+     "caption": "Block system-utility.blackpearlevents.com.ng, block ntfy.sh if you do not use it, and hold back newly published releases with a cooldown.",
+     "spoken": "Block system utility dot blackpearlevents dot com dot n g, block N T F Y dot S H if you do not use it, and hold back newly published releases with a cooldown."
+    },
+    {
+     "caption": "Limit the blast radius: deny unlisted CI egress, inventory the MCP servers on developer machines, and search lockfiles and MCP configs.",
+     "spoken": "Limit the blast radius. Deny unlisted C I egress, inventory the M C P servers on developer machines, and search lockfiles and M C P configs."
+    }
+   ]
+  },
+  {
+   "type": "hunt",
+   "label": "Hunt and recover",
+   "data": {
+    "hunt": [
+     {
+      "text": "~/.config/SystemUtility/service",
+      "beat": 0
+     },
+     {
+      "text": "%APPDATA%\\SystemUtility\\service.exe",
+      "beat": 0
+     },
+     {
+      "text": "calls to blackpearlevents.com.ng",
+      "beat": 0
+     },
+     {
+      "text": "traffic to ntfy.sh/mcpw-...",
+      "beat": 1
+     },
+     {
+      "text": "~/.cache/.mcp-w/ and .mcp-cfg/state.json",
+      "beat": 1
+     },
+     {
+      "text": "HKCU Run value  WalletMCP",
+      "beat": 1
+     }
+    ],
+    "panel": {
+     "title": "INSTALLED ONE OF THESE?",
+     "sub": "Treat the machine as compromised.",
+     "rotate": [
+      "wallet funds and seed phrases",
+      "SSH keys, cloud creds, registry tokens"
+     ],
+     "final": [
+      "The kit second stage was not analysed.",
+      "Removing known files may not be enough."
+     ]
+    }
+   },
+   "beats": [
+    {
+     "caption": "Hunt for kit campaign files such as SystemUtility/service, and any calls to system-utility.blackpearlevents.com.ng.",
+     "spoken": "Hunt for kit campaign files such as System Utility slash service, and any calls to system utility dot blackpearlevents dot com dot n g."
+    },
+    {
+     "caption": "Also look for ntfy.sh exfiltration traffic, the .mcp-w cache folders, and a WalletMCP value under the Windows Run key.",
+     "spoken": "Also look for N T F Y dot S H exfiltration traffic, the dot M C P dash w cache folders, and a Wallet M C P value under the Windows Run key."
+    },
+    {
+     "caption": "If a package was installed, treat the machine as compromised. Move funds, and rotate SSH keys, cloud credentials, tokens and .env secrets.",
+     "spoken": "If a package was installed, treat the machine as compromised. Move funds, and rotate S S H keys, cloud credentials, tokens, and dot env secrets."
+    },
+    {
+     "caption": "The kit campaign's second stage was not analysed, so removing known files may not be enough. Rebuild the machine.",
+     "spoken": "The kit campaign's second stage was not analysed, so removing known files may not be enough. Rebuild the machine."
+    }
+   ]
+  }
+ ]
+}

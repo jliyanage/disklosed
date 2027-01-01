@@ -91,5 +91,15 @@
    "if_compromised": "Assume compromise if any listed package was installed or any listed path or domain appears, then move wallet funds from a clean device, rotate all secrets and rebuild the machine."
   }
  },
- "video": null
+ "video": {
+  "url": "https://github.com/jliyanage/disklosed/releases/download/video-2027-01-01-malicious-mcp-server-packages-on-pypi-and-npm-stea-154da2/2027-01-01-malicious-mcp-server-packages-on-pypi-and-npm-stea-154da2.mp4",
+  "tag": "video-2027-01-01-malicious-mcp-server-packages-on-pypi-and-npm-stea-154da2",
+  "seconds": 175,
+  "voice": "bf_emma",
+  "made": "2027-01-01T20:03:38+00:00"
+ },
+ "categories": [
+  "supply-chain",
+  "identity"
+ ]
 }
